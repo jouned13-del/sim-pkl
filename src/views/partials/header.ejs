@@ -28,11 +28,11 @@
           <% } %>
           <div class="nav-item dropdown ms-lg-2">
             <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
-              <span class="rounded-circle bg-blue d-flex align-items-center justify-content-center text-white fw-bold" style="width:30px;height:30px;font-size:.75rem;background:var(--blue)"><%= user.username.charAt(0).toUpperCase() %></span>
+              <span class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:30px;height:30px;font-size:.75rem;background:var(--blue);flex-shrink:0"><%= user.username.charAt(0).toUpperCase() %></span>
               <%= user.username %>
             </a>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-20 py-2" style="min-width:200px">
-              <li><span class="dropdown-item-text text-muted small px-3 pb-1"><%= user.role.replace('_',' ') %></span></li>
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width:200px;border-radius:16px">
+              <li><span class="dropdown-item-text text-muted small px-3 pb-1"><%= user.role.replace(/_/g,' ') %></span></li>
               <li><hr class="dropdown-divider my-1"></li>
               <li>
                 <form method="post" action="/logout">

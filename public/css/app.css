@@ -117,7 +117,7 @@ body { background: var(--bg); color: #0f172a; }
 .hero-card:hover { transform: translateY(-3px); }
 .hero-card-num { font-size: 2rem; font-weight: 800; color: #fff; }
 .hero-card-label { font-size: .78rem; color: #94a3b8; margin-top: 2px; }
-.hero-card-icon { font-size: 1.5rem; margin-bottom: 10px; }
+.hero-card-icon { font-size: 1.6rem; color: #93c5fd; margin-bottom: 12px; display: block; line-height: 1; }
 
 /* ── STAT BAR ── */
 .stat-bar { background: var(--white); border-top: 4px solid var(--blue); border-bottom: 1px solid var(--border); }
