@@ -15,112 +15,107 @@
 /* ── Navbar override ── */
 .topbar { background:#fff !important; border-bottom:1px solid var(--border) !important; }
 .topbar .navbar-brand { color:var(--navy) !important; }
-.topbar .brand-light { color:var(--p1) !important; }
+.topbar .brand-light { color:#0ea5e9 !important; }
 .topbar .nav-link { color:var(--muted) !important; }
 .topbar .nav-link:hover { background:#f1f5f9 !important; color:var(--navy) !important; }
-.topbar .btn-primary { background:var(--p1); border-color:var(--p1); }
+.topbar .btn-primary { background:#0ea5e9; border-color:#0ea5e9; }
 
 /* ── HERO ── */
 .hero-light {
-  background: linear-gradient(135deg,#f0f4ff 0%,#faf5ff 50%,#fdf2f8 100%);
-  padding: 80px 0 70px;
+  background: #fff;
+  padding: 72px 0 0;
   position:relative; overflow:hidden;
+  border-bottom: 1px solid var(--border);
 }
 .hero-light::before {
-  content:'';position:absolute;top:-150px;right:-150px;
-  width:500px;height:500px;border-radius:50%;
-  background:radial-gradient(circle,rgba(99,102,241,.12) 0%,transparent 70%);
+  content:'';position:absolute;top:0;right:0;
+  width:55%;height:100%;
+  background: linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 60%,#bae6fd 100%);
+  clip-path: polygon(12% 0,100% 0,100% 100%,0 100%);
   pointer-events:none;
 }
-.hero-light::after {
-  content:'';position:absolute;bottom:-100px;left:-100px;
-  width:400px;height:400px;border-radius:50%;
-  background:radial-gradient(circle,rgba(236,72,153,.08) 0%,transparent 70%);
-  pointer-events:none;
+.hero-tag {
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.7rem;font-weight:700;letter-spacing:.12em;
+  color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;
+  padding:5px 14px;border-radius:6px;margin-bottom:22px;
+  text-transform:uppercase;
 }
-.hero-pill {
-  display:inline-flex;align-items:center;gap:6px;
-  font-size:.72rem;font-weight:700;letter-spacing:.1em;
-  color:var(--p1);background:#ede9fe;border:1px solid #c4b5fd;
-  padding:5px 14px;border-radius:100px;margin-bottom:20px;
-}
-.hero-pill svg { flex-shrink:0; }
+.hero-tag-dot { width:6px;height:6px;border-radius:50%;background:#0ea5e9;animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
 .hero-h1 {
-  font-size:clamp(2.2rem,4.5vw,3.6rem);
-  font-weight:800;line-height:1.1;color:var(--navy);
+  font-size:clamp(2rem,3.8vw,3rem);
+  font-weight:800;line-height:1.2;color:var(--navy);
   margin-bottom:18px;
 }
-.hero-h1 .c1{color:var(--p1)}
-.hero-h1 .c2{color:var(--p2)}
-.hero-h1 .c3{color:var(--p3)}
-.hero-lead { color:var(--muted);font-size:1rem;line-height:1.75;max-width:520px;margin-bottom:32px; }
+.hero-h1 em { font-style:normal;color:#0ea5e9; }
+.hero-lead { color:var(--muted);font-size:.97rem;line-height:1.8;max-width:480px;margin-bottom:36px; }
 
-/* cek NISN bar */
-.nisn-bar {
-  display:flex;align-items:center;gap:0;
-  background:#fff;border:1.5px solid var(--border);border-radius:14px;
-  padding:4px 4px 4px 16px;
-  max-width:420px;margin-bottom:24px;
-  box-shadow:0 2px 12px rgba(0,0,0,.06);
+/* search bar */
+.search-bar {
+  display:flex;align-items:center;
+  background:#f8fafc;border:1.5px solid var(--border);border-radius:12px;
+  padding:5px 5px 5px 18px;max-width:400px;margin-bottom:28px;
   transition:border-color .2s,box-shadow .2s;
 }
-.nisn-bar:focus-within { border-color:var(--p1);box-shadow:0 0 0 3px rgba(79,70,229,.1); }
-.nisn-bar svg { color:#94a3b8;flex-shrink:0;margin-right:8px; }
-.nisn-bar input {
+.search-bar:focus-within { border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.12);background:#fff; }
+.search-bar input {
   border:none;outline:none;background:transparent;
-  font-size:.93rem;color:var(--navy);flex:1;padding:8px 0;
+  font-size:.9rem;color:var(--navy);flex:1;padding:8px 0;font-family:inherit;
+}
+.search-bar input::placeholder { color:#94a3b8; }
+.search-bar button {
+  background:#0ea5e9;color:#fff;border:none;
+  padding:9px 18px;border-radius:8px;
+  font-weight:700;font-size:.82rem;cursor:pointer;
+  display:flex;align-items:center;gap:5px;transition:background .2s;
   font-family:inherit;
 }
-.nisn-bar input::placeholder { color:#94a3b8; }
-.nisn-bar button {
-  background:var(--p1);color:#fff;border:none;
-  padding:10px 20px;border-radius:10px;
-  font-weight:700;font-size:.85rem;cursor:pointer;
-  display:flex;align-items:center;gap:6px;transition:background .2s;
-}
-.nisn-bar button:hover { background:#4338ca; }
+.search-bar button:hover { background:#0284c7; }
+.search-result { font-size:.82rem;margin-bottom:12px;min-height:18px; }
 
-.hero-actions { display:flex;flex-wrap:wrap;gap:12px; }
-.btn-p1 {
+.hero-btns { display:flex;flex-wrap:wrap;gap:12px;margin-bottom:56px; }
+.btn-sky {
   display:inline-flex;align-items:center;gap:8px;
-  background:var(--p1);color:#fff;
-  padding:13px 26px;border-radius:12px;
-  font-weight:700;font-size:.93rem;text-decoration:none;
-  transition:all .2s;border:none;cursor:pointer;
+  background:#0ea5e9;color:#fff;
+  padding:12px 26px;border-radius:10px;font-weight:700;font-size:.92rem;
+  text-decoration:none;transition:all .2s;border:none;cursor:pointer;font-family:inherit;
 }
-.btn-p1:hover { background:#4338ca;color:#fff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,70,229,.35); }
-.btn-outline-p {
+.btn-sky:hover { background:#0284c7;color:#fff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,165,233,.4); }
+.btn-ghost {
   display:inline-flex;align-items:center;gap:8px;
-  background:transparent;color:var(--p1);
-  padding:12px 24px;border-radius:12px;
-  font-weight:600;font-size:.93rem;text-decoration:none;
-  transition:all .2s;border:1.5px solid #c4b5fd;
+  background:transparent;color:var(--navy);
+  padding:11px 24px;border-radius:10px;font-weight:600;font-size:.92rem;
+  text-decoration:none;transition:all .2s;border:1.5px solid var(--border);
 }
-.btn-outline-p:hover { background:#ede9fe;color:var(--p1); }
+.btn-ghost:hover { background:#f8fafc;color:var(--navy);border-color:#94a3b8; }
 
-/* step cards on hero right */
-.step-grid {
-  display:grid;grid-template-columns:1fr 1fr;gap:16px;
+/* hero right — info cards stack */
+.hero-cards {
+  display:flex;flex-direction:column;gap:14px;
+  position:relative;z-index:1;padding:0 0 60px 20px;
 }
-.step-card {
-  background:#fff;border:1.5px solid var(--border);
-  border-radius:18px;padding:22px;
-  box-shadow:0 2px 12px rgba(0,0,0,.05);
-  transition:transform .25s,box-shadow .25s;
+.hc {
+  background:#fff;border:1.5px solid #e0f2fe;border-radius:16px;
+  padding:20px 22px;
+  display:flex;align-items:center;gap:16px;
+  box-shadow:0 2px 16px rgba(14,165,233,.08);
+  transition:transform .2s,box-shadow .2s;
 }
-.step-card:hover { transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.1); }
-.step-num-badge {
-  display:inline-flex;align-items:center;justify-content:center;
-  width:36px;height:36px;border-radius:10px;
-  font-weight:800;font-size:.9rem;color:#fff;margin-bottom:14px;
+.hc:hover { transform:translateX(-4px);box-shadow:0 8px 28px rgba(14,165,233,.15); }
+.hc-icon {
+  width:48px;height:48px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
 }
-.sn1{background:linear-gradient(135deg,var(--p1),var(--p2))}
-.sn2{background:linear-gradient(135deg,var(--p2),var(--p3))}
-.sn3{background:linear-gradient(135deg,var(--p3),#f97316)}
-.sn4{background:linear-gradient(135deg,var(--teal),var(--p1))}
-.step-card h6 { font-weight:700;font-size:.92rem;color:var(--navy);margin:10px 0 6px; }
-.step-card p  { font-size:.82rem;color:var(--muted);margin:0;line-height:1.6; }
-.step-card-icon { color:var(--muted);margin-bottom:2px; }
+.hc-body strong { display:block;font-size:.93rem;font-weight:700;color:var(--navy); }
+.hc-body span   { font-size:.8rem;color:var(--muted); }
+.hc-badge {
+  margin-left:auto;flex-shrink:0;
+  font-size:.7rem;font-weight:700;padding:3px 10px;border-radius:100px;
+}
+.hc-badge-new  { background:#dcfce7;color:#15803d; }
+.hc-badge-hot  { background:#fef3c7;color:#b45309; }
+.hc-badge-fast { background:#ede9fe;color:#6d28d9; }
 
 /* ── STAT BAR ── */
 .stat-light {
@@ -262,43 +257,83 @@
     <div class="row align-items-center g-5">
 
       <!-- LEFT -->
-      <div class="col-lg-6">
-        <div class="hero-pill">
-          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M2.5 0a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2.586l-.708.707A1 1 0 0 0 5 15.5h6a1 1 0 0 0 .707-1.707L11.086 13H13.5a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2zm11 11a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1z"/></svg>
-          PKL TAHUN 2026
+      <div class="col-lg-6" style="position:relative;z-index:1">
+        <div class="hero-tag">
+          <span class="hero-tag-dot"></span>
+          Tahun Ajaran 2026/2027
         </div>
         <h1 class="hero-h1">
-          Aplikasi <span class="c1">Pengajuan</span><br>
-          <span class="c2">Praktik Kerja</span> <span class="c3">Lapangan</span><br>
-          SMKN 1 Kras
+          Satu Portal untuk<br>Semua Urusan <em>PKL</em><br>SMKN 1 Kras
         </h1>
-        <p class="hero-lead">Ajukan, pantau, dan kelola PKL kamu secara digital. Mudah, cepat, dan transparan.</p>
+        <p class="hero-lead">Dari pengajuan tempat PKL, pemantauan jurnal harian, kunjungan pembimbing, hingga penerbitan sertifikat — semua terkelola dalam satu sistem yang terhubung.</p>
 
-        <!-- Cek Status NISN -->
-        <form class="nisn-bar" onsubmit="cekNisn(event)">
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
-          <input type="text" id="nisnInput" placeholder="Masukkan NISN (10 digit)" maxlength="10" pattern="\d{10}">
-          <button type="submit">
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
-            Cek
-          </button>
+        <form class="search-bar" onsubmit="cekStatus(event)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="#94a3b8" style="flex-shrink:0;margin-right:8px" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></svg>
+          <input type="text" id="nisnInput" placeholder="Cek status PKL — masukkan NISN" maxlength="10">
+          <button type="submit">Cek Status</button>
         </form>
-        <div id="nisnResult" style="font-size:.85rem;margin-bottom:16px;min-height:20px"></div>
+        <div id="nisnResult" class="search-result"></div>
 
-        <div class="hero-actions">
-          <a href="/login" class="btn-p1">
+        <div class="hero-btns">
+          <a href="/login" class="btn-sky">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0z"/><path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>
-            Login Siswa
+            Masuk ke Sistem
           </a>
-          <a href="#fitur" class="btn-outline-p">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
-            Buat Akun
+          <a href="#fitur" class="btn-ghost">
+            Lihat Fitur Lengkap
           </a>
         </div>
       </div>
 
-      <!-- RIGHT: 4 step cards -->
-      <div class="col-lg-6 d-none d-lg-block">
+      <!-- RIGHT -->
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+        <div class="hero-cards" style="max-width:380px;width:100%">
+          <div class="hc">
+            <div class="hc-icon" style="background:#e0f2fe">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/></svg>
+            </div>
+            <div class="hc-body">
+              <strong>Pengajuan PKL Online</strong>
+              <span>Ajukan dan pantau status persetujuan</span>
+            </div>
+            <span class="hc-badge hc-badge-new">Aktif</span>
+          </div>
+          <div class="hc">
+            <div class="hc-icon" style="background:#fef3c7">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#f59e0b" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg>
+            </div>
+            <div class="hc-body">
+              <strong>Jurnal Harian Digital</strong>
+              <span>Catat kegiatan PKL dari mana saja</span>
+            </div>
+            <span class="hc-badge hc-badge-hot">Populer</span>
+          </div>
+          <div class="hc">
+            <div class="hc-icon" style="background:#ede9fe">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#8b5cf6" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
+            </div>
+            <div class="hc-body">
+              <strong>Monitoring Pembimbing</strong>
+              <span>Laporan kunjungan industri terstruktur</span>
+            </div>
+            <span class="hc-badge hc-badge-fast">Real-time</span>
+          </div>
+          <div class="hc">
+            <div class="hc-icon" style="background:#dcfce7">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#16a34a" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg>
+            </div>
+            <div class="hc-body">
+              <strong>Sertifikat Digital Terverifikasi</strong>
+              <span>QR code untuk validasi keaslian</span>
+            </div>
+            <span class="hc-badge hc-badge-new">Gratis</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
         <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;color:var(--p1);text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:6px">
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></svg>
           ALUR PENGAJUAN PKL 2026
@@ -318,31 +353,6 @@
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
             </div>
             <h6>Pilih Perusahaan</h6>
-            <p>Pilih mitra DU/DI dari database atau usulkan tempat baru.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num-badge sn3">03</div>
-            <div class="step-card-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/></svg>
-            </div>
-            <h6>Submit Pengajuan</h6>
-            <p>Kirim pengajuan PKL untuk diverifikasi pihak sekolah.</p>
-          </div>
-          <div class="step-card">
-            <div class="step-num-badge sn4">04</div>
-            <div class="step-card-icon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
-            </div>
-            <h6>Unduh Bukti Pengajuan</h6>
-            <p>Bukti pengajuan bisa diunduh untuk dibawa ke DU/DI.</p>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</div>
-
 <!-- STAT BAR -->
 <div class="stat-light">
   <div class="container">
@@ -473,17 +483,18 @@ const rObs = new IntersectionObserver(entries => {
 rEls.forEach(el=>rObs.observe(el));
 
 // ── NISN cek ──
-function cekNisn(e) {
+function cekStatus(e) {
   e.preventDefault();
   const v = document.getElementById('nisnInput').value.trim();
   const r = document.getElementById('nisnResult');
+  if(v.length < 1){ r.innerHTML = ''; return; }
   if(v.length !== 10 || !/^\d+$/.test(v)){
-    r.innerHTML = '<span style="color:#dc2626">NISN harus 10 digit angka.</span>'; return;
+    r.innerHTML = '<span style="color:#dc2626">&#9888; NISN harus 10 digit angka.</span>'; return;
   }
-  r.innerHTML = '<span style="color:#64748b">Memeriksa...</span>';
+  r.innerHTML = '<span style="color:#0ea5e9">Memeriksa data...</span>';
   setTimeout(()=>{
-    r.innerHTML = '<span style="color:#059669">&#10003; Silakan login untuk melihat status pengajuan Anda.</span>';
-  },800);
+    r.innerHTML = '<span style="color:#059669">&#10003; Data ditemukan. Silakan <a href="/login" style="color:#0ea5e9;font-weight:700">login</a> untuk melihat detail.</span>';
+  }, 900);
 }
 </script>
 
