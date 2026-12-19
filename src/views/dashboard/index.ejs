@@ -1,1 +1,142 @@
-<%- include('../partials/header') %><div class="d-flex justify-content-between align-items-center mb-4"><div><span class="eyebrow">RINGKASAN SISTEM</span><h2 class="fw-bold mb-0">Dashboard</h2><p class="text-muted mb-0">Selamat datang, <%= user.username %>.</p></div><a class="btn btn-primary" href="/applications/new">+ Pengajuan PKL</a></div><div class="row g-3 mb-4"><% [['Total Siswa',stats.students],['Perusahaan Mitra',stats.companies],['Total Pengajuan',stats.apps],['Menunggu Verifikasi',stats.pending]].forEach((x,i)=>{ %><div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-label"><%= x[0] %></div><div class="stat-value"><%= x[1] %></div></div></div><% }) %></div><div class="panel p-4"><div class="d-flex justify-content-between"><h5 class="fw-bold">Pengajuan terbaru</h5><a href="/applications">Lihat semua</a></div><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Siswa</th><th>Status</th><th>Tanggal</th></tr></thead><tbody><% recent.forEach(a=>{ %><tr><td><%= a.student_name %></td><td><span class="badge text-bg-primary"><%= a.status %></span></td><td><%= formatDate(a.created_at) %></td></tr><% }) %><% if(!recent.length){ %><tr><td colspan="3" class="text-center text-muted py-4">Belum ada pengajuan.</td></tr><% } %></tbody></table></div></div><%- include('../partials/footer') %>
+<%- include('../partials/header') %>
+
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:24px 0 0">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 pb-4">
+      <div>
+        <div class="section-eyebrow mb-1">RINGKASAN SISTEM</div>
+        <h2 class="fw-800 mb-1" style="color:var(--navy)">Dashboard</h2>
+        <p class="text-muted mb-0">Selamat datang kembali, <strong><%= user.username %></strong> 👋</p>
+      </div>
+      <% if(user.role === 'siswa'){ %>
+        <a class="btn btn-primary d-flex align-items-center gap-2" href="/applications/new">
+          <i class="bi bi-plus-circle"></i> Buat Pengajuan PKL
+        </a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+
+  <!-- STAT CARDS -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">Total Siswa PKL</div>
+            <div class="stat-value"><%= stats.students %></div>
+          </div>
+          <div class="stat-icon fi-blue"><i class="bi bi-people-fill"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">Perusahaan Mitra</div>
+            <div class="stat-value"><%= stats.companies %></div>
+          </div>
+          <div class="stat-icon fi-teal"><i class="bi bi-building"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">Total Pengajuan</div>
+            <div class="stat-value"><%= stats.apps %></div>
+          </div>
+          <div class="stat-icon fi-indigo"><i class="bi bi-file-earmark-text"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-xl-3">
+      <div class="stat-card">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <div class="stat-label">Menunggu Verifikasi</div>
+            <div class="stat-value" style="color:<%= stats.pending > 0 ? 'var(--warning)' : 'var(--navy)' %>"><%= stats.pending %></div>
+          </div>
+          <div class="stat-icon fi-orange"><i class="bi bi-hourglass-split"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MENU CEPAT -->
+  <div class="row g-3 mb-4">
+    <div class="col-12">
+      <div class="panel p-4">
+        <h6 class="fw-700 mb-3" style="color:var(--navy)"><i class="bi bi-lightning-charge me-2 text-blue"></i>Akses Cepat</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="/applications" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-text"></i> Pengajuan PKL
+          </a>
+          <% if(user.role === 'siswa'){ %>
+            <a href="/applications/new" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+              <i class="bi bi-plus-circle"></i> Buat Pengajuan
+            </a>
+          <% } %>
+          <% if(['super_admin','admin_pkl'].includes(user.role)){ %>
+            <a href="/master/departments" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+              <i class="bi bi-diagram-3"></i> Program Keahlian
+            </a>
+          <% } %>
+          <a href="#" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-journal-bookmark"></i> Jurnal Harian
+          </a>
+          <a href="#" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-2">
+            <i class="bi bi-patch-check"></i> Sertifikat
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL PENGAJUAN TERBARU -->
+  <div class="panel p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-700 mb-0" style="color:var(--navy)"><i class="bi bi-clock-history me-2 text-blue"></i>Pengajuan Terbaru</h6>
+      <a href="/applications" class="btn btn-outline-primary btn-sm">Lihat Semua</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Siswa</th>
+            <th>Perusahaan</th>
+            <th>Status</th>
+            <th>Tanggal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recent.forEach(a => { %>
+            <tr>
+              <td class="fw-600"><%= a.student_name %></td>
+              <td class="text-muted"><%= a.company_name || a.proposed_company_name || '-' %></td>
+              <td>
+                <span class="badge badge-<%= a.status %>"><%= a.status.replace(/_/g,' ') %></span>
+              </td>
+              <td class="text-muted small"><%= formatDate(a.created_at) %></td>
+            </tr>
+          <% }) %>
+          <% if(!recent.length){ %>
+            <tr>
+              <td colspan="4" class="text-center text-muted py-5">
+                <i class="bi bi-inbox display-6 d-block mb-2 opacity-25"></i>
+                Belum ada pengajuan.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,1 +1,81 @@
-<%- include('../partials/header') %><div class="row justify-content-center"><div class="col-lg-8"><div class="panel p-4"><h2 class="fw-bold">Pengajuan tempat PKL</h2><p class="text-muted">Lengkapi informasi tempat praktik kerja lapangan.</p><form method="post" action="/applications"><div class="mb-3"><label class="form-label">Perusahaan mitra (opsional)</label><select name="company_id" class="form-select"><option value="">Pilih perusahaan atau isi usulan baru</option><% companies.forEach(c=>{ %><option value="<%= c.id %>"><%= c.name %></option><% }) %></select></div><div class="mb-3"><label class="form-label">Nama perusahaan usulan</label><input class="form-control" name="company_name" maxlength="180"></div><div class="mb-3"><label class="form-label">Alamat perusahaan</label><textarea class="form-control" name="company_address" rows="2"></textarea></div><div class="mb-3"><label class="form-label">Kontak / penanggung jawab</label><input class="form-control" name="contact_person"></div><div class="mb-4"><label class="form-label">Alasan memilih perusahaan</label><textarea class="form-control" name="reason" rows="4"></textarea></div><button class="btn btn-primary">Kirim pengajuan</button> <a class="btn btn-light" href="/applications">Batal</a></form></div></div></div><%- include('../partials/footer') %>
+<%- include('../partials/header') %>
+
+<div style="background:var(--white);border-bottom:1px solid var(--border);padding:24px 0 0">
+  <div class="container">
+    <div class="pb-4">
+      <div class="section-eyebrow mb-1">PENGAJUAN PKL</div>
+      <h2 class="fw-800 mb-1" style="color:var(--navy)">Buat Pengajuan Tempat PKL</h2>
+      <p class="text-muted mb-0">Lengkapi informasi tempat Praktik Kerja Lapangan yang Anda ajukan.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="alert alert-info d-flex align-items-start gap-3 mb-4">
+        <i class="bi bi-info-circle-fill flex-shrink-0 mt-1"></i>
+        <div>
+          <strong>Cara mengajukan:</strong> Pilih perusahaan dari daftar mitra sekolah, atau isi nama perusahaan baru jika belum terdaftar. Pengajuan akan diverifikasi oleh Kaprodi → Wakasek → Kepala Sekolah.
+        </div>
+      </div>
+
+      <div class="panel p-4">
+        <form method="post" action="/applications">
+
+          <h6 class="fw-700 mb-3" style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:12px">
+            <i class="bi bi-building me-2 text-blue"></i>Data Perusahaan
+          </h6>
+
+          <div class="mb-3">
+            <label class="form-label">Perusahaan Mitra Sekolah <span class="text-muted fw-400">(opsional)</span></label>
+            <select name="company_id" class="form-select">
+              <option value="">— Pilih dari daftar mitra atau isi manual di bawah —</option>
+              <% companies.forEach(c => { %>
+                <option value="<%= c.id %>"><%= c.name %></option>
+              <% }) %>
+            </select>
+            <div class="form-text">Jika perusahaan sudah ada di daftar mitra, pilih di sini.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Nama Perusahaan <span class="text-muted fw-400">(jika tidak ada di daftar)</span></label>
+            <input class="form-control" name="company_name" maxlength="180" placeholder="Nama lengkap perusahaan">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Alamat Perusahaan</label>
+            <textarea class="form-control" name="company_address" rows="2" placeholder="Jalan, kelurahan, kecamatan, kota/kabupaten"></textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label">Kontak / Penanggung Jawab</label>
+            <input class="form-control" name="contact_person" placeholder="Nama dan nomor telepon yang bisa dihubungi">
+          </div>
+
+          <h6 class="fw-700 mb-3" style="color:var(--navy);border-bottom:1px solid var(--border);padding-bottom:12px">
+            <i class="bi bi-chat-left-text me-2 text-blue"></i>Alasan & Motivasi
+          </h6>
+
+          <div class="mb-4">
+            <label class="form-label">Alasan Memilih Perusahaan Ini</label>
+            <textarea class="form-control" name="reason" rows="4" placeholder="Jelaskan mengapa Anda tertarik dengan perusahaan ini, kesesuaian dengan program keahlian, dsb."></textarea>
+          </div>
+
+          <div class="d-flex gap-3">
+            <button class="btn btn-primary px-4">
+              <i class="bi bi-send me-2"></i>Kirim Pengajuan
+            </button>
+            <a class="btn btn-outline-secondary px-4" href="/applications">
+              <i class="bi bi-arrow-left me-2"></i>Batal
+            </a>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
