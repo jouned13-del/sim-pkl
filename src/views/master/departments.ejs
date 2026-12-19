@@ -14,8 +14,15 @@
     <p>Kelola program keahlian tanpa mengubah kode aplikasi.</p>
   </div>
 
-  <div style="display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start">
+  <% if(query.ok==='added'){   %><div class="alert-ok">✓ Program berhasil ditambahkan.</div><% } %>
+  <% if(query.ok==='updated'){ %><div class="alert-ok">✓ Program berhasil diperbarui.</div><% } %>
+  <% if(query.ok==='deleted'){ %><div class="alert-ok">✓ Program berhasil dihapus.</div><% } %>
+  <% if(query.err==='dup'){    %><div class="alert-err">✗ Kode program sudah digunakan.</div><% } %>
+  <% if(query.err==='fk'){     %><div class="alert-err">✗ Tidak bisa dihapus — program ini masih digunakan oleh data lain.</div><% } %>
 
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start">
+
+    <!-- FORM TAMBAH -->
     <div class="cp">
       <div class="cp-head"><span class="cp-title">Tambah Program</span></div>
       <div style="padding:20px">
@@ -28,37 +35,66 @@
             <label class="fl">Nama Program Keahlian</label>
             <input class="fi" name="name" required maxlength="150" placeholder="Contoh: Teknik Komputer Jaringan">
           </div>
-          <button type="submit" class="btn-sky" style="width:100%">
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-            Simpan Program
-          </button>
+          <button type="submit" class="btn-sky" style="width:100%">+ Simpan Program</button>
         </form>
       </div>
     </div>
 
+    <!-- TABEL -->
     <div class="cp">
-      <div class="cp-head"><span class="cp-title">Daftar Program Keahlian (<%= rows.length %>)</span></div>
-      <table class="at">
-        <thead><tr><th>Kode</th><th>Nama Program</th><th>Status</th><th>Aksi</th></tr></thead>
+      <div class="cp-head">
+        <span class="cp-title">Daftar Program Keahlian (<%= rows.length %>)</span>
+        <input id="searchDept" oninput="filterDept()" placeholder="Cari..." style="border:1px solid #e2e8f0;border-radius:7px;padding:5px 10px;font-size:.78rem;font-family:inherit;outline:none;width:160px">
+      </div>
+      <table class="at" id="deptTable">
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama Program</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
         <tbody>
           <% rows.forEach(x=>{ %>
           <tr>
-            <td><span style="background:#f1f5f9;border:1px solid #e2e8f0;padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:700;color:#374151"><%= x.code %></span></td>
-            <td><%= x.name %></td>
             <td>
-              <span class="<%= x.is_active ? 's-on' : 's-off' %>"><%= x.is_active?'Aktif':'Nonaktif' %></span>
+              <span style="background:#f1f5f9;border:1px solid #e2e8f0;padding:3px 10px;border-radius:6px;font-size:.72rem;font-weight:700;color:#374151">
+                <%= x.code %>
+              </span>
+            </td>
+            <td style="font-weight:600"><%= x.name %></td>
+            <td>
+              <span class="<%= x.is_active ? 's-on' : 's-off' %>">
+                <%= x.is_active ? 'Aktif' : 'Nonaktif' %>
+              </span>
             </td>
             <td>
-              <form method="post" action="/master/departments/<%= x.id %>/toggle">
-                <button class="btn-ghost-sm">
-                  <%= x.is_active ? 'Nonaktifkan' : 'Aktifkan' %>
+              <div class="act-btns">
+                <!-- Toggle aktif -->
+                <form method="post" action="/master/departments/<%= x.id %>/toggle" style="display:inline">
+                  <button class="ab ab-toggle"><%= x.is_active ? 'Nonaktifkan' : 'Aktifkan' %></button>
+                </form>
+                <!-- Edit -->
+                <button class="ab ab-role"
+                  onclick="openEdit(<%= x.id %>,'<%= x.code.replace(/'/g,`\\'`) %>','<%= x.name.replace(/'/g,`\\'`) %>')">
+                  ✏️ Edit
                 </button>
-              </form>
+                <!-- Hapus -->
+                <button class="ab ab-del"
+                  onclick="openDelete(<%= x.id %>,'<%= x.name.replace(/'/g,`\\'`) %>')">
+                  🗑 Hapus
+                </button>
+              </div>
             </td>
           </tr>
           <% }) %>
           <% if(!rows.length){ %>
-          <tr><td colspan="4" style="text-align:center;padding:36px;color:#94a3b8;font-size:.82rem">Belum ada program keahlian.</td></tr>
+          <tr>
+            <td colspan="4" style="text-align:center;padding:36px;color:#94a3b8;font-size:.82rem">
+              Belum ada program keahlian.
+            </td>
+          </tr>
           <% } %>
         </tbody>
       </table>
@@ -66,5 +102,65 @@
 
   </div>
 </div>
+
+<!-- MODAL: Edit -->
+<div class="modal-bg" id="editModal">
+  <div class="modal-box">
+    <h3>Edit Program Keahlian</h3>
+    <p>Perbarui kode dan nama program.</p>
+    <form method="post" id="editForm">
+      <div class="f-row">
+        <label class="fl">Kode Program</label>
+        <input class="fi" id="editCode" name="code" required maxlength="20">
+      </div>
+      <div class="f-row">
+        <label class="fl">Nama Program Keahlian</label>
+        <input class="fi" id="editName" name="name" required maxlength="150">
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('editModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Hapus -->
+<div class="modal-bg" id="deleteModal">
+  <div class="modal-box">
+    <h3>Hapus Program Keahlian?</h3>
+    <p id="deleteDesc" style="color:#dc2626"></p>
+    <form method="post" id="deleteForm">
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('deleteModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm" style="background:#dc2626">Ya, Hapus</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openEdit(id, code, name) {
+  document.getElementById('editForm').action = '/master/departments/' + id + '/update';
+  document.getElementById('editCode').value = code;
+  document.getElementById('editName').value = name;
+  document.getElementById('editModal').classList.add('open');
+}
+function openDelete(id, name) {
+  document.getElementById('deleteDesc').textContent = 'Hapus "' + name + '"? Tindakan ini tidak dapat dibatalkan.';
+  document.getElementById('deleteForm').action = '/master/departments/' + id + '/delete';
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m =>
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); })
+);
+function filterDept() {
+  const q = document.getElementById('searchDept').value.toLowerCase();
+  document.querySelectorAll('#deptTable tbody tr').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
 
 <%- include('../partials/footer-app') %>

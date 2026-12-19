@@ -26,9 +26,11 @@ r.post('/applications/:id/status', auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'), app.updateStatus);
 
 // Master
-r.get('/master/departments',           auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.departments);
-r.post('/master/departments',          auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.createDepartment);
-r.post('/master/departments/:id/toggle', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.toggleDepartment);
+r.get('/master/departments',                auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.departments);
+r.post('/master/departments',               auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.createDepartment);
+r.post('/master/departments/:id/toggle',    auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.toggleDepartment);
+r.post('/master/departments/:id/update',    auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.updateDepartment);
+r.post('/master/departments/:id/delete',    auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.deleteDepartment);
 
 // Users
 r.get('/users',                     auth.requireAuth, auth.requireRole('super_admin'), uc.list);
