@@ -86,7 +86,6 @@ exports.reload = async (req, res, next) => {
     res.redirect('/settings?ok=general');
   } catch (e) { next(e); }
 };
-};
 
 exports.saveLogo = async (req, res, next) => {
   try {
