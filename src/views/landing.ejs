@@ -1,136 +1,348 @@
 <%- include('partials/header') %>
 
-<!-- HERO -->
-<section class="hero">
+<style>
+/* ===== LANDING SPECIFIC ===== */
+.hero-wrap {
+  background: linear-gradient(135deg, #0a1628 0%, #1e3a6e 55%, #312e81 100%);
+  color: #fff;
+  padding: 90px 0 0;
+  overflow: hidden;
+  position: relative;
+}
+.hero-wrap::before {
+  content:'';
+  position:absolute;top:-200px;right:-200px;
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(99,102,241,.2) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero-badge {
+  display:inline-block;
+  font-size:.7rem;letter-spacing:.15em;font-weight:700;
+  color:#93c5fd;
+  background:rgba(147,197,253,.1);
+  border:1px solid rgba(147,197,253,.2);
+  padding:6px 16px;border-radius:100px;
+  margin-bottom:20px;
+}
+.hero-h1 {
+  font-size:clamp(2rem,4.5vw,3.4rem);
+  font-weight:800;line-height:1.15;
+  margin-bottom:20px;
+}
+.hero-h1 span { color:#93c5fd; }
+.hero-lead { color:#cbd5e1;font-size:1.05rem;max-width:580px;margin-bottom:36px;line-height:1.75; }
+
+.hero-btns { display:flex;flex-wrap:wrap;gap:12px;margin-bottom:56px; }
+.hbtn-primary {
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--blue);color:#fff;
+  padding:13px 28px;border-radius:10px;font-weight:700;font-size:.95rem;
+  text-decoration:none;transition:all .2s;border:none;
+}
+.hbtn-primary:hover { background:#1d4ed8;color:#fff;transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,99,235,.4); }
+.hbtn-outline {
+  display:inline-flex;align-items:center;gap:8px;
+  background:transparent;color:#fff;
+  padding:12px 26px;border-radius:10px;font-weight:600;font-size:.95rem;
+  text-decoration:none;transition:all .2s;
+  border:1.5px solid rgba(255,255,255,.3);
+}
+.hbtn-outline:hover { background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.6); }
+
+/* stat cards row */
+.hero-stats-row {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:0;
+  border-top:1px solid rgba(255,255,255,.1);
+  margin-top:0;
+}
+.hstat {
+  padding:28px 20px;
+  text-align:center;
+  border-right:1px solid rgba(255,255,255,.1);
+  transition:background .2s;
+}
+.hstat:last-child { border-right:none; }
+.hstat:hover { background:rgba(255,255,255,.05); }
+.hstat-num { font-size:2.2rem;font-weight:800;color:#fff;line-height:1; }
+.hstat-label { font-size:.78rem;color:#94a3b8;margin-top:6px;font-weight:500; }
+
+/* ===== MARQUEE TICKER ===== */
+.ticker-wrap {
+  background:#1e3a6e;
+  border-top:1px solid rgba(255,255,255,.08);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  padding:12px 0;overflow:hidden;
+}
+.ticker-track {
+  display:flex;gap:48px;
+  animation:ticker 25s linear infinite;
+  width:max-content;
+}
+.ticker-track:hover { animation-play-state:paused; }
+.ticker-item { display:flex;align-items:center;gap:10px;white-space:nowrap;color:#cbd5e1;font-size:.85rem;font-weight:500; }
+.ticker-dot { width:6px;height:6px;border-radius:50%;background:#3b82f6;flex-shrink:0; }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ===== FEATURE SECTION ===== */
+.feat-section { background:#fff;padding:80px 0; }
+.sec-label { font-size:.7rem;letter-spacing:.15em;font-weight:700;color:var(--blue);text-transform:uppercase; }
+.sec-title { font-size:clamp(1.6rem,3vw,2.3rem);font-weight:800;color:#0a1628;margin-top:8px; }
+.sec-sub { color:#64748b;font-size:.97rem;max-width:560px;margin-top:8px; }
+
+.fcard {
+  background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;
+  padding:28px;height:100%;
+  transition:transform .25s,box-shadow .25s,border-color .25s;
+  cursor:default;
+}
+.fcard:hover { transform:translateY(-6px);box-shadow:0 20px 48px rgba(0,0,0,.1);border-color:#bfdbfe; }
+.fcard-icon {
+  width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:20px;font-size:1.3rem;
+}
+.ic-blue   {background:#eff6ff;color:#2563eb}
+.ic-teal   {background:#f0fdfa;color:#0d9488}
+.ic-indigo {background:#eef2ff;color:#4f46e5}
+.ic-purple {background:#f5f3ff;color:#7c3aed}
+.ic-orange {background:#fff7ed;color:#ea580c}
+.ic-green  {background:#f0fdf4;color:#059669}
+.fcard h5 { font-size:1rem;font-weight:700;color:#0a1628;margin-bottom:8px; }
+.fcard p  { font-size:.88rem;color:#64748b;margin:0;line-height:1.6; }
+
+/* ===== STEPS ===== */
+.steps-section { background:#f8fafc;padding:80px 0; }
+.step-row { display:flex;gap:20px;padding-bottom:28px;position:relative; }
+.step-row:not(:last-child)::before {
+  content:'';position:absolute;left:19px;top:44px;bottom:0;
+  width:2px;background:linear-gradient(to bottom,#e2e8f0,transparent);
+}
+.step-dot {
+  width:40px;height:40px;border-radius:50%;
+  background:#2563eb;color:#fff;
+  font-weight:800;font-size:.85rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.step-body h6 { font-weight:700;color:#0a1628;margin-bottom:4px; }
+.step-body p  { font-size:.88rem;color:#64748b;margin:0; }
+
+/* ===== ROLE CARDS ===== */
+.role-section { background:#fff;padding:80px 0; }
+.rcard {
+  background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;
+  padding:28px;height:100%;
+  position:relative;overflow:hidden;transition:all .25s;
+}
+.rcard::before { content:'';position:absolute;top:0;left:0;right:0;height:4px; }
+.rcard-admin::before { background:linear-gradient(90deg,#4f46e5,#7c3aed); }
+.rcard-guru::before  { background:linear-gradient(90deg,#0d9488,#2563eb); }
+.rcard-siswa::before { background:linear-gradient(90deg,#2563eb,#4f46e5); }
+.rcard:hover { transform:translateY(-6px);box-shadow:0 20px 48px rgba(0,0,0,.1); }
+.rbadge {
+  display:inline-block;font-size:.75rem;font-weight:700;
+  padding:5px 14px;border-radius:100px;margin-bottom:16px;
+}
+.rb-a {background:#eef2ff;color:#4f46e5}
+.rb-g {background:#f0fdfa;color:#0d9488}
+.rb-s {background:#eff6ff;color:#2563eb}
+.rcard ul { list-style:none;padding:0;margin:0; }
+.rcard ul li {
+  font-size:.87rem;color:#64748b;padding:7px 0;
+  border-bottom:1px solid #f1f5f9;
+  display:flex;align-items:flex-start;gap:10px;
+}
+.rcard ul li:last-child { border:none; }
+.rcard ul li::before { content:'→';color:#2563eb;font-weight:700;flex-shrink:0; }
+
+/* ===== COUNTER ANIMATION ===== */
+.count-num { transition:all .4s; }
+
+/* ===== CTA ===== */
+.cta-section {
+  background:linear-gradient(135deg,#0a1628 0%,#1e3a6e 60%,#312e81 100%);
+  padding:80px 0;color:#fff;text-align:center;
+}
+.cta-section h2 { font-size:clamp(1.7rem,3vw,2.4rem);font-weight:800;margin-bottom:16px; }
+.cta-section p  { color:#94a3b8;margin-bottom:36px; }
+
+/* ===== SCROLL REVEAL ===== */
+.reveal { opacity:0;transform:translateY(32px);transition:opacity .6s ease,transform .6s ease; }
+.reveal.visible { opacity:1;transform:translateY(0); }
+.reveal-delay-1 { transition-delay:.1s; }
+.reveal-delay-2 { transition-delay:.2s; }
+.reveal-delay-3 { transition-delay:.3s; }
+.reveal-delay-4 { transition-delay:.4s; }
+.reveal-delay-5 { transition-delay:.5s; }
+</style>
+
+<!-- ═══════════ HERO ═══════════ -->
+<div class="hero-wrap">
   <div class="container">
-    <div class="row align-items-center">
-      <div class="col-lg-8">
-        <span class="hero-eyebrow">SMK NEGERI 1 KRAS &middot; KEDIRI &middot; 2026/2027</span>
-        <h1 class="hero-title mt-3 mb-3">Kelola PKL Lebih Mudah,<br><span style="color:#93c5fd">Transparan</span> &amp; Digital</h1>
-        <p class="hero-desc mb-4">Portal terpadu pengelolaan Praktik Kerja Lapangan — dari pengajuan tempat PKL, penempatan, jurnal harian, monitoring pembimbing, hingga penerbitan sertifikat digital.</p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="/login" class="btn-hero-primary">Masuk ke SIM-PKL &rarr;</a>
-          <a href="#fitur" class="btn-hero-outline">Pelajari Fitur</a>
-        </div>
-        <!-- inline stats mobile & desktop -->
-        <div class="hero-stats mt-5">
-          <div class="hero-stat"><div class="hero-stat-num">120+</div><div class="hero-stat-label">Mitra DU/DI</div></div>
-          <div class="hero-stat-div"></div>
-          <div class="hero-stat"><div class="hero-stat-num">800+</div><div class="hero-stat-label">Siswa PKL</div></div>
-          <div class="hero-stat-div"></div>
-          <div class="hero-stat"><div class="hero-stat-num">950+</div><div class="hero-stat-label">Sertifikat</div></div>
-          <div class="hero-stat-div"></div>
-          <div class="hero-stat"><div class="hero-stat-num">8</div><div class="hero-stat-label">Program Keahlian</div></div>
+    <div class="row">
+      <div class="col-lg-8 col-xl-7">
+        <div class="hero-badge">SMK NEGERI 1 KRAS &middot; KEDIRI &middot; 2026/2027</div>
+        <h1 class="hero-h1">Kelola PKL Lebih Mudah,<br><span>Transparan</span> &amp; Digital</h1>
+        <p class="hero-lead">Portal terpadu pengelolaan Praktik Kerja Lapangan — dari pengajuan tempat PKL, penempatan, jurnal harian, monitoring pembimbing, hingga penerbitan sertifikat digital.</p>
+        <div class="hero-btns">
+          <a href="/login" class="hbtn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0z"/><path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>
+            Masuk ke SIM-PKL
+          </a>
+          <a href="#fitur" class="hbtn-outline">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></svg>
+            Pelajari Fitur
+          </a>
         </div>
       </div>
     </div>
   </div>
-</section>
+  <!-- STAT ROW -->
+  <div class="hero-stats-row">
+    <div class="hstat">
+      <div class="hstat-num count-num" data-target="120">0</div>
+      <div class="hstat-label">Mitra DU/DI</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num count-num" data-target="800">0</div>
+      <div class="hstat-label">Siswa Aktif PKL</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num count-num" data-target="950">0</div>
+      <div class="hstat-label">Sertifikat Diterbitkan</div>
+    </div>
+    <div class="hstat">
+      <div class="hstat-num count-num" data-target="8">0</div>
+      <div class="hstat-label">Program Keahlian</div>
+    </div>
+  </div>
+</div>
 
-<!-- FITUR -->
-<section class="section" id="fitur" style="background:#fff">
+<!-- ═══════════ TICKER ═══════════ -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <span class="ticker-item"><span class="ticker-dot"></span>Pengajuan PKL Online</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Jurnal Harian Digital</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Monitoring Pembimbing</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Penilaian Terintegrasi</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Sertifikat Digital</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Data DU/DI Terpusat</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Verifikasi Bertahap</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Laporan Otomatis</span>
+    <!-- duplicate for seamless loop -->
+    <span class="ticker-item"><span class="ticker-dot"></span>Pengajuan PKL Online</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Jurnal Harian Digital</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Monitoring Pembimbing</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Penilaian Terintegrasi</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Sertifikat Digital</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Data DU/DI Terpusat</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Verifikasi Bertahap</span>
+    <span class="ticker-item"><span class="ticker-dot"></span>Laporan Otomatis</span>
+  </div>
+</div>
+
+<!-- ═══════════ FITUR ═══════════ -->
+<section class="feat-section" id="fitur">
   <div class="container">
-    <div class="text-center mb-5">
-      <div class="section-eyebrow">Fitur Unggulan</div>
-      <h2 class="section-title">Semua yang Anda butuhkan<br>dalam satu platform</h2>
-      <p class="section-sub mx-auto mt-2">Dirancang untuk mempermudah seluruh proses PKL — dari awal pengajuan hingga kelulusan.</p>
+    <div class="text-center mb-5 reveal">
+      <div class="sec-label">Fitur Unggulan</div>
+      <h2 class="sec-title">Semua yang Anda butuhkan<br>dalam satu platform</h2>
+      <p class="sec-sub mx-auto">Dirancang untuk mempermudah seluruh proses PKL — dari awal pengajuan hingga kelulusan.</p>
     </div>
     <div class="row g-4">
-      <div class="col-md-6 col-lg-4">
-        <div class="feature-card">
-          <div class="feature-icon fi-blue"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/></svg></div>
+      <div class="col-md-6 col-lg-4 reveal reveal-delay-1">
+        <div class="fcard">
+          <div class="fcard-icon ic-blue">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/></svg>
+          </div>
           <h5>Pengajuan Tempat PKL</h5>
           <p>Siswa mengajukan tempat PKL secara online. Status verifikasi terlacak transparan secara realtime.</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4">
-        <div class="feature-card">
-          <div class="feature-icon fi-teal"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg></div>
+      <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
+        <div class="fcard">
+          <div class="fcard-icon ic-teal">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+          </div>
           <h5>Data Dunia Usaha &amp; Industri</h5>
-          <p>Database lengkap perusahaan mitra, kuota, bidang usaha, dan supervisor industri.</p>
+          <p>Database lengkap perusahaan mitra, kuota, bidang usaha, dan supervisor industri di satu tempat.</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4">
-        <div class="feature-card">
-          <div class="feature-icon fi-indigo"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg></div>
+      <div class="col-md-6 col-lg-4 reveal reveal-delay-3">
+        <div class="fcard">
+          <div class="fcard-icon ic-indigo">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg>
+          </div>
           <h5>Jurnal Harian Digital</h5>
           <p>Siswa mencatat aktivitas harian langsung dari HP. Validasi oleh pembimbing industri secara realtime.</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4">
-        <div class="feature-card">
-          <div class="feature-icon fi-purple"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></div>
+      <div class="col-md-6 col-lg-4 reveal reveal-delay-1">
+        <div class="fcard">
+          <div class="fcard-icon ic-purple">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
+          </div>
           <h5>Monitoring Pembimbing</h5>
-          <p>Guru melakukan kunjungan dan monitoring berkala. Laporan tersimpan lengkap dengan foto.</p>
+          <p>Guru melakukan kunjungan dan monitoring berkala. Laporan tersimpan lengkap dengan foto dan berita acara.</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4">
-        <div class="feature-card">
-          <div class="feature-icon fi-orange"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M6 6.883a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-.452 1.841L7.26 9.519l.738-1.887a.75.75 0 0 1 1.452.372l-1.5 3.5a.75.75 0 0 1-1.397-.094L5.5 9.75l-.351.527A.75.75 0 1 1 3.9 9.223z"/></svg></div>
+      <div class="col-md-6 col-lg-4 reveal reveal-delay-2">
+        <div class="fcard">
+          <div class="fcard-icon ic-orange">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
+          </div>
           <h5>Penilaian Terintegrasi</h5>
-          <p>Penilaian dari industri, guru pembimbing, dan refleksi siswa dikombinasikan otomatis.</p>
+          <p>Penilaian dari tiga sisi — industri, guru, dan refleksi siswa — dikombinasikan secara otomatis.</p>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4">
-        <div class="feature-card">
-          <div class="feature-icon fi-green"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg></div>
+      <div class="col-md-6 col-lg-4 reveal reveal-delay-3">
+        <div class="fcard">
+          <div class="fcard-icon ic-green">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .101.025 1 1 0 0 0 .1-.025q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg>
+          </div>
           <h5>Sertifikat Digital</h5>
-          <p>Sertifikat PKL diterbitkan secara digital dengan kode QR verifikasi. Diunduh kapan saja.</p>
+          <p>Sertifikat PKL diterbitkan secara digital dengan kode QR verifikasi. Dapat diunduh kapan saja.</p>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ALUR PROSES -->
-<section class="section" style="background:var(--bg)">
+<!-- ═══════════ ALUR PROSES ═══════════ -->
+<section class="steps-section">
   <div class="container">
     <div class="row g-5 align-items-center">
-      <div class="col-lg-5">
-        <div class="section-eyebrow">Alur Proses</div>
-        <h2 class="section-title">Bagaimana cara kerjanya?</h2>
-        <p class="section-sub mt-2">Proses PKL yang sebelumnya manual kini selesai dalam hitungan klik.</p>
-        <a href="/login" class="btn btn-primary mt-4 px-4 py-2">Mulai Sekarang &rarr;</a>
+      <div class="col-lg-5 reveal">
+        <div class="sec-label">Alur Proses</div>
+        <h2 class="sec-title">Bagaimana cara kerjanya?</h2>
+        <p class="sec-sub mt-2">Proses PKL yang sebelumnya manual kini selesai dalam hitungan klik — transparan dari awal hingga akhir.</p>
+        <a href="/login" class="hbtn-primary mt-4 d-inline-flex">Mulai Sekarang &rarr;</a>
       </div>
-      <div class="col-lg-7">
-        <div class="step-line">
-          <div class="step-item">
-            <div class="step-num">01</div>
-            <div class="step-content"><h6>Buat Akun &amp; Lengkapi Profil</h6><p>Siswa mendaftar dengan NIS/NISN dan melengkapi data diri.</p></div>
-          </div>
-          <div class="step-item">
-            <div class="step-num">02</div>
-            <div class="step-content"><h6>Ajukan Tempat PKL</h6><p>Pilih perusahaan mitra atau usulkan tempat baru lengkap dengan alasan.</p></div>
-          </div>
-          <div class="step-item">
-            <div class="step-num">03</div>
-            <div class="step-content"><h6>Verifikasi Bertahap</h6><p>Pengajuan diverifikasi Kaprodi &rarr; Wakasek &rarr; Kepala Sekolah. Status terlacak realtime.</p></div>
-          </div>
-          <div class="step-item">
-            <div class="step-num">04</div>
-            <div class="step-content"><h6>Pelaksanaan &amp; Jurnal Harian</h6><p>Siswa mencatat jurnal setiap hari. Pembimbing industri memvalidasi, guru memonitor dari dashboard.</p></div>
-          </div>
-          <div class="step-item">
-            <div class="step-num">05</div>
-            <div class="step-content"><h6>Penilaian &amp; Sertifikat</h6><p>Nilai dihitung otomatis. Sertifikat digital langsung dapat diunduh.</p></div>
-          </div>
-        </div>
+      <div class="col-lg-7 reveal reveal-delay-2">
+        <div class="step-row"><div class="step-dot">01</div><div class="step-body"><h6>Buat Akun &amp; Lengkapi Profil</h6><p>Siswa mendaftar dengan NIS/NISN dan melengkapi data diri serta program keahlian.</p></div></div>
+        <div class="step-row"><div class="step-dot">02</div><div class="step-body"><h6>Ajukan Tempat PKL</h6><p>Pilih perusahaan mitra atau usulkan tempat baru lengkap dengan alasan dan data kontak.</p></div></div>
+        <div class="step-row"><div class="step-dot">03</div><div class="step-body"><h6>Verifikasi Bertahap</h6><p>Pengajuan diverifikasi Kaprodi &rarr; Wakasek &rarr; Kepala Sekolah. Status terlacak realtime.</p></div></div>
+        <div class="step-row"><div class="step-dot">04</div><div class="step-body"><h6>Pelaksanaan &amp; Jurnal Harian</h6><p>Siswa mencatat jurnal setiap hari. Pembimbing industri memvalidasi, guru memonitor dari dashboard.</p></div></div>
+        <div class="step-row"><div class="step-dot">05</div><div class="step-body"><h6>Penilaian &amp; Sertifikat</h6><p>Nilai dihitung otomatis dari tiga sisi. Sertifikat digital langsung dapat diunduh.</p></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PERAN PENGGUNA -->
-<section class="section" style="background:#fff">
+<!-- ═══════════ PERAN ═══════════ -->
+<section class="role-section">
   <div class="container">
-    <div class="text-center mb-5">
-      <div class="section-eyebrow">Siapa Penggunanya</div>
-      <h2 class="section-title">Platform untuk semua peran</h2>
+    <div class="text-center mb-5 reveal">
+      <div class="sec-label">Siapa Penggunanya</div>
+      <h2 class="sec-title">Platform untuk semua peran</h2>
+      <p class="sec-sub mx-auto">Setiap pengguna mendapat tampilan dan akses yang sesuai dengan perannya.</p>
     </div>
     <div class="row g-4">
-      <div class="col-md-4">
-        <div class="role-card admin">
-          <div class="role-badge rb-admin">Admin / Kepala Sekolah</div>
+      <div class="col-md-4 reveal reveal-delay-1">
+        <div class="rcard rcard-admin">
+          <div class="rbadge rb-a">Admin / Kepala Sekolah</div>
           <ul>
             <li>Kelola data master (DU/DI, kelas, jurusan)</li>
             <li>Verifikasi dan persetujuan pengajuan PKL</li>
@@ -141,22 +353,22 @@
           </ul>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="role-card guru">
-          <div class="role-badge rb-guru">Guru Pembimbing</div>
+      <div class="col-md-4 reveal reveal-delay-2">
+        <div class="rcard rcard-guru">
+          <div class="rbadge rb-g">Guru Pembimbing</div>
           <ul>
             <li>Lihat daftar siswa bimbingan</li>
             <li>Monitor jurnal harian siswa</li>
             <li>Catat laporan kunjungan industri</li>
             <li>Berikan penilaian akhir PKL</li>
-            <li>Upload foto &amp; berita acara kunjungan</li>
+            <li>Upload foto &amp; berita acara</li>
             <li>Notifikasi aktivitas siswa</li>
           </ul>
         </div>
       </div>
-      <div class="col-md-4">
-        <div class="role-card siswa">
-          <div class="role-badge rb-siswa">Peserta Didik</div>
+      <div class="col-md-4 reveal reveal-delay-3">
+        <div class="rcard rcard-siswa">
+          <div class="rbadge rb-s">Peserta Didik</div>
           <ul>
             <li>Ajukan tempat PKL secara online</li>
             <li>Pantau status verifikasi pengajuan</li>
@@ -171,13 +383,57 @@
   </div>
 </section>
 
-<!-- CTA -->
-<section class="section-cta">
-  <div class="container text-center">
-    <h2 class="fw-800 mb-3">Siap memulai? Masuk sekarang.</h2>
-    <p class="mb-4">Belum punya akun? Hubungi admin atau Tata Usaha SMKN 1 Kras.</p>
-    <a href="/login" class="btn-hero-primary" style="font-size:1rem;padding:14px 36px">Masuk ke SIM-PKL &rarr;</a>
+<!-- ═══════════ CTA ═══════════ -->
+<section class="cta-section">
+  <div class="container reveal">
+    <h2>Siap memulai? Masuk sekarang.</h2>
+    <p>Belum punya akun? Hubungi admin atau Tata Usaha SMKN 1 Kras untuk mendapatkan akses.</p>
+    <a href="/login" class="hbtn-primary" style="font-size:1rem;padding:14px 36px">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0z"/><path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>
+      Masuk ke SIM-PKL
+    </a>
   </div>
 </section>
+
+<script>
+// ── COUNTER ANIMATION ──
+function animateCount(el) {
+  const target = parseInt(el.dataset.target);
+  const duration = 1800;
+  const step = target / (duration / 16);
+  let current = 0;
+  const timer = setInterval(() => {
+    current += step;
+    if (current >= target) { current = target; clearInterval(timer); }
+    el.textContent = Math.floor(current) + (target >= 100 ? '+' : '');
+  }, 16);
+}
+
+// ── SCROLL REVEAL ──
+const revealEls = document.querySelectorAll('.reveal');
+const countEls  = document.querySelectorAll('.count-num');
+let counted = false;
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); }
+  });
+}, { threshold: 0.12 });
+
+revealEls.forEach(el => observer.observe(el));
+
+// counter triggers when hero stats visible
+const statsObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !counted) {
+      counted = true;
+      countEls.forEach(el => animateCount(el));
+    }
+  });
+}, { threshold: 0.3 });
+
+const statsRow = document.querySelector('.hero-stats-row');
+if (statsRow) statsObserver.observe(statsRow);
+</script>
 
 <%- include('partials/footer') %>
