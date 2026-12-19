@@ -1,105 +1,261 @@
 <%- include('../partials/header-app') %>
 
-<div class="app-topbar">
-  <div class="at-breadcrumb">
-    <a href="/dashboard">SIM-PKL</a>
-    <span class="sep">/</span>
-    <span class="cur">Dashboard</span>
+<style>
+/* ── DASHBOARD KHUSUS ── */
+.db-topbar {
+  background:#fff;border-bottom:1px solid #e2e8f0;
+  padding:0 24px;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;
+}
+.db-title { font-size:.95rem;font-weight:700;color:#0f172a; }
+.db-sub   { font-size:.75rem;color:#94a3b8; }
+.db-body  { flex:1;overflow-y:auto;padding:20px;background:#f8fafc; }
+
+/* hero strip */
+.hero-strip {
+  background:linear-gradient(120deg,#0f172a 0%,#1e3a6e 60%,#0ea5e9 100%);
+  border-radius:16px;padding:28px 32px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;overflow:hidden;position:relative;
+}
+.hero-strip::after {
+  content:'';position:absolute;right:-40px;top:-40px;
+  width:220px;height:220px;border-radius:50%;
+  background:rgba(255,255,255,.04);pointer-events:none;
+}
+.hs-left {}
+.hs-greeting { font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:4px; }
+.hs-greeting span { color:#7dd3fc; }
+.hs-date { font-size:.8rem;color:#94a3b8; }
+.hs-badges { display:flex;gap:8px;margin-top:14px;flex-wrap:wrap; }
+.hs-badge {
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);
+  color:#e2e8f0;font-size:.72rem;font-weight:600;
+  padding:5px 12px;border-radius:100px;
+}
+.hs-right { display:flex;gap:16px; }
+.hs-quick {
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;padding:14px 18px;text-align:center;
+  text-decoration:none;transition:all .2s;min-width:90px;
+}
+.hs-quick:hover { background:rgba(255,255,255,.18);transform:translateY(-2px); }
+.hs-quick-num { font-size:1.6rem;font-weight:800;color:#fff;line-height:1; }
+.hs-quick-label { font-size:.68rem;color:#94a3b8;margin-top:4px; }
+
+/* KPI grid */
+.kpi-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px; }
+.kpi {
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;
+  padding:16px 18px;position:relative;overflow:hidden;
+  transition:box-shadow .2s;
+}
+.kpi:hover { box-shadow:0 4px 20px rgba(0,0,0,.07); }
+.kpi::before {
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.kpi-blue::before   { background:#0ea5e9; }
+.kpi-green::before  { background:#22c55e; }
+.kpi-amber::before  { background:#f59e0b; }
+.kpi-red::before    { background:#ef4444; }
+.kpi-purple::before { background:#a855f7; }
+.kpi-teal::before   { background:#14b8a6; }
+.kpi-indigo::before { background:#6366f1; }
+.kpi-pink::before   { background:#ec4899; }
+.kpi-label { font-size:.72rem;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px; }
+.kpi-num   { font-size:2rem;font-weight:800;color:#0f172a;line-height:1; }
+.kpi-foot  { font-size:.7rem;color:#cbd5e1;margin-top:5px; }
+.kpi-icon  {
+  position:absolute;right:14px;bottom:12px;
+  width:36px;height:36px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;opacity:.18;
+}
+
+/* chart row */
+.chart-row { display:grid;grid-template-columns:1fr 1.6fr;gap:14px;margin-bottom:20px; }
+
+/* table row */
+.table-row { display:grid;grid-template-columns:1.6fr 1fr;gap:14px; }
+
+.cp  { background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden; }
+.cph { padding:14px 18px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between; }
+.cph-title { font-size:.85rem;font-weight:700;color:#0f172a; }
+.cph-link  { font-size:.75rem;color:#0ea5e9;text-decoration:none;font-weight:600; }
+
+.at { width:100%;border-collapse:collapse; }
+.at th { font-size:.64rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;padding:9px 16px;background:#f8fafc;text-align:left; }
+.at td { padding:10px 16px;border-top:1px solid #f8fafc;font-size:.78rem;color:#374151;vertical-align:middle; }
+.at tbody tr:hover td { background:#fafbff; }
+
+.sb { display:inline-block;font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px; }
+.sb-draft               { background:#f1f5f9;color:#64748b }
+.sb-diajukan            { background:#eff6ff;color:#2563eb }
+.sb-menunggu_verifikasi { background:#fefce8;color:#a16207 }
+.sb-disetujui           { background:#f0fdf4;color:#15803d }
+.sb-ditolak             { background:#fef2f2;color:#dc2626 }
+.sb-perlu_revisi        { background:#fff7ed;color:#c2410c }
+
+/* activity timeline */
+.timeline { padding:4px 18px; }
+.tl-item { display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #f8fafc;position:relative; }
+.tl-item:last-child { border:none; }
+.tl-dot { width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.8rem; }
+.tl-body .tl-title { font-size:.8rem;font-weight:600;color:#0f172a;margin-bottom:1px; }
+.tl-body .tl-sub   { font-size:.7rem;color:#94a3b8; }
+
+/* progress bar */
+.prog-wrap { padding:14px 18px;display:flex;flex-direction:column;gap:12px; }
+.prog-row  {}
+.prog-label { display:flex;justify-content:space-between;font-size:.75rem;margin-bottom:4px; }
+.prog-label span:first-child { font-weight:600;color:#374151; }
+.prog-label span:last-child  { color:#94a3b8; }
+.prog-track { height:7px;background:#f1f5f9;border-radius:100px;overflow:hidden; }
+.prog-fill  { height:100%;border-radius:100px;transition:width .8s ease; }
+
+@media(max-width:1200px) {
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .chart-row,.table-row{grid-template-columns:1fr}
+}
+@media(max-width:768px) {
+  .hs-right{display:none}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+
+<!-- topbar -->
+<div class="db-topbar">
+  <div>
+    <div class="db-title">Dashboard</div>
   </div>
-  <div class="at-actions">
+  <div style="display:flex;align-items:center;gap:8px">
+    <span style="font-size:.75rem;color:#94a3b8" id="clockEl"></span>
     <% if(user.role==='siswa'){ %>
-      <a href="/applications/new" class="btn-sky btn-sky-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-        Ajukan PKL
-      </a>
+      <a href="/applications/new" class="btn-sky btn-sky-sm">+ Ajukan PKL</a>
     <% } %>
   </div>
 </div>
 
-<div class="app-body">
-  <div class="page-hdr">
-    <h1>Dashboard</h1>
-    <p>Selamat datang, <strong><%= user.username %></strong> — <%= new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) %></p>
-  </div>
+<div class="db-body">
 
-  <!-- STAT CARDS -->
-  <div class="sc-row">
-    <div class="sc">
-      <div class="sc-icon" style="background:#eff6ff">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#2563eb" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
-      </div>
-      <div>
-        <div class="sc-lbl">Total Siswa PKL</div>
-        <div class="sc-num"><%= stats.students %></div>
-        <div class="sc-sub">Terdaftar aktif</div>
-      </div>
-    </div>
-    <div class="sc">
-      <div class="sc-icon" style="background:#f0fdfa">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#0d9488" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
-      </div>
-      <div>
-        <div class="sc-lbl">Perusahaan Mitra</div>
-        <div class="sc-num"><%= stats.companies %></div>
-        <div class="sc-sub">DU/DI terdaftar</div>
+  <!-- HERO STRIP -->
+  <div class="hero-strip">
+    <div class="hs-left">
+      <div class="hs-greeting">Halo, <span><%= user.username %></span> 👋</div>
+      <div class="hs-date" id="dateEl"></div>
+      <div class="hs-badges">
+        <span class="hs-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1z"/><path fill-rule="evenodd" d="M8 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+          <%= user.role.replace(/_/g,' ') %>
+        </span>
+        <span class="hs-badge">
+          <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="#22c55e" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8"/></svg>
+          Sistem Online
+        </span>
+        <span class="hs-badge">TA 2026/2027</span>
       </div>
     </div>
-    <div class="sc">
-      <div class="sc-icon" style="background:#fdf4ff">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#9333ea" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
-      </div>
-      <div>
-        <div class="sc-lbl">Total Pengajuan</div>
-        <div class="sc-num"><%= stats.apps %></div>
-        <div class="sc-sub">Semua status</div>
-      </div>
-    </div>
-    <div class="sc">
-      <div class="sc-icon" style="background:<%= stats.pending>0?'#fef2f2':'#f0fdf4' %>">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="<%= stats.pending>0?'#dc2626':'#15803d' %>" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>
-      </div>
-      <div>
-        <div class="sc-lbl">Menunggu Verifikasi</div>
-        <div class="sc-num" style="color:<%= stats.pending>0?'#dc2626':'inherit' %>"><%= stats.pending %></div>
-        <div class="sc-sub"><%= stats.pending>0?'Perlu tindakan':'Semua beres' %></div>
-      </div>
+    <div class="hs-right">
+      <a href="/applications" class="hs-quick">
+        <div class="hs-quick-num"><%= stats.apps %></div>
+        <div class="hs-quick-label">Pengajuan</div>
+      </a>
+      <a href="/journal" class="hs-quick">
+        <div class="hs-quick-num"><%= stats.journals %></div>
+        <div class="hs-quick-label">Jurnal</div>
+      </a>
+      <a href="/certificates" class="hs-quick">
+        <div class="hs-quick-num"><%= stats.certs %></div>
+        <div class="hs-quick-label">Sertifikat</div>
+      </a>
     </div>
   </div>
 
-  <!-- QUICK ACTIONS -->
-  <div class="qa-row">
-    <a href="/applications" class="qa">
-      <div class="qa-icon" style="background:#eff6ff"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#2563eb" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg></div>
-      <div class="qa-lbl">Pengajuan PKL</div>
-    </a>
-    <a href="/journal" class="qa">
-      <div class="qa-icon" style="background:#fefce8"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#ca8a04" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg></div>
-      <div class="qa-lbl">Jurnal Harian</div>
-    </a>
-    <a href="/monitoring" class="qa">
-      <div class="qa-icon" style="background:#f0fdfa"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#0d9488" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></div>
-      <div class="qa-lbl">Monitoring</div>
-    </a>
-    <% if(['super_admin','admin_pkl'].includes(user.role)){ %>
-    <a href="/master/departments" class="qa">
-      <div class="qa-icon" style="background:#fdf4ff"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#9333ea" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg></div>
-      <div class="qa-lbl">Program Keahlian</div>
-    </a>
-    <% } %>
-    <% if(user.role==='super_admin'){ %>
-    <a href="/users" class="qa">
-      <div class="qa-icon" style="background:#fff7ed"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#ea580c" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg></div>
-      <div class="qa-lbl">Kelola Pengguna</div>
-    </a>
-    <% } %>
+  <!-- KPI CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi kpi-blue">
+      <div class="kpi-label">Total Siswa PKL</div>
+      <div class="kpi-num count-kpi" data-t="<%= stats.students %>">0</div>
+      <div class="kpi-foot">Terdaftar dalam sistem</div>
+      <div class="kpi-icon" style="background:#0ea5e9">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+      </div>
+    </div>
+    <div class="kpi kpi-green">
+      <div class="kpi-label">Disetujui</div>
+      <div class="kpi-num count-kpi" data-t="<%= stats.approved %>">0</div>
+      <div class="kpi-foot">Pengajuan PKL disetujui</div>
+      <div class="kpi-icon" style="background:#22c55e">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#22c55e" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
+      </div>
+    </div>
+    <div class="kpi kpi-amber">
+      <div class="kpi-label">Menunggu Verifikasi</div>
+      <div class="kpi-num count-kpi" style="<%= stats.pending>0?'color:#f59e0b':'' %>" data-t="<%= stats.pending %>">0</div>
+      <div class="kpi-foot"><%= stats.pending>0?'Perlu tindakan segera':'Semua sudah diproses' %></div>
+      <div class="kpi-icon" style="background:#f59e0b">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#f59e0b" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg>
+      </div>
+    </div>
+    <div class="kpi kpi-teal">
+      <div class="kpi-label">Mitra DU/DI</div>
+      <div class="kpi-num count-kpi" data-t="<%= stats.companies %>">0</div>
+      <div class="kpi-foot">Perusahaan mitra sekolah</div>
+      <div class="kpi-icon" style="background:#14b8a6">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#14b8a6" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+      </div>
+    </div>
   </div>
 
-  <!-- TABLE + PANEL -->
-  <div class="two-col">
+  <!-- CHART ROW -->
+  <div class="chart-row">
+    <!-- Donut: status pengajuan -->
     <div class="cp">
-      <div class="cp-head">
-        <span class="cp-title">Pengajuan Terbaru</span>
-        <a href="/applications" class="cp-link">Lihat semua →</a>
+      <div class="cph"><span class="cph-title">Distribusi Status Pengajuan</span></div>
+      <div style="padding:20px;display:flex;flex-direction:column;align-items:center">
+        <canvas id="donutChart" width="200" height="200"></canvas>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px" id="donutLegend"></div>
+      </div>
+    </div>
+
+    <!-- Bar: jurnal 7 hari + per jurusan -->
+    <div class="cp">
+      <div class="cph"><span class="cph-title">Jurnal Harian — 7 Hari Terakhir</span></div>
+      <div style="padding:16px 18px">
+        <canvas id="barChart" height="140"></canvas>
+      </div>
+      <div style="border-top:1px solid #f1f5f9">
+        <div style="padding:12px 18px 4px;font-size:.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em">Siswa per Program Keahlian</div>
+        <div class="prog-wrap">
+          <% const maxDept = deptData.length ? Math.max(...deptData.map(d=>Number(d.cnt))) : 1; %>
+          <% const deptColors = ['#0ea5e9','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#6366f1','#ef4444']; %>
+          <% deptData.forEach((d,i)=>{ %>
+          <div class="prog-row">
+            <div class="prog-label">
+              <span><%= d.dept %></span>
+              <span><%= d.cnt %> siswa</span>
+            </div>
+            <div class="prog-track">
+              <div class="prog-fill" style="width:<%= maxDept>0 ? Math.round(Number(d.cnt)/maxDept*100) : 0 %>%;background:<%= deptColors[i%deptColors.length] %>"></div>
+            </div>
+          </div>
+          <% }) %>
+          <% if(!deptData.length){ %>
+          <div style="color:#94a3b8;font-size:.8rem;text-align:center;padding:8px">Belum ada data program keahlian.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE + TIMELINE -->
+  <div class="table-row">
+    <!-- Pengajuan terbaru -->
+    <div class="cp">
+      <div class="cph">
+        <span class="cph-title">Pengajuan Terbaru</span>
+        <a href="/applications" class="cph-link">Lihat semua →</a>
       </div>
       <table class="at">
         <thead><tr><th>Siswa</th><th>Perusahaan</th><th>Status</th><th>Tanggal</th></tr></thead>
@@ -107,27 +263,161 @@
           <% recent.forEach(a=>{ %>
           <tr>
             <td><%= a.student_name %></td>
-            <td style="color:#64748b"><%= a.company_name||a.proposed_company_name||'—' %></td>
+            <td style="color:#64748b;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= a.company_name||'—' %></td>
             <td><span class="sb sb-<%= a.status %>"><%= a.status.replace(/_/g,' ') %></span></td>
-            <td style="color:#94a3b8;font-size:.72rem"><%= formatDate(a.created_at) %></td>
+            <td style="color:#94a3b8;font-size:.7rem"><%= formatDate(a.created_at) %></td>
           </tr>
           <% }) %>
           <% if(!recent.length){ %>
-          <tr><td colspan="4" style="text-align:center;padding:36px;color:#94a3b8;font-size:.82rem">Belum ada pengajuan.</td></tr>
+          <tr><td colspan="4" style="text-align:center;padding:36px;color:#94a3b8;font-size:.8rem">Belum ada pengajuan.</td></tr>
           <% } %>
         </tbody>
       </table>
     </div>
+
+    <!-- Timeline panduan -->
     <div class="cp">
-      <div class="cp-head"><span class="cp-title">Panduan Langkah PKL</span></div>
-      <div class="act-list">
-        <div class="act-row"><div class="act-dot" style="background:#0ea5e9"></div><div><div class="act-txt"><strong>Ajukan PKL</strong> — Pilih perusahaan mitra atau usulkan baru</div><div class="act-sub">Langkah pertama</div></div></div>
-        <div class="act-row"><div class="act-dot" style="background:#f59e0b"></div><div><div class="act-txt"><strong>Verifikasi Bertahap</strong> — Kaprodi → Wakasek → Kasek</div><div class="act-sub">Proses persetujuan</div></div></div>
-        <div class="act-row"><div class="act-dot" style="background:#8b5cf6"></div><div><div class="act-txt"><strong>Isi Jurnal Harian</strong> — Catat aktivitas PKL tiap hari</div><div class="act-sub">Selama pelaksanaan</div></div></div>
-        <div class="act-row"><div class="act-dot" style="background:#15803d"></div><div><div class="act-txt"><strong>Unduh Sertifikat</strong> — Tersedia setelah penilaian selesai</div><div class="act-sub">Akhir PKL</div></div></div>
+      <div class="cph"><span class="cph-title">Alur PKL</span></div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#eff6ff"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="#2563eb" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083z"/></svg></div>
+          <div class="tl-body">
+            <div class="tl-title">1. Pengajuan Tempat PKL</div>
+            <div class="tl-sub">Pilih mitra DU/DI atau usulkan tempat baru</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#fefce8"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="#ca8a04" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z"/></svg></div>
+          <div class="tl-body">
+            <div class="tl-title">2. Verifikasi Bertahap</div>
+            <div class="tl-sub">Kaprodi → Wakasek → Kepala Sekolah</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#f0fdf4"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="#16a34a" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg></div>
+          <div class="tl-body">
+            <div class="tl-title">3. Penempatan PKL</div>
+            <div class="tl-sub">Surat pengantar diterbitkan otomatis</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#fdf4ff"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="#9333ea" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg></div>
+          <div class="tl-body">
+            <div class="tl-title">4. Jurnal Harian</div>
+            <div class="tl-sub">Catat aktivitas PKL setiap hari dari HP</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#fff7ed"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="#ea580c" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1"/></svg></div>
+          <div class="tl-body">
+            <div class="tl-title">5. Penilaian</div>
+            <div class="tl-sub">Oleh guru dan pembimbing industri</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:#f0fdf4"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="#16a34a" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39 63 63 0 0 0-2.837-.856C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524z"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg></div>
+          <div class="tl-body">
+            <div class="tl-title">6. Sertifikat Digital</div>
+            <div class="tl-sub">Diterbitkan otomatis, QR terverifikasi</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
-</div>
+
+</div><!-- /db-body -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Clock
+(function tick(){
+  const now = new Date();
+  document.getElementById('clockEl').textContent =
+    now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('dateEl').textContent =
+    now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  setTimeout(tick,1000);
+})();
+
+// Counter animation
+document.querySelectorAll('.count-kpi').forEach(el=>{
+  const target=parseInt(el.dataset.t)||0;
+  if(!target){el.textContent='0';return;}
+  let cur=0;const step=Math.max(1,Math.ceil(target/40));
+  const id=setInterval(()=>{cur+=step;if(cur>=target){cur=target;clearInterval(id);}el.textContent=cur;},30);
+});
+
+// Donut chart — status pengajuan
+const statusRaw = <%- JSON.stringify(statusData.map(s=>({label:String(s.status).replace(/_/g,' '),val:Number(s.cnt)}))) %>;
+const donutColors = {
+  'disetujui':'#22c55e','diajukan':'#0ea5e9','menunggu verifikasi':'#f59e0b',
+  'ditolak':'#ef4444','draft':'#94a3b8','perlu revisi':'#f97316','dibatalkan':'#cbd5e1'
+};
+if(statusRaw.length){
+  const dCtx = document.getElementById('donutChart').getContext('2d');
+  new Chart(dCtx,{
+    type:'doughnut',
+    data:{
+      labels: statusRaw.map(s=>s.label),
+      datasets:[{
+        data: statusRaw.map(s=>s.val),
+        backgroundColor: statusRaw.map(s=>donutColors[s.label]||'#94a3b8'),
+        borderWidth:0,
+        hoverOffset:4
+      }]
+    },
+    options:{
+      cutout:'68%',
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw}`}}
+      }
+    }
+  });
+  const leg = document.getElementById('donutLegend');
+  statusRaw.forEach(s=>{
+    const c = donutColors[s.label]||'#94a3b8';
+    leg.innerHTML += `<div style="display:flex;align-items:center;gap:5px;font-size:.72rem;color:#374151">
+      <span style="width:9px;height:9px;border-radius:50%;background:${c};flex-shrink:0"></span>${s.label} (${s.val})
+    </div>`;
+  });
+} else {
+  document.getElementById('donutChart').parentElement.innerHTML =
+    '<div style="text-align:center;padding:40px;color:#94a3b8;font-size:.82rem">Belum ada data pengajuan.</div>';
+}
+
+// Bar chart — jurnal 7 hari
+const trendRaw = <%- JSON.stringify(journalTrend.map(j=>({d:j.d,cnt:Number(j.cnt)}))) %>;
+// Buat label 7 hari
+const days=[];const cnts=[];
+for(let i=6;i>=0;i--){
+  const dt=new Date();dt.setDate(dt.getDate()-i);
+  const key=dt.toISOString().split('T')[0];
+  days.push(dt.toLocaleDateString('id-ID',{day:'numeric',month:'short'}));
+  const found=trendRaw.find(x=>String(x.d).startsWith(key));
+  cnts.push(found?found.cnt:0);
+}
+const bCtx=document.getElementById('barChart').getContext('2d');
+new Chart(bCtx,{
+  type:'bar',
+  data:{
+    labels:days,
+    datasets:[{
+      label:'Jurnal',
+      data:cnts,
+      backgroundColor:'rgba(14,165,233,.7)',
+      borderRadius:6,
+      borderSkipped:false
+    }]
+  },
+  options:{
+    plugins:{legend:{display:false}},
+    scales:{
+      y:{beginAtZero:true,ticks:{stepSize:1,font:{size:10}},grid:{color:'#f1f5f9'}},
+      x:{ticks:{font:{size:10}},grid:{display:false}}
+    }
+  }
+});
+</script>
 
 <%- include('../partials/footer-app') %>
