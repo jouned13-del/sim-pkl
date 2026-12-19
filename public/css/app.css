@@ -20,10 +20,10 @@
 body { background: var(--bg); color: #0f172a; }
 
 /* ── NAVBAR ── */
-.topbar { background: var(--navy); padding: 14px 0; border-bottom: 1px solid #1e3a5f; }
-.brand-light { font-weight: 500; color: #93c5fd; }
-.navbar-nav .nav-link { color: #cbd5e1 !important; font-size: .9rem; font-weight: 500; padding: .4rem .9rem !important; border-radius: 8px; transition: all .2s; }
-.navbar-nav .nav-link:hover { background: rgba(255,255,255,.08); color: #fff !important; }
+.topbar { background:#fff; padding: 14px 0; border-bottom: 1px solid var(--border); box-shadow:0 1px 8px rgba(0,0,0,.06); }
+.brand-light { font-weight: 500; color: var(--indigo); }
+.navbar-nav .nav-link { color: var(--muted) !important; font-size: .9rem; font-weight: 500; padding: .4rem .9rem !important; border-radius: 8px; transition: all .2s; }
+.navbar-nav .nav-link:hover { background: #f1f5f9; color: var(--navy) !important; }
 .navbar form { display: inline-flex; }
 
 /* ── HERO ── */
