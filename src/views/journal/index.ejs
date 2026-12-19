@@ -1,0 +1,116 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a>
+    <span class="sep">/</span>
+    <span class="cur">Jurnal Harian</span>
+  </div>
+  <div class="at-actions">
+    <% if(user.role==='siswa' && placement){ %>
+      <a href="/journal/new" class="btn-sky btn-sky-sm">+ Tambah Jurnal</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Jurnal Harian PKL</h1>
+    <p>Catatan aktivitas harian selama pelaksanaan PKL.</p>
+  </div>
+
+  <% if(query && query.ok){ %><div class="alert-ok">✓ Jurnal berhasil disimpan.</div><% } %>
+  <% if(query && query.err==='dup'){ %><div class="alert-err">✗ Jurnal untuk tanggal ini sudah ada.</div><% } %>
+  <% if(query && query.err==='noplacement'){ %><div class="alert-err">✗ Anda belum memiliki penempatan PKL aktif.</div><% } %>
+
+  <% if(user.role==='siswa' && !placement){ %>
+  <!-- Belum ada penempatan -->
+  <div class="cp" style="padding:48px;text-align:center">
+    <div style="font-size:3rem;margin-bottom:12px">📋</div>
+    <div style="font-size:1rem;font-weight:700;color:#0f172a;margin-bottom:8px">Belum Ada Penempatan PKL</div>
+    <div style="font-size:.85rem;color:#94a3b8;margin-bottom:24px">Jurnal harian dapat diisi setelah pengajuan PKL Anda disetujui dan penempatan ditetapkan.</div>
+    <a href="/applications" class="btn-sky">Lihat Status Pengajuan →</a>
+  </div>
+  <% } else { %>
+
+  <div class="cp">
+    <% if(user.role==='siswa' && placement){ %>
+    <div style="padding:14px 18px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;display:flex;align-items:center;gap:12px">
+      <div style="width:8px;height:8px;border-radius:50%;background:#15803d;flex-shrink:0"></div>
+      <div style="font-size:.82rem;color:#15803d">
+        <strong>PKL Aktif:</strong> <%= placement.company_name %> &nbsp;·&nbsp;
+        <%= placement.start_date ? formatDate(placement.start_date) : '—' %> s/d <%= placement.end_date ? formatDate(placement.end_date) : '—' %>
+      </div>
+    </div>
+    <% } %>
+
+    <div style="overflow-x:auto">
+      <table class="at">
+        <thead>
+          <tr>
+            <% if(user.role!=='siswa'){ %><th>Siswa</th><th>Perusahaan</th><% } %>
+            <th>Tanggal</th>
+            <th>Masuk</th>
+            <th>Pulang</th>
+            <th>Aktivitas</th>
+            <th>Validasi</th>
+            <th>Catatan Guru</th>
+            <% if(user.role!=='siswa'){ %><th>Aksi</th><% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% journals.forEach(j=>{ %>
+          <tr>
+            <% if(user.role!=='siswa'){ %>
+            <td><%= j.student_name %></td>
+            <td style="color:#64748b"><%= j.company_name %></td>
+            <% } %>
+            <td style="font-weight:600"><%= formatDate(j.journal_date) %></td>
+            <td style="color:#64748b"><%= j.check_in||'—' %></td>
+            <td style="color:#64748b"><%= j.check_out||'—' %></td>
+            <td style="max-width:220px">
+              <div style="font-size:.78rem;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px" title="<%= j.activities %>">
+                <%= j.activities||'—' %>
+              </div>
+            </td>
+            <td>
+              <% if(j.industry_validated){ %>
+                <span class="s-on">✓ Tervalidasi</span>
+              <% } else { %>
+                <span class="s-off">Belum</span>
+                <% if(['super_admin','admin_pkl','guru_pembimbing'].includes(user.role)){ %>
+                <form method="post" action="/journal/<%= j.id %>/validate" style="display:inline">
+                  <button class="ab ab-role" style="margin-top:4px">Validasi</button>
+                </form>
+                <% } %>
+              <% } %>
+            </td>
+            <td style="max-width:160px;font-size:.75rem;color:#64748b">
+              <%= j.teacher_note||'—' %>
+              <% if(['guru_pembimbing','super_admin','admin_pkl'].includes(user.role)){ %>
+              <form method="post" action="/journal/<%= j.id %>/note" style="margin-top:4px;display:flex;gap:4px">
+                <input name="note" class="fi" style="font-size:.72rem;padding:4px 8px;width:120px" placeholder="Tambah catatan" value="<%= j.teacher_note||'' %>">
+                <button class="btn-sky btn-sky-sm" style="font-size:.7rem;padding:4px 8px">Simpan</button>
+              </form>
+              <% } %>
+            </td>
+            <% if(user.role!=='siswa'){ %><td>—</td><% } %>
+          </tr>
+          <% }) %>
+          <% if(!journals.length){ %>
+          <tr><td colspan="9" style="text-align:center;padding:48px;color:#94a3b8;font-size:.85rem">
+            <div style="font-size:2.5rem;margin-bottom:8px">📖</div>
+            Belum ada jurnal.
+            <% if(user.role==='siswa' && placement){ %>
+            <div style="margin-top:12px"><a href="/journal/new" class="btn-sky btn-sky-sm">Tulis Jurnal Pertama</a></div>
+            <% } %>
+          </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer-app') %>

@@ -1,0 +1,119 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Sertifikat</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr"><h1>Sertifikat PKL</h1><p>Penerbitan dan pengelolaan sertifikat digital PKL.</p></div>
+
+  <% if(query && query.ok){ %><div class="alert-ok">✓ Sertifikat berhasil diterbitkan.</div><% } %>
+  <% if(query && query.err==='dup'){ %><div class="alert-err">✗ Sertifikat untuk siswa ini sudah diterbitkan.</div><% } %>
+
+  <% if(!['super_admin','admin_pkl'].includes(user.role) && !certificates.length){ %>
+  <!-- Siswa belum punya sertifikat -->
+  <div class="cp" style="padding:48px;text-align:center">
+    <div style="font-size:3rem;margin-bottom:12px">🏅</div>
+    <div style="font-size:1rem;font-weight:700;color:#0f172a;margin-bottom:8px">Belum Ada Sertifikat</div>
+    <div style="font-size:.85rem;color:#94a3b8;max-width:400px;margin:0 auto">
+      Sertifikat PKL akan diterbitkan oleh admin sekolah setelah proses penilaian selesai.
+    </div>
+  </div>
+  <% } else { %>
+
+  <!-- Terbitkan Sertifikat (admin only) -->
+  <% if(['super_admin','admin_pkl'].includes(user.role) && placements.length){ %>
+  <div class="cp" style="margin-bottom:16px">
+    <div class="cp-head"><span class="cp-title">Terbitkan Sertifikat Baru</span></div>
+    <div style="padding:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+      <form method="post" action="/certificates/issue" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div>
+          <label class="fl">Pilih Siswa</label>
+          <select class="fi" name="placement_id" required style="width:280px">
+            <option value="">— Pilih penempatan —</option>
+            <% placements.forEach(p=>{ %>
+            <option value="<%= p.id %>"><%= p.student_name %> — <%= p.company_name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <button type="submit" class="btn-sky">Terbitkan Sertifikat</button>
+      </form>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Daftar Sertifikat -->
+  <div class="cp">
+    <div class="cp-head"><span class="cp-title">Sertifikat Diterbitkan (<%= certificates.length %>)</span></div>
+    <% if(!certificates.length){ %>
+    <div style="text-align:center;padding:48px;color:#94a3b8;font-size:.85rem">
+      <div style="font-size:2.5rem;margin-bottom:8px">📄</div>
+      Belum ada sertifikat yang diterbitkan.
+    </div>
+    <% } else { %>
+    <table class="at">
+      <thead>
+        <tr>
+          <% if(user.role!=='siswa'){ %><th>Siswa</th><% } %>
+          <th>Perusahaan</th>
+          <th>No. Sertifikat</th>
+          <th>Kode Verifikasi</th>
+          <th>Tanggal Terbit</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% certificates.forEach(c=>{ %>
+        <tr>
+          <% if(user.role!=='siswa'){ %><td><%= c.student_name %></td><% } %>
+          <td style="color:#64748b"><%= c.company_name %></td>
+          <td style="font-family:monospace;font-size:.78rem;color:#374151"><%= c.certificate_number %></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-family:monospace;font-size:.72rem;color:#94a3b8;background:#f8fafc;padding:3px 8px;border-radius:6px;border:1px solid #e2e8f0">
+                <%= c.verification_code.substr(0,16) %>...
+              </span>
+            </div>
+          </td>
+          <td style="color:#64748b;font-size:.75rem"><%= c.issued_at ? formatDate(c.issued_at) : '—' %></td>
+          <td>
+            <button onclick="showQR('<%= c.verification_code %>','<%= c.certificate_number %>')" class="ab ab-role">QR Verifikasi</button>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+  <% } %>
+</div>
+
+<!-- Modal QR -->
+<div class="modal-bg" id="qrModal">
+  <div class="modal-box" style="text-align:center">
+    <h3>Kode Verifikasi Sertifikat</h3>
+    <p id="qrCertNum" style="font-family:monospace;color:#0ea5e9"></p>
+    <div id="qrCanvas" style="margin:16px auto;width:200px;height:200px;background:#f8fafc;border:2px dashed #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#94a3b8">
+      Kode QR akan muncul di sini
+    </div>
+    <div id="qrCode" style="font-family:monospace;font-size:.72rem;color:#374151;word-break:break-all;background:#f8fafc;padding:10px;border-radius:8px;margin:12px 0"></div>
+    <div class="modal-btns" style="justify-content:center">
+      <button onclick="closeModal('qrModal')" class="btn-ghost-sm">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showQR(code, num) {
+  document.getElementById('qrCertNum').textContent = num;
+  document.getElementById('qrCode').textContent = code;
+  document.getElementById('qrModal').classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+</script>
+
+<%- include('../partials/footer-app') %>

@@ -1,0 +1,85 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Monitoring</span>
+  </div>
+  <div class="at-actions">
+    <% if(['guru_pembimbing','super_admin','admin_pkl'].includes(user.role)){ %>
+      <a href="/monitoring/new" class="btn-sky btn-sky-sm">+ Laporan Kunjungan</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr"><h1>Monitoring Pembimbing</h1><p>Laporan kunjungan dan pemantauan siswa PKL di lapangan.</p></div>
+
+  <% if(query && query.ok){ %><div class="alert-ok">✓ Laporan kunjungan berhasil disimpan.</div><% } %>
+
+  <% if(placements && placements.length){ %>
+  <!-- Daftar Penempatan -->
+  <div class="cp" style="margin-bottom:16px">
+    <div class="cp-head"><span class="cp-title">Data Penempatan PKL</span></div>
+    <table class="at">
+      <thead><tr><th>Siswa</th><th>Perusahaan</th><th>Pembimbing</th><th>Mulai</th><th>Selesai</th><th>Status</th></tr></thead>
+      <tbody>
+        <% placements.forEach(p=>{ %>
+        <tr>
+          <td><%= p.student_name %></td>
+          <td style="color:#64748b"><%= p.company_name %></td>
+          <td style="color:#64748b"><%= p.teacher_name||'—' %></td>
+          <td style="color:#94a3b8;font-size:.75rem"><%= p.start_date ? formatDate(p.start_date) : '—' %></td>
+          <td style="color:#94a3b8;font-size:.75rem"><%= p.end_date ? formatDate(p.end_date) : '—' %></td>
+          <td><span class="<%= p.status==='aktif'?'s-on':'s-off' %>"><%= p.status %></span></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+
+  <!-- Laporan Kunjungan -->
+  <div class="cp">
+    <div class="cp-head"><span class="cp-title">Laporan Kunjungan (<%= reports.length %>)</span></div>
+    <% if(!reports.length){ %>
+    <div style="text-align:center;padding:48px;color:#94a3b8">
+      <div style="font-size:2.5rem;margin-bottom:8px">🔍</div>
+      <div style="font-size:.85rem">Belum ada laporan kunjungan.</div>
+      <% if(['guru_pembimbing','super_admin','admin_pkl'].includes(user.role)){ %>
+      <div style="margin-top:12px"><a href="/monitoring/new" class="btn-sky btn-sky-sm">Buat Laporan Pertama</a></div>
+      <% } %>
+    </div>
+    <% } else { %>
+    <table class="at">
+      <thead>
+        <tr>
+          <% if(user.role!=='siswa'){ %><th>Siswa</th><th>Perusahaan</th><% } %>
+          <th>Pembimbing</th>
+          <th>Tanggal Kunjungan</th>
+          <th>Catatan</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% reports.forEach(r=>{ %>
+        <tr>
+          <% if(user.role!=='siswa'){ %>
+          <td><%= r.student_name %></td>
+          <td style="color:#64748b"><%= r.company_name %></td>
+          <% } %>
+          <td><%= r.teacher_name %></td>
+          <td style="color:#64748b"><%= formatDate(r.visit_date) %></td>
+          <td style="max-width:260px;font-size:.78rem;color:#374151">
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px" title="<%= r.notes %>">
+              <%= r.notes||'—' %>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer-app') %>

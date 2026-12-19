@@ -1,34 +1,63 @@
-const r=require('express').Router();
-const auth=require('../middleware/auth');
-const ac=require('../controllers/authController');
-const dc=require('../controllers/dashboardController');
-const app=require('../controllers/applicationController');
-const mc=require('../controllers/masterController');
-const uc=require('../controllers/userController');
+const r = require('express').Router();
+const auth = require('../middleware/auth');
+const ac   = require('../controllers/authController');
+const dc   = require('../controllers/dashboardController');
+const app  = require('../controllers/applicationController');
+const mc   = require('../controllers/masterController');
+const uc   = require('../controllers/userController');
+const jc   = require('../controllers/journalController');
+const mon  = require('../controllers/monitoringController');
+const cert = require('../controllers/certificateController');
 
-r.get('/',(q,s)=>s.render('landing',{title:'Beranda'}));
-r.get('/login',ac.form);r.post('/login',ac.login);
-r.post('/logout',auth.requireAuth,ac.logout);
-r.get('/dashboard',auth.requireAuth,dc.index);
+// Public
+r.get('/', (q,s) => s.render('landing', {title:'Beranda'}));
+r.get('/login', ac.form);
+r.post('/login', ac.login);
+r.post('/logout', auth.requireAuth, ac.logout);
+
+// Dashboard
+r.get('/dashboard', auth.requireAuth, dc.index);
 
 // Applications
-r.get('/applications',auth.requireAuth,app.list);
-r.get('/applications/new',auth.requireAuth,app.createForm);
-r.post('/applications',auth.requireAuth,app.create);
-r.post('/applications/:id/status',auth.requireAuth,auth.requireRole('super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'),app.updateStatus);
+r.get('/applications',          auth.requireAuth, app.list);
+r.get('/applications/new',      auth.requireAuth, app.createForm);
+r.post('/applications',         auth.requireAuth, app.create);
+r.post('/applications/:id/status', auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'), app.updateStatus);
 
 // Master
-r.get('/master/departments',auth.requireAuth,auth.requireRole('super_admin','admin_pkl'),mc.departments);
-r.post('/master/departments',auth.requireAuth,auth.requireRole('super_admin','admin_pkl'),mc.createDepartment);
-r.post('/master/departments/:id/toggle',auth.requireAuth,auth.requireRole('super_admin','admin_pkl'),mc.toggleDepartment);
+r.get('/master/departments',           auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.departments);
+r.post('/master/departments',          auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.createDepartment);
+r.post('/master/departments/:id/toggle', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.toggleDepartment);
 
 // Users
-r.get('/users',auth.requireAuth,auth.requireRole('super_admin'),uc.list);
-r.post('/users',auth.requireAuth,auth.requireRole('super_admin'),uc.create);
-r.post('/users/:id/toggle',auth.requireAuth,auth.requireRole('super_admin'),uc.toggle);
-r.post('/users/:id/reset-password',auth.requireAuth,auth.requireRole('super_admin'),uc.resetPassword);
-r.post('/users/:id/change-role',auth.requireAuth,auth.requireRole('super_admin'),uc.changeRole);
-r.post('/users/:id/delete',auth.requireAuth,auth.requireRole('super_admin'),uc.destroy);
+r.get('/users',                     auth.requireAuth, auth.requireRole('super_admin'), uc.list);
+r.post('/users',                    auth.requireAuth, auth.requireRole('super_admin'), uc.create);
+r.post('/users/:id/toggle',         auth.requireAuth, auth.requireRole('super_admin'), uc.toggle);
+r.post('/users/:id/reset-password', auth.requireAuth, auth.requireRole('super_admin'), uc.resetPassword);
+r.post('/users/:id/change-role',    auth.requireAuth, auth.requireRole('super_admin'), uc.changeRole);
+r.post('/users/:id/delete',         auth.requireAuth, auth.requireRole('super_admin'), uc.destroy);
 
-r.get('/health',async(q,s)=>s.json({status:'ok',app:'SIM-PKL SMKN 1 KRAS',time:new Date().toISOString()}));
-module.exports=r;
+// Journal
+r.get('/journal',               auth.requireAuth, jc.list);
+r.get('/journal/new',           auth.requireAuth, auth.requireRole('siswa'), jc.createForm);
+r.post('/journal',              auth.requireAuth, auth.requireRole('siswa'), jc.create);
+r.post('/journal/:id/validate', auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), jc.validate);
+r.post('/journal/:id/note',     auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), jc.addNote);
+
+// Monitoring
+r.get('/monitoring',      auth.requireAuth, mon.list);
+r.get('/monitoring/new',  auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), mon.createForm);
+r.post('/monitoring',     auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), mon.create);
+
+// Certificates
+r.get('/certificates',          auth.requireAuth, cert.list);
+r.post('/certificates/issue',   auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl'), cert.issue);
+
+r.get('/health', async (q,s) => s.json({status:'ok',app:'SIM-PKL',time:new Date().toISOString()}));
+module.exports = r;

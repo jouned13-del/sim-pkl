@@ -1,0 +1,49 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <a href="/monitoring">Monitoring</a><span class="sep">/</span>
+    <span class="cur">Laporan Kunjungan</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr"><h1>Laporan Kunjungan</h1><p>Catat hasil kunjungan monitoring ke tempat PKL siswa.</p></div>
+
+  <div style="max-width:600px">
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Form Laporan Kunjungan</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/monitoring">
+          <div class="f-row">
+            <label class="fl">Siswa yang Dikunjungi <span style="color:#ef4444">*</span></label>
+            <select class="fi" name="placement_id" required>
+              <option value="">— Pilih siswa bimbingan —</option>
+              <% placements.forEach(p=>{ %>
+              <option value="<%= p.id %>"><%= p.student_name %> — <%= p.company_name %></option>
+              <% }) %>
+            </select>
+            <% if(!placements.length){ %>
+            <div style="font-size:.78rem;color:#ef4444;margin-top:4px">Tidak ada siswa bimbingan aktif.</div>
+            <% } %>
+          </div>
+          <div class="f-row">
+            <label class="fl">Tanggal Kunjungan <span style="color:#ef4444">*</span></label>
+            <input class="fi" type="date" name="visit_date" required value="<%= new Date().toISOString().split('T')[0] %>">
+          </div>
+          <div class="f-row" style="margin-bottom:20px">
+            <label class="fl">Catatan Kunjungan</label>
+            <textarea class="fi" name="notes" rows="5" placeholder="Kondisi siswa, perkembangan kompetensi, saran, dll..." style="resize:vertical"></textarea>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button type="submit" class="btn-sky" <%= !placements.length?'disabled':'' %>>Simpan Laporan</button>
+            <a href="/monitoring" class="btn-ghost-sm">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer-app') %>

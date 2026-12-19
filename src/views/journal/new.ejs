@@ -1,0 +1,67 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <a href="/journal">Jurnal Harian</a><span class="sep">/</span>
+    <span class="cur">Tambah Jurnal</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr"><h1>Tambah Jurnal Harian</h1><p>Catat aktivitas PKL hari ini.</p></div>
+
+  <div style="max-width:640px">
+    <div class="cp" style="margin-bottom:12px;padding:12px 18px;background:#eff6ff;border-color:#bfdbfe;border-radius:10px">
+      <div style="font-size:.82rem;color:#1e40af">
+        <strong>Penempatan:</strong> <%= placement.company_name %>
+      </div>
+    </div>
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Form Jurnal Harian</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/journal">
+          <input type="hidden" name="placement_id" value="<%= placement.id %>">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px">
+            <div class="f-row" style="margin:0">
+              <label class="fl">Tanggal <span style="color:#ef4444">*</span></label>
+              <input class="fi" type="date" name="journal_date" required value="<%= new Date().toISOString().split('T')[0] %>">
+            </div>
+            <div class="f-row" style="margin:0">
+              <label class="fl">Jam Masuk</label>
+              <input class="fi" type="time" name="check_in">
+            </div>
+            <div class="f-row" style="margin:0">
+              <label class="fl">Jam Pulang</label>
+              <input class="fi" type="time" name="check_out">
+            </div>
+          </div>
+          <div class="f-row">
+            <label class="fl">Aktivitas yang Dilakukan <span style="color:#ef4444">*</span></label>
+            <textarea class="fi" name="activities" rows="4" required placeholder="Deskripsikan aktivitas PKL hari ini..." style="resize:vertical"></textarea>
+          </div>
+          <div class="f-row">
+            <label class="fl">Kompetensi yang Dicapai</label>
+            <textarea class="fi" name="competency" rows="2" placeholder="Skill atau pengetahuan baru yang dipelajari..." style="resize:vertical"></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px">
+            <div class="f-row" style="margin:0">
+              <label class="fl">Kendala</label>
+              <textarea class="fi" name="obstacles" rows="3" placeholder="Hambatan yang dihadapi..." style="resize:vertical"></textarea>
+            </div>
+            <div class="f-row" style="margin:0">
+              <label class="fl">Solusi</label>
+              <textarea class="fi" name="solutions" rows="3" placeholder="Cara mengatasi kendala..." style="resize:vertical"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button type="submit" class="btn-sky">Simpan Jurnal</button>
+            <a href="/journal" class="btn-ghost-sm">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer-app') %>
