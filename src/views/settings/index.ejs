@@ -1,0 +1,211 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Pengaturan Aplikasi</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Pengaturan Aplikasi</h1>
+    <p>Ubah nama aplikasi, logo, warna, dan informasi sekolah.</p>
+  </div>
+
+  <% if(query.ok==='general'){ %><div class="alert-ok" style="margin-bottom:16px">✓ Pengaturan umum berhasil disimpan. Efek langsung tanpa restart.</div><% } %>
+  <% if(query.ok==='logo'){    %><div class="alert-ok" style="margin-bottom:16px">✓ Logo berhasil diperbarui.</div><% } %>
+  <% if(query.ok==='deleted'){ %><div class="alert-ok" style="margin-bottom:16px">✓ Logo berhasil dihapus.</div><% } %>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+
+    <!-- KIRI: Identitas Aplikasi & Sekolah -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Logo & Favicon -->
+      <div class="cp">
+        <div class="cp-head"><span class="cp-title">Logo & Ikon Aplikasi</span></div>
+        <div style="padding:20px">
+          <form method="post" action="/settings/logo" enctype="multipart/form-data">
+
+            <!-- Preview logo saat ini -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+              <div style="text-align:center">
+                <div style="font-size:.72rem;font-weight:600;color:#94a3b8;text-transform:uppercase;margin-bottom:8px">Logo Utama</div>
+                <div style="width:100%;height:90px;border:2px dashed #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f8fafc;margin-bottom:8px;overflow:hidden" id="logoPreviewWrap">
+                  <% if(s.logo_path){ %>
+                    <img src="<%= s.logo_path %>" style="max-height:80px;max-width:100%;object-fit:contain" id="logoPreview">
+                  <% } else { %>
+                    <span style="font-size:.75rem;color:#94a3b8" id="logoPreview">Belum ada logo</span>
+                  <% } %>
+                </div>
+                <% if(s.logo_path){ %>
+                <form method="post" action="/settings/logo/logo/delete" style="display:inline;margin-bottom:8px">
+                  <button type="submit" class="ab ab-del" style="font-size:.68rem">Hapus</button>
+                </form>
+                <% } %>
+              </div>
+              <div style="text-align:center">
+                <div style="font-size:.72rem;font-weight:600;color:#94a3b8;text-transform:uppercase;margin-bottom:8px">Favicon / Ikon</div>
+                <div style="width:100%;height:90px;border:2px dashed #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f8fafc;margin-bottom:8px;overflow:hidden">
+                  <% if(s.logo_favicon){ %>
+                    <img src="<%= s.logo_favicon %>" style="max-height:48px;max-width:48px;object-fit:contain" id="faviconPreview">
+                  <% } else { %>
+                    <span style="font-size:.75rem;color:#94a3b8">Belum ada favicon</span>
+                  <% } %>
+                </div>
+                <% if(s.logo_favicon){ %>
+                <form method="post" action="/settings/logo/favicon/delete" style="display:inline;margin-bottom:8px">
+                  <button type="submit" class="ab ab-del" style="font-size:.68rem">Hapus</button>
+                </form>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="f-row">
+              <label class="fl">Upload Logo Baru <span style="color:#94a3b8;font-weight:400">(PNG/JPG/SVG, maks 2MB)</span></label>
+              <input type="file" name="logo" accept="image/*" class="fi" style="padding:7px"
+                onchange="previewImg(this,'logoPreview')">
+            </div>
+            <div class="f-row" style="margin-bottom:20px">
+              <label class="fl">Upload Favicon <span style="color:#94a3b8;font-weight:400">(PNG/ICO, maks 2MB)</span></label>
+              <input type="file" name="favicon" accept="image/*" class="fi" style="padding:7px"
+                onchange="previewImg(this,'faviconPreview')">
+            </div>
+            <button type="submit" class="btn-sky" style="width:100%">Simpan Logo</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Warna Aksen -->
+      <div class="cp">
+        <div class="cp-head"><span class="cp-title">Warna Tema</span></div>
+        <div style="padding:20px">
+          <form method="post" action="/settings/general">
+            <div class="f-row">
+              <label class="fl">Warna Aksen Utama</label>
+              <div style="display:flex;gap:10px;align-items:center">
+                <input type="color" name="app_color" value="<%= s.app_color||'#0ea5e9' %>"
+                  style="width:48px;height:40px;border:1.5px solid #e2e8f0;border-radius:8px;cursor:pointer;padding:2px"
+                  oninput="document.getElementById('colorHex').value=this.value">
+                <input type="text" id="colorHex" value="<%= s.app_color||'#0ea5e9' %>"
+                  class="fi" style="width:120px" oninput="document.querySelector('input[type=color]').value=this.value" name="_ignore">
+                <div style="font-size:.75rem;color:#94a3b8">Warna tombol, link, dan elemen aktif</div>
+              </div>
+            </div>
+            <!-- Hidden fields untuk yang tidak diubah -->
+            <input type="hidden" name="app_name" value="<%= s.app_name %>">
+            <input type="hidden" name="app_short" value="<%= s.app_short %>">
+            <input type="hidden" name="school_name" value="<%= s.school_name %>">
+            <input type="hidden" name="school_address" value="<%= s.school_address %>">
+            <input type="hidden" name="school_phone" value="<%= s.school_phone %>">
+            <input type="hidden" name="school_email" value="<%= s.school_email %>">
+            <input type="hidden" name="school_website" value="<%= s.school_website %>">
+            <input type="hidden" name="whatsapp_number" value="<%= s.whatsapp_number %>">
+            <input type="hidden" name="footer_text" value="<%= s.footer_text %>">
+            <div style="margin-top:16px">
+              <button type="submit" class="btn-sky" style="width:100%">Simpan Warna</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- KANAN: Nama Aplikasi & Info Sekolah -->
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Nama Aplikasi & Info Sekolah</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/settings/general">
+          <!-- Preview live -->
+          <div style="background:linear-gradient(135deg,#0f172a,#1e3a6e);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+            <% if(s.logo_path){ %>
+              <img src="<%= s.logo_path %>" style="height:32px;object-fit:contain">
+            <% } %>
+            <div>
+              <div id="prevShort" style="font-weight:800;font-size:.9rem;color:#fff"><%= s.app_short||'SIM-PKL' %> <span style="color:#7dd3fc;font-weight:500"><%= s.school_name||'SMKN 1 KRAS' %></span></div>
+              <div id="prevFull" style="font-size:.7rem;color:#94a3b8"><%= s.app_name||'SIM-PKL SMKN 1 KRAS' %></div>
+            </div>
+          </div>
+
+          <div class="f-row">
+            <label class="fl">Nama Singkat Aplikasi</label>
+            <input class="fi" name="app_short" value="<%= s.app_short||'SIM-PKL' %>" required maxlength="30"
+              oninput="document.getElementById('prevShort').childNodes[0].textContent=this.value+' '">
+            <div style="font-size:.7rem;color:#94a3b8;margin-top:3px">Tampil di navbar — contoh: SIM-PKL</div>
+          </div>
+
+          <div class="f-row">
+            <label class="fl">Nama Lengkap Aplikasi</label>
+            <input class="fi" name="app_name" value="<%= s.app_name||'SIM-PKL SMKN 1 KRAS' %>" required maxlength="100"
+              oninput="document.getElementById('prevFull').textContent=this.value">
+            <div style="font-size:.7rem;color:#94a3b8;margin-top:3px">Tampil di title halaman</div>
+          </div>
+
+          <div style="border-top:1px solid #f1f5f9;margin:16px 0;padding-top:16px">
+            <div style="font-size:.72rem;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px">Info Sekolah</div>
+          </div>
+
+          <div class="f-row">
+            <label class="fl">Nama Sekolah</label>
+            <input class="fi" name="school_name" value="<%= s.school_name||'SMK Negeri 1 Kras' %>" maxlength="150">
+          </div>
+          <div class="f-row">
+            <label class="fl">Alamat</label>
+            <textarea class="fi" name="school_address" rows="2" style="resize:vertical"><%= s.school_address||'' %></textarea>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="f-row">
+              <label class="fl">Telepon</label>
+              <input class="fi" name="school_phone" value="<%= s.school_phone||'' %>" placeholder="(0354) xxxxxx">
+            </div>
+            <div class="f-row">
+              <label class="fl">Email</label>
+              <input class="fi" name="school_email" value="<%= s.school_email||'' %>" placeholder="info@sekolah.sch.id">
+            </div>
+          </div>
+          <div class="f-row">
+            <label class="fl">Website Sekolah</label>
+            <input class="fi" name="school_website" value="<%= s.school_website||'' %>" placeholder="https://smkn1kras.sch.id">
+          </div>
+          <div class="f-row">
+            <label class="fl">Nomor WhatsApp</label>
+            <input class="fi" name="whatsapp_number" value="<%= s.whatsapp_number||'' %>" placeholder="6281234567890">
+          </div>
+          <div class="f-row" style="margin-bottom:20px">
+            <label class="fl">Teks Footer</label>
+            <input class="fi" name="footer_text" value="<%= s.footer_text||'' %>" maxlength="150">
+          </div>
+
+          <!-- hidden color -->
+          <input type="hidden" name="app_color" value="<%= s.app_color||'#0ea5e9' %>">
+
+          <button type="submit" class="btn-sky" style="width:100%">Simpan Semua Pengaturan</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function previewImg(input, targetId) {
+  if (!input.files?.[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const el = document.getElementById(targetId);
+    if (el.tagName === 'IMG') {
+      el.src = e.target.result;
+    } else {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.style = 'max-height:80px;max-width:100%;object-fit:contain';
+      img.id = targetId;
+      el.replaceWith(img);
+    }
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+</script>
+
+<%- include('../partials/footer-app') %>
