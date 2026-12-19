@@ -62,18 +62,30 @@ exports.saveGeneral = async (req, res, next) => {
 
     // Update app.locals langsung agar efek langsung tanpa restart
     const app = req.app;
-    app.locals.appName    = req.body.app_name        || app.locals.appName;
-    app.locals.appShort   = req.body.app_short       || app.locals.appShort;
-    app.locals.schoolName = req.body.school_name     || app.locals.schoolName;
-    app.locals.appColor   = req.body.app_color       || app.locals.appColor;
-    app.locals.footerText = req.body.footer_text     || app.locals.footerText;
+    app.locals.appName    = req.body.app_name        !== undefined ? req.body.app_name    : app.locals.appName;
+    app.locals.appShort   = req.body.app_short       !== undefined ? req.body.app_short   : app.locals.appShort;
+    app.locals.schoolName = req.body.school_name     !== undefined ? req.body.school_name : app.locals.schoolName;
+    app.locals.appColor   = req.body.app_color       !== undefined ? req.body.app_color   : app.locals.appColor;
+    app.locals.footerText = req.body.footer_text     !== undefined ? req.body.footer_text : app.locals.footerText;
     app.locals.waNumber   = req.body.whatsapp_number || '';
-    app.locals.schoolAddr = req.body.school_address  || '';
-    app.locals.schoolPhone= req.body.school_phone    || '';
-    app.locals.schoolEmail= req.body.school_email    || '';
+    app.locals.schoolAddr = req.body.school_address  !== undefined ? req.body.school_address : app.locals.schoolAddr;
+    app.locals.schoolPhone= req.body.school_phone    !== undefined ? req.body.school_phone   : app.locals.schoolPhone;
+    app.locals.schoolEmail= req.body.school_email    !== undefined ? req.body.school_email   : app.locals.schoolEmail;
+
+    // Reload ulang dari DB untuk memastikan konsisten
+    await exports.loadToLocals(req.app);
 
     res.redirect('/settings?ok=general');
   } catch (e) { next(e); }
+};
+
+// Reload semua settings dari DB ke app.locals
+exports.reload = async (req, res, next) => {
+  try {
+    await exports.loadToLocals(req.app);
+    res.redirect('/settings?ok=general');
+  } catch (e) { next(e); }
+};
 };
 
 exports.saveLogo = async (req, res, next) => {

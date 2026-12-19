@@ -100,6 +100,7 @@ r.get('/health', async (q,s) => s.json({status:'ok',app:'SIM-PKL',time:new Date(
 const sc = require('../controllers/settingsController');
 r.get('/settings',                       auth.requireAuth, auth.requireRole('super_admin'), sc.show);
 r.post('/settings/general',              auth.requireAuth, auth.requireRole('super_admin'), sc.saveGeneral);
+r.post('/settings/reload',               auth.requireAuth, auth.requireRole('super_admin'), sc.reload);
 r.post('/settings/logo',                 auth.requireAuth, auth.requireRole('super_admin'),
   sc.upload.fields([{name:'logo',maxCount:1},{name:'favicon',maxCount:1}]), sc.saveLogo);
 r.post('/settings/logo/:type/delete',    auth.requireAuth, auth.requireRole('super_admin'), sc.deleteLogo);
