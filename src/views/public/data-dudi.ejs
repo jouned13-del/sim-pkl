@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;color:#0ea5e9;text-transform:uppercase">Data Real-Time</div>
+      <h1 style="font-size:1.6rem;font-weight:800;color:#0f172a;margin:4px 0 0">Data Dunia Usaha & Industri</h1>
+      <p style="color:#94a3b8;font-size:.85rem;margin:4px 0 0">Total: <%= companies.length %> perusahaan mitra aktif</p>
+    </div>
+    <input id="search" oninput="doSearch()" placeholder="🔍 Cari perusahaan, bidang usaha..."
+      style="border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 16px;font-size:.85rem;width:280px;outline:none;font-family:inherit"
+      onfocus="this.style.borderColor='#0ea5e9'" onblur="this.style.borderColor='#e2e8f0'">
+  </div>
+
+  <div class="row g-3" id="tbl">
+    <% companies.forEach(c=>{ %>
+    <div class="col-md-6 col-lg-4">
+      <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:16px;padding:20px;height:100%;transition:box-shadow .2s"
+           onmouseover="this.style.boxShadow='0 4px 20px rgba(0,0,0,.08)'" onmouseout="this.style.boxShadow=''">
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px">
+          <div style="width:40px;height:40px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.88rem;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= c.name %></div>
+            <div style="font-size:.73rem;color:#94a3b8;margin-top:2px"><%= c.business_field||'—' %></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px">
+          <div style="font-size:.75rem;color:#64748b;display:flex;gap:6px">
+            <span style="color:#94a3b8">Alamat:</span> <%= c.address||'—' %>
+          </div>
+          <div style="font-size:.75rem;color:#64748b;display:flex;gap:6px">
+            <span style="color:#94a3b8">Telp:</span> <%= c.phone||'—' %>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <span style="font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:100px;background:#eff6ff;color:#2563eb">Kuota: <%= c.quota||0 %></span>
+            <span style="font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:100px;background:#f0fdf4;color:#15803d">Aktif: <%= Number(c.active_students) %> siswa</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+    <% if(!companies.length){ %>
+    <div class="col-12" style="text-align:center;padding:48px;color:#94a3b8;font-size:.85rem">Belum ada data DU/DI.</div>
+    <% } %>
+  </div>
+</div>
+<script>
+function doSearch(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#tbl .col-md-6').forEach(el=>{
+    el.style.display=el.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+<%- include('../partials/footer') %>

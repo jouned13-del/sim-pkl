@@ -1,0 +1,37 @@
+<%- include('../partials/header-app') %>
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span>Konten</span><span class="sep">/</span>
+    <span class="cur">Info</span>
+  </div>
+</div>
+<div class="app-body">
+  <div class="page-hdr"><h1>Kelola Halaman Info</h1><p>Edit konten halaman informasi publik.</p></div>
+  <% if(query.ok){ %><div class="alert-ok">✓ Info berhasil disimpan.</div><% } %>
+
+  <div style="max-width:720px">
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Konten Halaman Info</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/admin/info">
+          <div class="f-row">
+            <label class="fl">Judul Halaman</label>
+            <input class="fi" name="title" required placeholder="Contoh: Tentang PKL SMKN 1 Kras" value="<%= page ? page.title : '' %>">
+          </div>
+          <div class="f-row" style="margin-bottom:20px">
+            <label class="fl">Konten <span style="color:#94a3b8;font-weight:400">(boleh pakai HTML)</span></label>
+            <textarea class="fi" name="content" rows="14" style="resize:vertical;font-family:monospace;font-size:.82rem" placeholder="Tulis konten halaman info di sini. Bisa pakai HTML seperti <h2>, <p>, <ul>, <strong>, dll."><%= page ? page.content : '' %></textarea>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <button type="submit" class="btn-sky">Simpan Info</button>
+            <% if(page){ %>
+            <a href="/info" target="_blank" style="font-size:.8rem;color:#0ea5e9;text-decoration:none">Lihat halaman publik →</a>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer-app') %>

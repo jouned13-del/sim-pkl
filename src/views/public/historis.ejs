@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;color:#0ea5e9;text-transform:uppercase">Rekam Jejak</div>
+      <h1 style="font-size:1.6rem;font-weight:800;color:#0f172a;margin:4px 0 0">Historis PKL</h1>
+      <p style="color:#94a3b8;font-size:.85rem;margin:4px 0 0">Total: <%= history.length %> catatan penempatan</p>
+    </div>
+    <input id="search" oninput="doSearch()" placeholder="🔍 Cari nama, perusahaan, jurusan..."
+      style="border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 16px;font-size:.85rem;width:280px;outline:none;font-family:inherit"
+      onfocus="this.style.borderColor='#0ea5e9'" onblur="this.style.borderColor='#e2e8f0'">
+  </div>
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden">
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse" id="tbl">
+        <thead><tr style="background:#f8fafc">
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600">#</th>
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Nama</th>
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">NISN</th>
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Jurusan</th>
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Perusahaan</th>
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Mulai</th>
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Selesai</th>
+          <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Status</th>
+        </tr></thead>
+        <tbody>
+          <% history.forEach((h,i)=>{ %>
+          <tr style="border-top:1px solid #f8fafc" onmouseover="this.style.background='#fafbff'" onmouseout="this.style.background=''">
+            <td style="padding:10px 16px;font-size:.75rem;color:#94a3b8"><%= i+1 %></td>
+            <td style="padding:10px 16px;font-size:.82rem;font-weight:600;color:#0f172a"><%= h.full_name||'—' %></td>
+            <td style="padding:10px 16px;font-size:.75rem;font-family:monospace;color:#64748b"><%= h.nisn||'—' %></td>
+            <td style="padding:10px 16px;font-size:.75rem;color:#64748b"><%= h.dept||'—' %></td>
+            <td style="padding:10px 16px;font-size:.78rem;color:#374151"><%= h.company_name %></td>
+            <td style="padding:10px 16px;font-size:.75rem;color:#94a3b8"><%= h.start_date ? formatDate(h.start_date) : '—' %></td>
+            <td style="padding:10px 16px;font-size:.75rem;color:#94a3b8"><%= h.end_date ? formatDate(h.end_date) : '—' %></td>
+            <td style="padding:10px 16px">
+              <span style="font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:100px;
+                background:<%= h.status==='aktif'?'#f0fdf4':'#f1f5f9' %>;
+                color:<%= h.status==='aktif'?'#15803d':'#64748b' %>">
+                <%= h.status %>
+              </span>
+            </td>
+          </tr>
+          <% }) %>
+          <% if(!history.length){ %>
+          <tr><td colspan="8" style="text-align:center;padding:48px;color:#94a3b8;font-size:.85rem">Belum ada historis PKL.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function doSearch(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+<%- include('../partials/footer') %>

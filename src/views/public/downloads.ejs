@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<div class="container py-4">
+  <div class="text-center mb-5">
+    <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;color:#0ea5e9;text-transform:uppercase">Berkas Digital</div>
+    <h1 style="font-size:1.8rem;font-weight:800;color:#0f172a;margin:8px 0 6px">Unduh File</h1>
+    <p style="color:#94a3b8;font-size:.9rem">Berkas, formulir, dan dokumen PKL yang dapat diunduh.</p>
+  </div>
+
+  <% if(!files.length){ %>
+  <div style="text-align:center;padding:64px;background:#fff;border:1px solid #e2e8f0;border-radius:16px">
+    <div style="font-size:3rem;margin-bottom:12px">📂</div>
+    <div style="font-weight:700;color:#0f172a;margin-bottom:6px">Belum Ada File Tersedia</div>
+    <div style="font-size:.85rem;color:#94a3b8">Admin belum mengunggah berkas. Cek kembali nanti.</div>
+  </div>
+  <% } else { %>
+
+  <%
+    const cats = [...new Set(files.map(f=>f.category))];
+    const catColors = {
+      'SOP':'#eff6ff:#2563eb','Form':'#f0fdf4:#15803d','SK':'#fdf4ff:#9333ea',
+      'Surat':'#fff7ed:#ea580c','Panduan':'#fefce8:#ca8a04','umum':'#f1f5f9:#475569'
+    };
+  %>
+
+  <% cats.forEach(cat=>{ %>
+  <div style="margin-bottom:32px">
+    <h2 style="font-size:1rem;font-weight:700;color:#0f172a;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid #f1f5f9;display:flex;align-items:center;gap:8px">
+      <span style="width:4px;height:18px;border-radius:2px;background:#0ea5e9;display:inline-block"></span>
+      <%= cat %>
+    </h2>
+    <div class="row g-3">
+      <% files.filter(f=>f.category===cat).forEach((f,i)=>{ %>
+      <div class="col-md-6 col-lg-4">
+        <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:18px;display:flex;gap:14px;align-items:flex-start;transition:box-shadow .2s"
+             onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.07)';this.style.borderColor='#bfdbfe'"
+             onmouseout="this.style.boxShadow='';this.style.borderColor='#e2e8f0'">
+          <div style="width:40px;height:40px;border-radius:10px;background:#eff6ff;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1"/></svg>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.85rem;color:#0f172a;margin-bottom:3px"><%= i+1 %>. <%= f.title %></div>
+            <% if(f.description){ %>
+            <div style="font-size:.75rem;color:#94a3b8;margin-bottom:8px;line-height:1.5"><%= f.description %></div>
+            <% } %>
+            <% if(f.file_url){ %>
+            <a href="<%= f.file_url %>" target="_blank" download
+               style="display:inline-flex;align-items:center;gap:5px;background:#0ea5e9;color:#fff;text-decoration:none;font-size:.72rem;font-weight:700;padding:5px 12px;border-radius:7px">
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>
+              Unduh
+            </a>
+            <% } else { %>
+            <span style="font-size:.72rem;color:#94a3b8;font-style:italic">Link belum tersedia</span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+  <% }) %>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

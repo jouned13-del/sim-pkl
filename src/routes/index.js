@@ -95,4 +95,30 @@ r.post('/certificates/issue',   auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl'), cert.issue);
 
 r.get('/health', async (q,s) => s.json({status:'ok',app:'SIM-PKL',time:new Date().toISOString()}));
+
+// Public pages
+const pub = require('../controllers/publicController');
+r.get('/data/siswa',          pub.dataSiswa);
+r.get('/data/dudi',           pub.dataDudi);
+r.get('/data/historis',       pub.historis);
+r.get('/downloads',           pub.downloads);
+r.get('/guides',              pub.guides);
+r.get('/info',                pub.info);
+r.get('/certificates-public', pub.certPublic);
+
+// Admin content management
+const cc = require('../controllers/contentController');
+r.get('/admin/downloads',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.downloadsList);
+r.post('/admin/downloads',             auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.downloadsCreate);
+r.post('/admin/downloads/:id/update',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.downloadsUpdate);
+r.post('/admin/downloads/:id/toggle',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.downloadsToggle);
+r.post('/admin/downloads/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.downloadsDelete);
+r.get('/admin/guides',                 auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.guidesList);
+r.post('/admin/guides',                auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.guidesCreate);
+r.post('/admin/guides/:id/update',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.guidesUpdate);
+r.post('/admin/guides/:id/toggle',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.guidesToggle);
+r.post('/admin/guides/:id/delete',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.guidesDelete);
+r.get('/admin/info',                   auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.infoEdit);
+r.post('/admin/info',                  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), cc.infoSave);
+
 module.exports = r;

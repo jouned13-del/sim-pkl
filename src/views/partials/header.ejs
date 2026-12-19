@@ -7,47 +7,116 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="/css/bootstrap-icons.min.css" rel="stylesheet">
   <link href="/css/app.css" rel="stylesheet">
+  <style>
+    .pub-nav { background:#fff; border-bottom:1px solid #e2e8f0; }
+    .pub-nav .navbar-brand { font-weight:800; font-size:.97rem; color:#0f172a !important; }
+    .pub-nav .navbar-brand span { color:#0ea5e9; }
+    .pub-nav .nav-link { font-size:.845rem; font-weight:500; color:#475569 !important; padding:.45rem .8rem !important; border-radius:7px; }
+    .pub-nav .nav-link:hover, .pub-nav .nav-link.active { background:#f1f5f9; color:#0f172a !important; }
+    .pub-nav .dropdown-menu { border:none; box-shadow:0 8px 32px rgba(0,0,0,.1); border-radius:12px; padding:6px; min-width:200px; }
+    .pub-nav .dropdown-item { font-size:.82rem; border-radius:7px; padding:8px 12px; color:#374151; display:flex; align-items:center; gap:8px; }
+    .pub-nav .dropdown-item:hover { background:#f1f5f9; color:#0f172a; }
+    .pub-nav .dropdown-item svg { opacity:.6; flex-shrink:0; }
+    .btn-masuk { background:#0ea5e9; color:#fff !important; border:none; border-radius:9px; font-size:.82rem; font-weight:700; padding:7px 18px; }
+    .btn-masuk:hover { background:#0284c7; }
+  </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg topbar">
+
+<nav class="navbar navbar-expand-lg pub-nav sticky-top">
   <div class="container">
-    <a class="navbar-brand fw-bold" href="/" style="color:#0f172a">
-      SIM-PKL <span style="color:#4f46e5;font-weight:500">SMKN 1 KRAS</span>
+    <a class="navbar-brand" href="/">
+      SIM-PKL <span>SMKN 1 KRAS</span>
     </a>
-    <button class="navbar-toggler border-0" data-bs-toggle="collapse" data-bs-target="#nav">
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="nav">
-      <div class="navbar-nav ms-auto align-items-lg-center gap-1">
-        <a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Beranda</a>
-        <% if(user){ %>
-          <a class="nav-link" href="/dashboard"><i class="bi bi-grid me-1"></i>Dashboard</a>
-          <a class="nav-link" href="/applications"><i class="bi bi-file-earmark-text me-1"></i>Pengajuan</a>
-          <% if(['super_admin','admin_pkl'].includes(user.role)){ %>
-            <a class="nav-link" href="/master/departments"><i class="bi bi-diagram-3 me-1"></i>Program Keahlian</a>
-          <% } %>
-          <div class="nav-item dropdown ms-lg-2">
-            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" data-bs-toggle="dropdown">
-              <span class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" style="width:30px;height:30px;font-size:.75rem;background:var(--blue);flex-shrink:0"><%= user.username.charAt(0).toUpperCase() %></span>
-              <%= user.username %>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2" style="min-width:200px;border-radius:16px">
-              <li><span class="dropdown-item-text text-muted small px-3 pb-1"><%= user.role.replace(/_/g,' ') %></span></li>
-              <li><hr class="dropdown-divider my-1"></li>
-              <li>
-                <form method="post" action="/logout">
-                  <button class="dropdown-item text-danger d-flex align-items-center gap-2">
-                    <i class="bi bi-box-arrow-right"></i> Keluar
-                  </button>
-                </form>
-              </li>
-            </ul>
-          </div>
-        <% } else { %>
-          <a class="btn btn-primary btn-sm ms-lg-2 px-4" href="/login">
-            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
+    <div class="collapse navbar-collapse" id="pubNav">
+      <ul class="navbar-nav mx-auto gap-0">
+
+        <li class="nav-item">
+          <a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Beranda</a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-database me-1"></i>Data
           </a>
-        <% } %>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/data/siswa">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
+              Data Siswa
+            </a></li>
+            <li><a class="dropdown-item" href="/data/dudi">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+              Data DU/DI
+            </a></li>
+            <li><a class="dropdown-item" href="/data/historis">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>
+              Historis PKL
+            </a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/certificates-public">
+            <i class="bi bi-patch-check me-1"></i>Sertifikat
+          </a>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-download me-1"></i>Unduh File
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/downloads">
+              <i class="bi bi-grid-3x3-gap" style="font-size:.8rem"></i>
+              Lihat Semua File
+            </a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+            <i class="bi bi-book me-1"></i>Panduan
+          </a>
+          <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="/guides">
+              <i class="bi bi-collection" style="font-size:.8rem"></i>
+              Lihat Semua Panduan
+            </a></li>
+          </ul>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link" href="/info">
+            <i class="bi bi-info-circle me-1"></i>Info
+          </a>
+        </li>
+
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="dropdown">
+          <button class="btn btn-masuk dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end" style="border:none;box-shadow:0 8px 32px rgba(0,0,0,.1);border-radius:12px;padding:6px;min-width:180px">
+            <li><a class="dropdown-item" href="/login">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4"/></svg>
+              Login Siswa
+            </a></li>
+            <li><a class="dropdown-item" href="/login">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#0d9488" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
+              Login Guru
+            </a></li>
+            <li><hr style="margin:4px 8px;border-color:#f1f5f9"></li>
+            <li><a class="dropdown-item" href="/login">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#9333ea" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2"/></svg>
+              Login Admin
+            </a></li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>

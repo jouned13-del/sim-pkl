@@ -1,0 +1,108 @@
+<%- include('../partials/header-app') %>
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span>Konten</span><span class="sep">/</span>
+    <span class="cur">Panduan</span>
+  </div>
+</div>
+<div class="app-body">
+  <div class="page-hdr"><h1>Kelola Panduan</h1><p>Tambah video, dokumen, dan tautan panduan PKL.</p></div>
+  <% if(query.ok){ %><div class="alert-ok">✓ Berhasil <%= query.ok==='deleted'?'dihapus':query.ok==='updated'?'diperbarui':'ditambahkan' %>.</div><% } %>
+
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start">
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Tambah Panduan</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/admin/guides">
+          <div class="f-row"><label class="fl">Judul <span style="color:#ef4444">*</span></label><input class="fi" name="title" required placeholder="Contoh: Cara Mengajukan Surat PKL"></div>
+          <div class="f-row"><label class="fl">Deskripsi</label><textarea class="fi" name="description" rows="2" style="resize:vertical"></textarea></div>
+          <div class="f-row"><label class="fl">URL / Link</label><input class="fi" name="url" placeholder="https://youtube.com/..."></div>
+          <div class="f-row"><label class="fl">Tipe</label>
+            <select class="fi" name="guide_type">
+              <option value="video">Video</option>
+              <option value="dokumen">Dokumen</option>
+              <option value="link">Tautan</option>
+            </select>
+          </div>
+          <div class="f-row" style="margin-bottom:20px"><label class="fl">Urutan</label><input class="fi" name="sort_order" type="number" value="0" min="0"></div>
+          <button type="submit" class="btn-sky" style="width:100%">+ Tambah Panduan</button>
+        </form>
+      </div>
+    </div>
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Daftar Panduan (<%= guides.length %>)</span></div>
+      <table class="at">
+        <thead><tr><th>Judul</th><th>Tipe</th><th>URL</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>
+          <% guides.forEach(g=>{ %>
+          <tr>
+            <td><strong><%= g.title %></strong><br><span style="font-size:.7rem;color:#94a3b8"><%= g.description||'' %></span></td>
+            <td>
+              <span style="font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:100px;
+                background:<%= g.guide_type==='video'?'#fef2f2':g.guide_type==='dokumen'?'#eff6ff':'#f0fdf4' %>;
+                color:<%= g.guide_type==='video'?'#dc2626':g.guide_type==='dokumen'?'#2563eb':'#15803d' %>">
+                <%= g.guide_type %>
+              </span>
+            </td>
+            <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.75rem">
+              <% if(g.url){ %><a href="<%= g.url %>" target="_blank" style="color:#0ea5e9">Buka</a><% } else { %>—<% } %>
+            </td>
+            <td><span class="<%= g.is_active?'s-on':'s-off' %>"><%= g.is_active?'Aktif':'Nonaktif' %></span></td>
+            <td>
+              <div class="act-btns">
+                <button class="ab ab-role" onclick="openEdit(<%= g.id %>,'<%= g.title.replace(/'/g,`\\'`) %>','<%= (g.description||'').replace(/'/g,`\\'`) %>','<%= (g.url||'').replace(/'/g,`\\'`) %>','<%= g.guide_type %>','<%= g.sort_order %>')">Edit</button>
+                <form method="post" action="/admin/guides/<%= g.id %>/toggle" style="display:inline"><button class="ab ab-toggle"><%= g.is_active?'Nonaktif':'Aktif' %></button></form>
+                <button class="ab ab-del" onclick="openDel(<%= g.id %>,'<%= g.title.replace(/'/g,`\\'`) %>')">Hapus</button>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+          <% if(!guides.length){ %><tr><td colspan="5" style="text-align:center;padding:36px;color:#94a3b8">Belum ada panduan.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="editModal">
+  <div class="modal-box">
+    <h3>Edit Panduan</h3><p></p>
+    <form method="post" id="editForm">
+      <div class="f-row"><label class="fl">Judul</label><input class="fi" id="eTitle" name="title" required></div>
+      <div class="f-row"><label class="fl">Deskripsi</label><textarea class="fi" id="eDesc" name="description" rows="2"></textarea></div>
+      <div class="f-row"><label class="fl">URL</label><input class="fi" id="eUrl" name="url"></div>
+      <div class="f-row"><label class="fl">Tipe</label>
+        <select class="fi" id="eType" name="guide_type">
+          <option value="video">Video</option><option value="dokumen">Dokumen</option><option value="link">Tautan</option>
+        </select>
+      </div>
+      <div class="f-row"><label class="fl">Urutan</label><input class="fi" id="eSort" name="sort_order" type="number"></div>
+      <div class="modal-btns"><button type="button" onclick="closeModal('editModal')" class="btn-ghost-sm">Batal</button><button type="submit" class="btn-sky btn-sky-sm">Simpan</button></div>
+    </form>
+  </div>
+</div>
+<div class="modal-bg" id="delModal">
+  <div class="modal-box"><h3>Hapus Panduan?</h3><p id="delDesc"></p>
+    <form method="post" id="delForm"><div class="modal-btns"><button type="button" onclick="closeModal('delModal')" class="btn-ghost-sm">Batal</button><button type="submit" class="btn-sky btn-sky-sm" style="background:#dc2626">Hapus</button></div></form>
+  </div>
+</div>
+<script>
+function openEdit(id,title,desc,url,type,sort){
+  document.getElementById('editForm').action='/admin/guides/'+id+'/update';
+  document.getElementById('eTitle').value=title;
+  document.getElementById('eDesc').value=desc;
+  document.getElementById('eUrl').value=url;
+  document.getElementById('eType').value=type;
+  document.getElementById('eSort').value=sort;
+  document.getElementById('editModal').classList.add('open');
+}
+function openDel(id,name){
+  document.getElementById('delDesc').textContent='Hapus "'+name+'"?';
+  document.getElementById('delForm').action='/admin/guides/'+id+'/delete';
+  document.getElementById('delModal').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+</script>
+<%- include('../partials/footer-app') %>

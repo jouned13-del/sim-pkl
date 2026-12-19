@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<div class="container py-4" style="max-width:800px">
+  <% if(page){ %>
+  <h1 style="font-size:1.8rem;font-weight:800;color:#0f172a;margin-bottom:24px"><%= page.title %></h1>
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px;line-height:1.8;color:#374151">
+    <%- page.content %>
+  </div>
+  <% } else { %>
+  <div style="text-align:center;padding:64px;background:#fff;border:1px solid #e2e8f0;border-radius:16px">
+    <div style="font-size:3rem;margin-bottom:12px">ℹ️</div>
+    <div style="font-weight:700;color:#0f172a;margin-bottom:6px">Info Belum Tersedia</div>
+    <div style="font-size:.85rem;color:#94a3b8">Admin belum mengisi halaman info. Hubungi Tata Usaha SMKN 1 Kras.</div>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/footer') %>

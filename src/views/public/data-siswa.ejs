@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<div class="container py-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;color:#0ea5e9;text-transform:uppercase">Data Real-Time</div>
+      <h1 style="font-size:1.6rem;font-weight:800;color:#0f172a;margin:4px 0 0">Data Siswa PKL</h1>
+      <p style="color:#94a3b8;font-size:.85rem;margin:4px 0 0">Total: <%= students.length %> siswa terdaftar</p>
+    </div>
+    <input id="search" oninput="doSearch()" placeholder="🔍 Cari nama, NISN, jurusan..."
+      style="border:1.5px solid #e2e8f0;border-radius:10px;padding:9px 16px;font-size:.85rem;width:280px;outline:none;font-family:inherit"
+      onfocus="this.style.borderColor='#0ea5e9'" onblur="this.style.borderColor='#e2e8f0'">
+  </div>
+
+  <div style="background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden">
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse" id="tbl">
+        <thead>
+          <tr style="background:#f8fafc">
+            <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">#</th>
+            <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Nama Siswa</th>
+            <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">NISN</th>
+            <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Program Keahlian</th>
+            <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Kelas</th>
+            <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Status PKL</th>
+            <th style="padding:11px 16px;font-size:.67rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:600;text-align:left">Perusahaan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% students.forEach((s,i)=>{ %>
+          <tr style="border-top:1px solid #f8fafc" onmouseover="this.style.background='#fafbff'" onmouseout="this.style.background=''">
+            <td style="padding:11px 16px;font-size:.78rem;color:#94a3b8"><%= i+1 %></td>
+            <td style="padding:11px 16px;font-size:.82rem;font-weight:600;color:#0f172a"><%= s.full_name||'—' %></td>
+            <td style="padding:11px 16px;font-size:.78rem;font-family:monospace;color:#64748b"><%= s.nisn||'—' %></td>
+            <td style="padding:11px 16px;font-size:.78rem;color:#64748b"><%= s.dept||'—' %></td>
+            <td style="padding:11px 16px;font-size:.78rem;color:#64748b"><%= s.class_name||'—' %></td>
+            <td style="padding:11px 16px">
+              <% const st = s.pkl_status||''; %>
+              <span style="display:inline-block;font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:100px;
+                background:<%= st==='disetujui'?'#f0fdf4':st==='diajukan'?'#eff6ff':st?'#fefce8':'#f1f5f9' %>;
+                color:<%= st==='disetujui'?'#15803d':st==='diajukan'?'#2563eb':st?'#a16207':'#64748b' %>">
+                <%= st ? st.replace(/_/g,' ') : 'Belum Mengajukan' %>
+              </span>
+            </td>
+            <td style="padding:11px 16px;font-size:.78rem;color:#64748b;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= s.company||'—' %></td>
+          </tr>
+          <% }) %>
+          <% if(!students.length){ %>
+          <tr><td colspan="7" style="text-align:center;padding:48px;color:#94a3b8;font-size:.85rem">Belum ada data siswa.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function doSearch(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+<%- include('../partials/footer') %>
