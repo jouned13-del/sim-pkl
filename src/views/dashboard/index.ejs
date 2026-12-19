@@ -1,355 +1,133 @@
-<%- include('../partials/header') %>
-<style>
-.dash-wrap { display:flex; min-height:calc(100vh - 60px); }
+<%- include('../partials/header-app') %>
 
-/* ── SIDEBAR ── */
-.dash-side {
-  width:240px;flex-shrink:0;
-  background:#fff;border-right:1px solid #e2e8f0;
-  display:flex;flex-direction:column;
-  position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;
-}
-.side-logo { padding:24px 20px 16px; border-bottom:1px solid #f1f5f9; }
-.side-logo-text { font-weight:800;font-size:.95rem;color:#0f172a; }
-.side-logo-text span { color:#0ea5e9; }
-.side-menu { padding:12px 10px; flex:1; }
-.side-label { font-size:.65rem;font-weight:700;letter-spacing:.12em;color:#94a3b8;text-transform:uppercase;padding:8px 10px 4px; }
-.side-link {
-  display:flex;align-items:center;gap:10px;
-  padding:9px 12px;border-radius:10px;
-  font-size:.875rem;font-weight:500;color:#475569;
-  text-decoration:none;transition:all .15s;margin-bottom:2px;
-}
-.side-link svg { flex-shrink:0;opacity:.7; }
-.side-link:hover { background:#f1f5f9;color:#0f172a; }
-.side-link.active { background:#eff6ff;color:#0ea5e9;font-weight:600; }
-.side-link.active svg { opacity:1; }
-.side-link .badge-num {
-  margin-left:auto;background:#ef4444;color:#fff;
-  font-size:.65rem;font-weight:700;
-  padding:2px 7px;border-radius:100px;
-}
-.side-footer { padding:16px 20px;border-top:1px solid #f1f5f9; }
-.side-user { display:flex;align-items:center;gap:10px; }
-.side-avatar {
-  width:34px;height:34px;border-radius:50%;
-  background:linear-gradient(135deg,#0ea5e9,#6366f1);
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;font-weight:800;font-size:.8rem;flex-shrink:0;
-}
-.side-user-name { font-size:.82rem;font-weight:600;color:#0f172a; }
-.side-user-role { font-size:.72rem;color:#94a3b8; }
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a>
+    <span class="sep">/</span>
+    <span class="cur">Dashboard</span>
+  </div>
+  <div class="at-actions">
+    <% if(user.role==='siswa'){ %>
+      <a href="/applications/new" class="btn-sky btn-sky-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
+        Ajukan PKL
+      </a>
+    <% } %>
+  </div>
+</div>
 
-/* ── MAIN ── */
-.dash-main { flex:1;overflow-x:hidden;background:#f8fafc; }
-.dash-topbar {
-  background:#fff;border-bottom:1px solid #e2e8f0;
-  padding:16px 28px;
-  display:flex;align-items:center;justify-content:space-between;
-  position:sticky;top:60px;z-index:10;
-}
-.dash-page-title { font-size:1.1rem;font-weight:800;color:#0f172a; }
-.dash-page-sub   { font-size:.8rem;color:#94a3b8;margin-top:1px; }
-.dash-content { padding:28px; }
-
-/* ── STAT CARDS ── */
-.sc-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px; }
-.sc {
-  background:#fff;border:1px solid #e2e8f0;border-radius:16px;
-  padding:20px 22px;
-  display:flex;align-items:center;justify-content:space-between;
-  transition:box-shadow .2s;
-}
-.sc:hover { box-shadow:0 4px 20px rgba(0,0,0,.07); }
-.sc-left {}
-.sc-label { font-size:.78rem;color:#64748b;font-weight:500;margin-bottom:6px; }
-.sc-num   { font-size:2rem;font-weight:800;color:#0f172a;line-height:1; }
-.sc-sub   { font-size:.72rem;color:#94a3b8;margin-top:4px; }
-.sc-icon  { width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
-
-/* ── QUICK ACTIONS ── */
-.qa-grid { display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px; }
-.qa {
-  background:#fff;border:1px solid #e2e8f0;border-radius:14px;
-  padding:16px 12px;text-align:center;text-decoration:none;
-  transition:all .2s;
-}
-.qa:hover { border-color:#0ea5e9;box-shadow:0 4px 16px rgba(14,165,233,.12);transform:translateY(-2px); }
-.qa-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px; }
-.qa-label { font-size:.78rem;font-weight:600;color:#374151; }
-
-/* ── 2 COL GRID ── */
-.two-col { display:grid;grid-template-columns:2fr 1fr;gap:16px; }
-.card-panel { background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden; }
-.cp-head {
-  padding:16px 20px;border-bottom:1px solid #f1f5f9;
-  display:flex;align-items:center;justify-content:space-between;
-}
-.cp-title { font-size:.9rem;font-weight:700;color:#0f172a; }
-.cp-link  { font-size:.78rem;color:#0ea5e9;text-decoration:none;font-weight:600; }
-.cp-link:hover { text-decoration:underline; }
-
-/* ── TABLE ── */
-.mini-table { width:100%;border-collapse:collapse; }
-.mini-table th { font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;font-weight:600;padding:10px 20px;background:#f8fafc; }
-.mini-table td { padding:12px 20px;border-top:1px solid #f8fafc;font-size:.82rem;color:#374151; }
-.mini-table tr:hover td { background:#fafbff; }
-.mini-table td:first-child { font-weight:600;color:#0f172a; }
-
-/* ── BADGE STATUS ── */
-.bs { display:inline-block;font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:100px; }
-.bs-draft               { background:#f1f5f9;color:#64748b }
-.bs-diajukan            { background:#eff6ff;color:#2563eb }
-.bs-menunggu_verifikasi { background:#fefce8;color:#a16207 }
-.bs-disetujui           { background:#f0fdf4;color:#15803d }
-.bs-ditolak             { background:#fef2f2;color:#dc2626 }
-.bs-perlu_revisi        { background:#fff7ed;color:#c2410c }
-
-/* ── ACTIVITY LIST ── */
-.act-list { padding:0 20px; }
-.act-item { display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid #f8fafc; }
-.act-item:last-child { border:none; }
-.act-dot { width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0; }
-.act-text { font-size:.82rem;color:#374151;line-height:1.5; }
-.act-time { font-size:.72rem;color:#94a3b8;margin-top:2px; }
-
-/* responsive */
-@media(max-width:1200px){ .sc-grid{grid-template-columns:repeat(2,1fr)} .qa-grid{grid-template-columns:repeat(3,1fr)} .two-col{grid-template-columns:1fr} }
-@media(max-width:768px){ .dash-side{display:none} .sc-grid{grid-template-columns:repeat(2,1fr)} }
-</style>
-
-<div class="dash-wrap">
-
-<!-- ═══ SIDEBAR ═══ -->
-<aside class="dash-side">
-  <div class="side-logo">
-    <div class="side-logo-text">SIM-PKL <span>SMKN 1 KRAS</span></div>
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Dashboard</h1>
+    <p>Selamat datang, <strong><%= user.username %></strong> — <%= new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) %></p>
   </div>
 
-  <nav class="side-menu">
-    <div class="side-label">Menu Utama</div>
-    <a href="/dashboard" class="side-link active">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4M3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707M2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10m9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5m.754-4.246a.39.39 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.39.39 0 0 0-.029-.518z"/><path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.249 13.562 9.527 13 8 13c-1.527 0-3.249.562-4.615 1.012C2.298 14.413.86 13.9.517 12.633A8 8 0 0 1 0 10m8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.603.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3"/></svg>
-      Dashboard
-    </a>
-    <a href="/applications" class="side-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
-      Pengajuan PKL
-      <% if(stats.pending > 0){ %><span class="badge-num"><%= stats.pending %></span><% } %>
-    </a>
-    <a href="#" class="side-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg>
-      Jurnal Harian
-    </a>
-    <a href="#" class="side-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
-      Monitoring
-    </a>
-    <a href="#" class="side-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg>
-      Sertifikat
-    </a>
-
-    <% if(['super_admin','admin_pkl'].includes(user.role)){ %>
-    <div class="side-label" style="margin-top:8px">Administrasi</div>
-    <a href="/master/departments" class="side-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>
-      Program Keahlian
-    </a>
-    <% } %>
-    <% if(user.role === 'super_admin'){ %>
-    <a href="/users" class="side-link">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
-      Manajemen Pengguna
-    </a>
-    <% } %>
-  </nav>
-
-  <div class="side-footer">
-    <div class="side-user">
-      <div class="side-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+  <!-- STAT CARDS -->
+  <div class="sc-row">
+    <div class="sc">
+      <div class="sc-icon" style="background:#eff6ff">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#2563eb" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
+      </div>
       <div>
-        <div class="side-user-name"><%= user.username %></div>
-        <div class="side-user-role"><%= user.role.replace(/_/g,' ') %></div>
+        <div class="sc-lbl">Total Siswa PKL</div>
+        <div class="sc-num"><%= stats.students %></div>
+        <div class="sc-sub">Terdaftar aktif</div>
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sc-icon" style="background:#f0fdfa">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#0d9488" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+      </div>
+      <div>
+        <div class="sc-lbl">Perusahaan Mitra</div>
+        <div class="sc-num"><%= stats.companies %></div>
+        <div class="sc-sub">DU/DI terdaftar</div>
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sc-icon" style="background:#fdf4ff">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#9333ea" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
+      </div>
+      <div>
+        <div class="sc-lbl">Total Pengajuan</div>
+        <div class="sc-num"><%= stats.apps %></div>
+        <div class="sc-sub">Semua status</div>
+      </div>
+    </div>
+    <div class="sc">
+      <div class="sc-icon" style="background:<%= stats.pending>0?'#fef2f2':'#f0fdf4' %>">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="<%= stats.pending>0?'#dc2626':'#15803d' %>" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>
+      </div>
+      <div>
+        <div class="sc-lbl">Menunggu Verifikasi</div>
+        <div class="sc-num" style="color:<%= stats.pending>0?'#dc2626':'inherit' %>"><%= stats.pending %></div>
+        <div class="sc-sub"><%= stats.pending>0?'Perlu tindakan':'Semua beres' %></div>
       </div>
     </div>
   </div>
-</aside>
 
-<!-- ═══ MAIN ═══ -->
-<div class="dash-main">
-  <div class="dash-topbar">
-    <div>
-      <div class="dash-page-title">Dashboard</div>
-      <div class="dash-page-sub">Selamat datang, <strong><%= user.username %></strong></div>
-    </div>
-    <div class="d-flex align-items-center gap-2">
-      <% if(user.role === 'siswa'){ %>
-        <a href="/applications/new" style="display:inline-flex;align-items:center;gap:6px;background:#0ea5e9;color:#fff;padding:9px 18px;border-radius:9px;font-weight:700;font-size:.82rem;text-decoration:none">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-          Ajukan PKL
-        </a>
-      <% } %>
-      <form method="post" action="/logout">
-        <button style="display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;color:#64748b;padding:9px 14px;border-radius:9px;font-weight:600;font-size:.82rem;border:1px solid #e2e8f0;cursor:pointer;font-family:inherit">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>
-          Keluar
-        </button>
-      </form>
-    </div>
+  <!-- QUICK ACTIONS -->
+  <div class="qa-row">
+    <a href="/applications" class="qa">
+      <div class="qa-icon" style="background:#eff6ff"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#2563eb" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg></div>
+      <div class="qa-lbl">Pengajuan PKL</div>
+    </a>
+    <a href="#" class="qa">
+      <div class="qa-icon" style="background:#fefce8"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#ca8a04" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg></div>
+      <div class="qa-lbl">Jurnal Harian</div>
+    </a>
+    <a href="#" class="qa">
+      <div class="qa-icon" style="background:#f0fdfa"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#0d9488" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></div>
+      <div class="qa-lbl">Monitoring</div>
+    </a>
+    <% if(['super_admin','admin_pkl'].includes(user.role)){ %>
+    <a href="/master/departments" class="qa">
+      <div class="qa-icon" style="background:#fdf4ff"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#9333ea" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg></div>
+      <div class="qa-lbl">Program Keahlian</div>
+    </a>
+    <% } %>
+    <% if(user.role==='super_admin'){ %>
+    <a href="/users" class="qa">
+      <div class="qa-icon" style="background:#fff7ed"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" fill="#ea580c" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg></div>
+      <div class="qa-lbl">Kelola Pengguna</div>
+    </a>
+    <% } %>
   </div>
 
-  <div class="dash-content">
-
-    <!-- STAT CARDS -->
-    <div class="sc-grid">
-      <div class="sc">
-        <div class="sc-left">
-          <div class="sc-label">Total Siswa PKL</div>
-          <div class="sc-num"><%= stats.students %></div>
-          <div class="sc-sub">Terdaftar aktif</div>
-        </div>
-        <div class="sc-icon" style="background:#eff6ff">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#2563eb" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
-        </div>
+  <!-- TABLE + PANEL -->
+  <div class="two-col">
+    <div class="cp">
+      <div class="cp-head">
+        <span class="cp-title">Pengajuan Terbaru</span>
+        <a href="/applications" class="cp-link">Lihat semua →</a>
       </div>
-      <div class="sc">
-        <div class="sc-left">
-          <div class="sc-label">Perusahaan Mitra</div>
-          <div class="sc-num"><%= stats.companies %></div>
-          <div class="sc-sub">DU/DI terdaftar</div>
-        </div>
-        <div class="sc-icon" style="background:#f0fdfa">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#0d9488" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
-        </div>
-      </div>
-      <div class="sc">
-        <div class="sc-left">
-          <div class="sc-label">Total Pengajuan</div>
-          <div class="sc-num"><%= stats.apps %></div>
-          <div class="sc-sub">Semua status</div>
-        </div>
-        <div class="sc-icon" style="background:#fdf4ff">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#9333ea" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
-        </div>
-      </div>
-      <div class="sc">
-        <div class="sc-left">
-          <div class="sc-label">Menunggu Verifikasi</div>
-          <div class="sc-num" style="color:<%= stats.pending > 0 ? '#dc2626' : '#0f172a' %>"><%= stats.pending %></div>
-          <div class="sc-sub"><%= stats.pending > 0 ? 'Perlu tindakan' : 'Semua beres' %></div>
-        </div>
-        <div class="sc-icon" style="background:<%= stats.pending > 0 ? '#fef2f2' : '#f0fdf4' %>">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="<%= stats.pending > 0 ? '#dc2626' : '#16a34a' %>" viewBox="0 0 16 16"><path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/><path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/></svg>
-        </div>
+      <table class="at">
+        <thead><tr><th>Siswa</th><th>Perusahaan</th><th>Status</th><th>Tanggal</th></tr></thead>
+        <tbody>
+          <% recent.forEach(a=>{ %>
+          <tr>
+            <td><%= a.student_name %></td>
+            <td style="color:#64748b"><%= a.company_name||a.proposed_company_name||'—' %></td>
+            <td><span class="sb sb-<%= a.status %>"><%= a.status.replace(/_/g,' ') %></span></td>
+            <td style="color:#94a3b8;font-size:.72rem"><%= formatDate(a.created_at) %></td>
+          </tr>
+          <% }) %>
+          <% if(!recent.length){ %>
+          <tr><td colspan="4" style="text-align:center;padding:36px;color:#94a3b8;font-size:.82rem">Belum ada pengajuan.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Panduan Langkah PKL</span></div>
+      <div class="act-list">
+        <div class="act-row"><div class="act-dot" style="background:#0ea5e9"></div><div><div class="act-txt"><strong>Ajukan PKL</strong> — Pilih perusahaan mitra atau usulkan baru</div><div class="act-sub">Langkah pertama</div></div></div>
+        <div class="act-row"><div class="act-dot" style="background:#f59e0b"></div><div><div class="act-txt"><strong>Verifikasi Bertahap</strong> — Kaprodi → Wakasek → Kasek</div><div class="act-sub">Proses persetujuan</div></div></div>
+        <div class="act-row"><div class="act-dot" style="background:#8b5cf6"></div><div><div class="act-txt"><strong>Isi Jurnal Harian</strong> — Catat aktivitas PKL tiap hari</div><div class="act-sub">Selama pelaksanaan</div></div></div>
+        <div class="act-row"><div class="act-dot" style="background:#15803d"></div><div><div class="act-txt"><strong>Unduh Sertifikat</strong> — Tersedia setelah penilaian selesai</div><div class="act-sub">Akhir PKL</div></div></div>
       </div>
     </div>
-
-    <!-- QUICK ACTIONS -->
-    <div class="qa-grid">
-      <a href="/applications" class="qa">
-        <div class="qa-icon" style="background:#eff6ff">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#2563eb" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
-        </div>
-        <div class="qa-label">Pengajuan PKL</div>
-      </a>
-      <a href="#" class="qa">
-        <div class="qa-icon" style="background:#fefce8">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#ca8a04" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg>
-        </div>
-        <div class="qa-label">Jurnal Harian</div>
-      </a>
-      <a href="#" class="qa">
-        <div class="qa-icon" style="background:#f0fdfa">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#0d9488" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
-        </div>
-        <div class="qa-label">Monitoring</div>
-      </a>
-      <% if(['super_admin','admin_pkl'].includes(user.role)){ %>
-      <a href="/master/departments" class="qa">
-        <div class="qa-icon" style="background:#fdf4ff">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#9333ea" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>
-        </div>
-        <div class="qa-label">Program Keahlian</div>
-      </a>
-      <% } %>
-      <% if(user.role === 'super_admin'){ %>
-      <a href="/users" class="qa">
-        <div class="qa-icon" style="background:#fff7ed">
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#ea580c" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
-        </div>
-        <div class="qa-label">Kelola Pengguna</div>
-      </a>
-      <% } %>
-    </div>
-
-    <!-- TABLE + ACTIVITY -->
-    <div class="two-col">
-      <!-- Pengajuan terbaru -->
-      <div class="card-panel">
-        <div class="cp-head">
-          <span class="cp-title">Pengajuan Terbaru</span>
-          <a href="/applications" class="cp-link">Lihat semua &rarr;</a>
-        </div>
-        <table class="mini-table">
-          <thead><tr><th>Siswa</th><th>Perusahaan</th><th>Status</th><th>Tanggal</th></tr></thead>
-          <tbody>
-            <% recent.forEach(a=>{ %>
-            <tr>
-              <td><%= a.student_name %></td>
-              <td style="color:#64748b"><%= a.company_name||a.proposed_company_name||'—' %></td>
-              <td><span class="bs bs-<%= a.status %>"><%= a.status.replace(/_/g,' ') %></span></td>
-              <td style="color:#94a3b8;font-size:.75rem"><%= formatDate(a.created_at) %></td>
-            </tr>
-            <% }) %>
-            <% if(!recent.length){ %>
-            <tr><td colspan="4" style="text-align:center;padding:40px;color:#94a3b8">
-              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" fill="currentColor" style="opacity:.3;display:block;margin:0 auto 8px" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
-              Belum ada pengajuan
-            </td></tr>
-            <% } %>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Info panel -->
-      <div class="card-panel">
-        <div class="cp-head"><span class="cp-title">Info & Panduan</span></div>
-        <div class="act-list">
-          <div class="act-item">
-            <div class="act-dot" style="background:#0ea5e9"></div>
-            <div>
-              <div class="act-text"><strong>Ajukan PKL</strong> — Pilih perusahaan mitra atau usulkan tempat baru</div>
-              <div class="act-time">Langkah pertama</div>
-            </div>
-          </div>
-          <div class="act-item">
-            <div class="act-dot" style="background:#f59e0b"></div>
-            <div>
-              <div class="act-text"><strong>Verifikasi Bertahap</strong> — Kaprodi → Wakasek → Kepala Sekolah</div>
-              <div class="act-time">Proses persetujuan</div>
-            </div>
-          </div>
-          <div class="act-item">
-            <div class="act-dot" style="background:#8b5cf6"></div>
-            <div>
-              <div class="act-text"><strong>Isi Jurnal Harian</strong> — Catat aktivitas PKL setiap hari</div>
-              <div class="act-time">Selama pelaksanaan</div>
-            </div>
-          </div>
-          <div class="act-item">
-            <div class="act-dot" style="background:#16a34a"></div>
-            <div>
-              <div class="act-text"><strong>Unduh Sertifikat</strong> — Tersedia setelah penilaian selesai</div>
-              <div class="act-time">Akhir PKL</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </div>
-</div>
 
-<%- include('../partials/footer') %>
+<%- include('../partials/footer-app') %>
