@@ -1,0 +1,320 @@
+<%- include('../partials/header') %>
+<style>
+.dash-wrap{display:flex;min-height:calc(100vh - 60px)}
+.dash-side{width:240px;flex-shrink:0;background:#fff;border-right:1px solid #e2e8f0;display:flex;flex-direction:column;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.side-logo{padding:24px 20px 16px;border-bottom:1px solid #f1f5f9}
+.side-logo-text{font-weight:800;font-size:.95rem;color:#0f172a}
+.side-logo-text span{color:#0ea5e9}
+.side-menu{padding:12px 10px;flex:1}
+.side-label{font-size:.65rem;font-weight:700;letter-spacing:.12em;color:#94a3b8;text-transform:uppercase;padding:8px 10px 4px}
+.side-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:.875rem;font-weight:500;color:#475569;text-decoration:none;transition:all .15s;margin-bottom:2px}
+.side-link:hover{background:#f1f5f9;color:#0f172a}
+.side-link.active{background:#eff6ff;color:#0ea5e9;font-weight:600}
+.side-footer{padding:16px 20px;border-top:1px solid #f1f5f9}
+.side-user{display:flex;align-items:center;gap:10px}
+.side-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.8rem;flex-shrink:0}
+.side-user-name{font-size:.82rem;font-weight:600;color:#0f172a}
+.side-user-role{font-size:.72rem;color:#94a3b8}
+.dash-main{flex:1;overflow-x:hidden;background:#f8fafc}
+.dash-topbar{background:#fff;border-bottom:1px solid #e2e8f0;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:60px;z-index:10}
+.dash-page-title{font-size:1.1rem;font-weight:800;color:#0f172a}
+.dash-page-sub{font-size:.8rem;color:#94a3b8;margin-top:1px}
+.dash-content{padding:28px}
+
+.user-grid{display:grid;grid-template-columns:380px 1fr;gap:20px;align-items:start}
+.card-box{background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden}
+.cb-head{padding:16px 20px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between}
+.cb-title{font-size:.9rem;font-weight:700;color:#0f172a}
+.cb-body{padding:20px}
+
+.form-row{margin-bottom:16px}
+.fl{display:block;font-size:.8rem;font-weight:600;color:#374151;margin-bottom:5px}
+.fi{width:100%;border:1.5px solid #e2e8f0;border-radius:9px;padding:9px 12px;font-size:.875rem;color:#0f172a;font-family:inherit;transition:border-color .2s}
+.fi:focus{border-color:#0ea5e9;outline:none;box-shadow:0 0 0 3px rgba(14,165,233,.1)}
+select.fi{background:#fff}
+.btn-add{width:100%;background:#0ea5e9;color:#fff;border:none;border-radius:10px;padding:11px;font-weight:700;font-size:.88rem;cursor:pointer;font-family:inherit;transition:background .2s}
+.btn-add:hover{background:#0284c7}
+
+.user-table{width:100%;border-collapse:collapse}
+.user-table th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;font-weight:600;padding:10px 16px;background:#f8fafc;text-align:left}
+.user-table td{padding:12px 16px;border-top:1px solid #f8fafc;font-size:.82rem;vertical-align:middle}
+.user-table tr:hover td{background:#fafbff}
+
+.ua{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#0ea5e9,#6366f1);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.75rem}
+.role-pill{display:inline-block;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:100px}
+.rp-super_admin{background:#ede9fe;color:#7c3aed}
+.rp-admin_pkl{background:#eff6ff;color:#2563eb}
+.rp-siswa{background:#f0fdf4;color:#15803d}
+.rp-guru_pembimbing{background:#fef3c7;color:#b45309}
+.rp-kepala_sekolah{background:#fee2e2;color:#dc2626}
+.rp-wakasek{background:#fff7ed;color:#ea580c}
+.rp-kaprodi{background:#f0fdfa;color:#0d9488}
+
+.status-on{background:#f0fdf4;color:#15803d;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:100px}
+.status-off{background:#fef2f2;color:#dc2626;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:100px}
+
+.action-row{display:flex;gap:6px;flex-wrap:wrap}
+.btn-sm-act{font-size:.72rem;font-weight:600;padding:5px 10px;border-radius:7px;border:1px solid;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-toggle{background:#fff;border-color:#e2e8f0;color:#374151}
+.btn-toggle:hover{background:#f1f5f9}
+.btn-role{background:#eff6ff;border-color:#bfdbfe;color:#2563eb}
+.btn-role:hover{background:#dbeafe}
+.btn-pwd{background:#fefce8;border-color:#fde68a;color:#b45309}
+.btn-pwd:hover{background:#fef08a}
+.btn-del{background:#fef2f2;border-color:#fecaca;color:#dc2626}
+.btn-del:hover{background:#fee2e2}
+
+/* modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:999;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-box h3{font-size:1rem;font-weight:700;color:#0f172a;margin-bottom:4px}
+.modal-box p{font-size:.82rem;color:#64748b;margin-bottom:20px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+.alert-ok  {background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;padding:10px 16px;border-radius:10px;margin-bottom:16px;font-size:.85rem}
+.alert-err {background:#fef2f2;border:1px solid #fecaca;color:#dc2626;padding:10px 16px;border-radius:10px;margin-bottom:16px;font-size:.85rem}
+
+@media(max-width:900px){.user-grid{grid-template-columns:1fr}.dash-side{display:none}}
+</style>
+
+<div class="dash-wrap">
+<!-- SIDEBAR -->
+<aside class="dash-side">
+  <div class="side-logo"><div class="side-logo-text">SIM-PKL <span>SMKN 1 KRAS</span></div></div>
+  <nav class="side-menu">
+    <div class="side-label">Menu Utama</div>
+    <a href="/dashboard" class="side-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4M3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707M2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10m9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5m.754-4.246a.39.39 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.39.39 0 0 0-.029-.518z"/><path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.249 13.562 9.527 13 8 13c-1.527 0-3.249.562-4.615 1.012C2.298 14.413.86 13.9.517 12.633A8 8 0 0 1 0 10m8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.603.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3"/></svg>
+      Dashboard</a>
+    <a href="/applications" class="side-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
+      Pengajuan PKL</a>
+    <div class="side-label" style="margin-top:8px">Administrasi</div>
+    <a href="/master/departments" class="side-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>
+      Program Keahlian</a>
+    <a href="/users" class="side-link active">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/></svg>
+      Manajemen Pengguna</a>
+  </nav>
+  <div class="side-footer">
+    <div class="side-user">
+      <div class="side-avatar"><%= user.username.charAt(0).toUpperCase() %></div>
+      <div>
+        <div class="side-user-name"><%= user.username %></div>
+        <div class="side-user-role"><%= user.role.replace(/_/g,' ') %></div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="dash-main">
+  <div class="dash-topbar">
+    <div>
+      <div class="dash-page-title">Manajemen Pengguna</div>
+      <div class="dash-page-sub">Kelola akun, peran, dan akses pengguna sistem</div>
+    </div>
+    <form method="post" action="/logout">
+      <button style="display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;color:#64748b;padding:9px 14px;border-radius:9px;font-weight:600;font-size:.82rem;border:1px solid #e2e8f0;cursor:pointer;font-family:inherit">Keluar</button>
+    </form>
+  </div>
+
+  <div class="dash-content">
+
+    <% if(query.ok){ %>
+      <div class="alert-ok">
+        <% if(query.ok==='1') { %>Pengguna berhasil ditambahkan.<% } %>
+        <% if(query.ok==='reset') { %>Password berhasil direset.<% } %>
+        <% if(query.ok==='role') { %>Peran berhasil diubah.<% } %>
+        <% if(query.ok==='del') { %>Pengguna berhasil dihapus.<% } %>
+      </div>
+    <% } %>
+    <% if(query.err){ %>
+      <div class="alert-err">
+        <% if(query.err==='dup') { %>Username/email sudah digunakan.<% } %>
+        <% if(query.err==='invalid') { %>Data tidak valid. Password minimal 8 karakter.<% } %>
+        <% if(query.err==='short') { %>Password minimal 8 karakter.<% } %>
+      </div>
+    <% } %>
+
+    <div class="user-grid">
+
+      <!-- FORM TAMBAH -->
+      <div class="card-box">
+        <div class="cb-head"><span class="cb-title">Tambah Pengguna Baru</span></div>
+        <div class="cb-body">
+          <form method="post" action="/users">
+            <div class="form-row">
+              <label class="fl">Username <span style="color:#ef4444">*</span></label>
+              <input class="fi" name="username" required placeholder="Contoh: siswa001">
+            </div>
+            <div class="form-row">
+              <label class="fl">Email</label>
+              <input class="fi" name="email" type="email" placeholder="opsional@sekolah.id">
+            </div>
+            <div class="form-row">
+              <label class="fl">Password <span style="color:#ef4444">*</span></label>
+              <input class="fi" name="password" type="password" required placeholder="Min. 8 karakter" minlength="8">
+            </div>
+            <div class="form-row">
+              <label class="fl">Peran</label>
+              <select class="fi" name="role_id">
+                <option value="">— Pilih peran —</option>
+                <% roles.forEach(r=>{ %>
+                  <option value="<%= r.id %>"><%= r.name.replace(/_/g,' ') %></option>
+                <% }) %>
+              </select>
+            </div>
+            <button type="submit" class="btn-add">+ Tambah Pengguna</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TABEL PENGGUNA -->
+      <div class="card-box">
+        <div class="cb-head">
+          <span class="cb-title">Daftar Pengguna (<%= users.length %>)</span>
+          <input id="searchUser" oninput="filterUsers()" placeholder="Cari username..." style="border:1px solid #e2e8f0;border-radius:8px;padding:6px 12px;font-size:.8rem;font-family:inherit;outline:none">
+        </div>
+        <div style="overflow-x:auto">
+          <table class="user-table" id="userTable">
+            <thead>
+              <tr><th>Pengguna</th><th>Peran</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+              <% users.forEach(u=>{ %>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div class="ua"><%= u.username.charAt(0).toUpperCase() %></div>
+                    <div>
+                      <div style="font-weight:600;color:#0f172a"><%= u.username %></div>
+                      <div style="font-size:.72rem;color:#94a3b8"><%= u.email||'—' %></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="role-pill rp-<%= u.role||'siswa' %>"><%= (u.role||'siswa').replace(/_/g,' ') %></span>
+                </td>
+                <td>
+                  <span class="<%= u.is_active ? 'status-on' : 'status-off' %>">
+                    <%= u.is_active ? 'Aktif' : 'Nonaktif' %>
+                  </span>
+                </td>
+                <td>
+                  <div class="action-row">
+                    <!-- Toggle aktif -->
+                    <form method="post" action="/users/<%= u.id %>/toggle" style="display:inline">
+                      <button class="btn-sm-act btn-toggle" title="<%= u.is_active ? 'Nonaktifkan' : 'Aktifkan' %>">
+                        <%= u.is_active ? '⏸ Nonaktif' : '▶ Aktifkan' %>
+                      </button>
+                    </form>
+                    <!-- Ganti role -->
+                    <button class="btn-sm-act btn-role" onclick="openRoleModal(<%= u.id %>,'<%= u.username %>','<%= u.role||'' %>')">🎭 Peran</button>
+                    <!-- Reset pwd -->
+                    <button class="btn-sm-act btn-pwd" onclick="openPwdModal(<%= u.id %>,'<%= u.username %>')">🔑 Password</button>
+                    <!-- Hapus -->
+                    <% if(u.id !== user.id){ %>
+                    <button class="btn-sm-act btn-del" onclick="openDelModal(<%= u.id %>,'<%= u.username %>')">🗑 Hapus</button>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL: Ganti Role -->
+<div class="modal-bg" id="roleModal">
+  <div class="modal-box">
+    <h3>Ubah Peran Pengguna</h3>
+    <p id="roleModalSub">Pilih peran baru untuk pengguna ini.</p>
+    <form method="post" id="roleForm">
+      <div class="form-row">
+        <label class="fl">Peran Baru</label>
+        <select class="fi" name="role_id" id="roleSelect">
+          <option value="">— Tanpa peran —</option>
+          <% roles.forEach(r=>{ %>
+            <option value="<%= r.id %>"><%= r.name.replace(/_/g,' ') %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('roleModal')" style="background:#f1f5f9;border:none;padding:10px 20px;border-radius:9px;font-weight:600;cursor:pointer;font-family:inherit">Batal</button>
+        <button type="submit" style="background:#0ea5e9;color:#fff;border:none;padding:10px 20px;border-radius:9px;font-weight:700;cursor:pointer;font-family:inherit">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Reset Password -->
+<div class="modal-bg" id="pwdModal">
+  <div class="modal-box">
+    <h3>Reset Password</h3>
+    <p id="pwdModalSub">Masukkan password baru.</p>
+    <form method="post" id="pwdForm">
+      <div class="form-row">
+        <label class="fl">Password Baru <span style="color:#ef4444">*</span></label>
+        <input class="fi" type="password" name="password" required minlength="8" placeholder="Min. 8 karakter">
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('pwdModal')" style="background:#f1f5f9;border:none;padding:10px 20px;border-radius:9px;font-weight:600;cursor:pointer;font-family:inherit">Batal</button>
+        <button type="submit" style="background:#f59e0b;color:#fff;border:none;padding:10px 20px;border-radius:9px;font-weight:700;cursor:pointer;font-family:inherit">Reset</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Hapus -->
+<div class="modal-bg" id="delModal">
+  <div class="modal-box">
+    <h3>Hapus Pengguna?</h3>
+    <p id="delModalSub">Tindakan ini tidak dapat dibatalkan.</p>
+    <form method="post" id="delForm">
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('delModal')" style="background:#f1f5f9;border:none;padding:10px 20px;border-radius:9px;font-weight:600;cursor:pointer;font-family:inherit">Batal</button>
+        <button type="submit" style="background:#dc2626;color:#fff;border:none;padding:10px 20px;border-radius:9px;font-weight:700;cursor:pointer;font-family:inherit">Ya, Hapus</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openRoleModal(id,name,currentRole){
+  document.getElementById('roleModalSub').textContent='Pengguna: '+name;
+  document.getElementById('roleForm').action='/users/'+id+'/change-role';
+  const sel=document.getElementById('roleSelect');
+  for(let o of sel.options){ if(o.text.replace(/ /g,'_')===currentRole||o.value&&currentRole.includes(o.text.replace(/ /g,'_'))) o.selected=true; }
+  document.getElementById('roleModal').classList.add('open');
+}
+function openPwdModal(id,name){
+  document.getElementById('pwdModalSub').textContent='Reset password untuk: '+name;
+  document.getElementById('pwdForm').action='/users/'+id+'/reset-password';
+  document.getElementById('pwdModal').classList.add('open');
+}
+function openDelModal(id,name){
+  document.getElementById('delModalSub').textContent='Hapus pengguna "'+name+'"? Data terkait ikut terhapus.';
+  document.getElementById('delForm').action='/users/'+id+'/delete';
+  document.getElementById('delModal').classList.add('open');
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+function filterUsers(){
+  const q=document.getElementById('searchUser').value.toLowerCase();
+  document.querySelectorAll('#userTable tbody tr').forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+
+<%- include('../partials/footer') %>
