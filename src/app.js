@@ -26,7 +26,7 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 8*60*60*1000 }
 }));
 
-// Defaults (akan di-override dari DB)
+// Defaults
 app.locals.appName    = process.env.APP_NAME || 'SIM-PKL SMKN 1 KRAS';
 app.locals.appShort   = 'SIM-PKL';
 app.locals.schoolName = 'SMK Negeri 1 Kras';
@@ -39,6 +39,9 @@ app.locals.schoolAddr = 'Kras, Kabupaten Kediri';
 app.locals.schoolPhone= '';
 app.locals.schoolEmail= '';
 app.locals.formatDate = d => d ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' }).format(new Date(d)) : '—';
+
+// Middleware: inject settings dari DB ke app.locals setiap request (cached 10 detik)
+app.use(sc.settingsMiddleware(app));
 
 app.use(attachUser);
 app.use(require('./routes'));
