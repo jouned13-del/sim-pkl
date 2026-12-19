@@ -7,129 +7,253 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="/css/bootstrap-icons.min.css" rel="stylesheet">
   <link href="/css/app.css" rel="stylesheet">
-</head>
-<body style="background:#f8fafc">
+  <style>
+    body { background:#f8fafc; margin:0; padding:0; min-height:100vh; }
 
-<div class="login-wrap">
-  <!-- KIRI: Branding -->
-  <div class="login-left">
-    <div class="position-relative z-1 w-100" style="max-width:420px">
-      <a href="/" class="text-white text-decoration-none d-flex align-items-center gap-2 mb-5 fw-800" style="font-size:1.1rem">
-        <span class="d-flex align-items-center justify-content-center rounded-10 bg-blue" style="width:36px;height:36px;background:var(--blue)"><i class="bi bi-mortarboard-fill text-white"></i></span>
-        SIM-PKL <span style="color:#93c5fd;font-weight:500">SMKN 1 KRAS</span>
-      </a>
-      <h2 class="text-white fw-800 mb-3" style="font-size:1.9rem;line-height:1.3">
-        Portal PKL<br>SMK Negeri 1 Kras
-      </h2>
-      <p style="color:#94a3b8;font-size:.95rem;line-height:1.7;margin-bottom:40px">
-        Sistem Informasi Manajemen Praktik Kerja Lapangan — satu platform untuk pengajuan, monitoring, penilaian, hingga sertifikat digital.
-      </p>
-      <div class="d-flex flex-column gap-3">
-        <div class="d-flex align-items-center gap-3">
-          <div class="d-flex align-items-center justify-content-center rounded-10" style="width:40px;height:40px;background:rgba(37,99,235,.2);flex-shrink:0">
-            <i class="bi bi-send-check text-white"></i>
-          </div>
-          <div>
-            <div class="text-white fw-600" style="font-size:.88rem">Pengajuan Tempat PKL</div>
-            <div style="color:#64748b;font-size:.8rem">Online, transparan, dan terlacak</div>
-          </div>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: row;
+    }
+
+    /* ── LEFT PANEL ── */
+    .lp-left {
+      width: 45%;
+      background: linear-gradient(145deg, #0f172a 0%, #1e3a6e 55%, #312e81 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px 56px;
+      position: relative;
+      overflow: hidden;
+    }
+    .lp-left::before {
+      content: '';
+      position: absolute; top: -150px; right: -150px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,.25) 0%, transparent 65%);
+    }
+    .lp-left::after {
+      content: '';
+      position: absolute; bottom: -100px; left: -80px;
+      width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(236,72,153,.12) 0%, transparent 65%);
+    }
+    .lp-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 1.1rem; font-weight: 800; color: #fff;
+      text-decoration: none; margin-bottom: 48px;
+      position: relative; z-index: 1;
+    }
+    .lp-logo-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: #4f46e5;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lp-logo span { color: #93c5fd; font-weight: 500; }
+    .lp-title {
+      font-size: 2rem; font-weight: 800; color: #fff;
+      line-height: 1.25; margin-bottom: 14px;
+      position: relative; z-index: 1;
+    }
+    .lp-desc {
+      color: #94a3b8; font-size: .93rem; line-height: 1.75;
+      margin-bottom: 48px; position: relative; z-index: 1;
+      max-width: 340px;
+    }
+    .lp-features { display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+    .lp-feat {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .lp-feat-icon {
+      width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lp-feat-text strong { display: block; color: #fff; font-size: .88rem; font-weight: 600; }
+    .lp-feat-text span   { color: #64748b; font-size: .78rem; }
+
+    /* ── RIGHT PANEL ── */
+    .lp-right {
+      flex: 1;
+      display: flex; align-items: center; justify-content: center;
+      padding: 60px 48px;
+      background: #f8fafc;
+    }
+    .lp-box { width: 100%; max-width: 420px; }
+    .lp-box-logo {
+      font-size: 1.05rem; font-weight: 800; color: #0f172a;
+      margin-bottom: 32px; display: block;
+    }
+    .lp-box-logo span { color: #4f46e5; }
+    .lp-box h2 { font-size: 1.75rem; font-weight: 800; color: #0f172a; margin-bottom: 6px; }
+    .lp-box p  { color: #64748b; font-size: .9rem; margin-bottom: 32px; }
+
+    .lp-form-group { margin-bottom: 20px; }
+    .lp-label { display: block; font-size: .85rem; font-weight: 600; color: #374151; margin-bottom: 7px; }
+    .lp-input-wrap {
+      display: flex; align-items: center;
+      border: 1.5px solid #e2e8f0; border-radius: 12px;
+      background: #fff; overflow: hidden;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .lp-input-wrap:focus-within { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,.1); }
+    .lp-icon { padding: 0 14px; color: #94a3b8; display: flex; align-items: center; flex-shrink: 0; }
+    .lp-input {
+      flex: 1; border: none; outline: none; background: transparent;
+      padding: 13px 14px 13px 0;
+      font-size: .93rem; color: #0f172a; font-family: inherit;
+    }
+    .lp-input::placeholder { color: #94a3b8; }
+    .lp-toggle {
+      padding: 0 14px; background: none; border: none; cursor: pointer;
+      color: #94a3b8; display: flex; align-items: center;
+    }
+    .lp-toggle:hover { color: #4f46e5; }
+
+    .lp-submit {
+      width: 100%; padding: 14px;
+      background: #4f46e5; color: #fff; border: none;
+      border-radius: 12px; font-weight: 700; font-size: .97rem;
+      cursor: pointer; transition: background .2s, transform .15s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: inherit;
+    }
+    .lp-submit:hover { background: #4338ca; transform: translateY(-1px); }
+    .lp-submit:active { transform: translateY(0); }
+
+    .lp-divider { border: none; border-top: 1px solid #e2e8f0; margin: 28px 0; }
+    .lp-note { text-align: center; font-size: .85rem; color: #64748b; }
+    .lp-back { display: block; text-align: center; margin-top: 20px; font-size: .85rem; color: #94a3b8; text-decoration: none; }
+    .lp-back:hover { color: #4f46e5; }
+
+    .lp-alert {
+      background: #fef2f2; border: 1.5px solid #fecaca; border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 24px;
+      color: #991b1b; font-size: .88rem;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .lp-alert svg { flex-shrink: 0; margin-top: 1px; }
+
+    /* mobile */
+    @media (max-width: 768px) {
+      .login-page { flex-direction: column; }
+      .lp-left { display: none; }
+      .lp-right { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-page">
+
+  <!-- ══ LEFT ══ -->
+  <div class="lp-left">
+    <a href="/" class="lp-logo">
+      <div class="lp-logo-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="white" viewBox="0 0 16 16"><path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917zM8 8.46 1.758 5.965 8 3.052l6.242 2.913z"/><path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/></svg>
+      </div>
+      SIM-PKL <span>SMKN 1 KRAS</span>
+    </a>
+
+    <div class="lp-title">Portal PKL<br>SMK Negeri 1 Kras</div>
+    <p class="lp-desc">Sistem Informasi Manajemen Praktik Kerja Lapangan — satu platform untuk pengajuan, monitoring, penilaian, hingga sertifikat digital.</p>
+
+    <div class="lp-features">
+      <div class="lp-feat">
+        <div class="lp-feat-icon" style="background:rgba(79,70,229,.2)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#818cf8" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/></svg>
         </div>
-        <div class="d-flex align-items-center gap-3">
-          <div class="d-flex align-items-center justify-content-center rounded-10" style="width:40px;height:40px;background:rgba(13,148,136,.2);flex-shrink:0">
-            <i class="bi bi-journal-bookmark text-white"></i>
-          </div>
-          <div>
-            <div class="text-white fw-600" style="font-size:.88rem">Jurnal Harian Digital</div>
-            <div style="color:#64748b;font-size:.8rem">Catat aktivitas PKL dari HP</div>
-          </div>
+        <div class="lp-feat-text">
+          <strong>Pengajuan Tempat PKL</strong>
+          <span>Online, transparan, dan terlacak</span>
         </div>
-        <div class="d-flex align-items-center gap-3">
-          <div class="d-flex align-items-center justify-content-center rounded-10" style="width:40px;height:40px;background:rgba(124,58,237,.2);flex-shrink:0">
-            <i class="bi bi-patch-check text-white"></i>
-          </div>
-          <div>
-            <div class="text-white fw-600" style="font-size:.88rem">Sertifikat Digital</div>
-            <div style="color:#64748b;font-size:.8rem">Dapat diunduh kapan saja</div>
-          </div>
+      </div>
+      <div class="lp-feat">
+        <div class="lp-feat-icon" style="background:rgba(13,148,136,.2)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#2dd4bf" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/></svg>
+        </div>
+        <div class="lp-feat-text">
+          <strong>Jurnal Harian Digital</strong>
+          <span>Catat aktivitas PKL dari HP</span>
+        </div>
+      </div>
+      <div class="lp-feat">
+        <div class="lp-feat-icon" style="background:rgba(236,72,153,.2)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#f472b6" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533q.18.085.293.118a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM5.072.56C6.157.265 7.31 0 8 0s1.843.265 2.928.56c1.11.3 2.229.655 2.887.87a1.54 1.54 0 0 1 1.044 1.262c.596 4.477-.787 7.795-2.465 9.99a11.8 11.8 0 0 1-2.517 2.453 7 7 0 0 1-1.048.625c-.28.132-.581.24-.829.24s-.548-.108-.829-.24a7 7 0 0 1-1.048-.625 11.8 11.8 0 0 1-2.517-2.453C1.928 10.487.545 7.169 1.141 2.692A1.54 1.54 0 0 1 2.185 1.43 63 63 0 0 1 5.072.56"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg>
+        </div>
+        <div class="lp-feat-text">
+          <strong>Sertifikat Digital</strong>
+          <span>Dapat diunduh kapan saja</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- KANAN: Form Login -->
-  <div class="login-right">
-    <div class="login-box">
-      <div class="login-logo">SIM-PKL <span>SMKN 1 KRAS</span></div>
-      <h3 class="login-title">Selamat datang 👋</h3>
-      <p class="login-sub">Masuk dengan username, email, atau NISN Anda.</p>
+  <!-- ══ RIGHT ══ -->
+  <div class="lp-right">
+    <div class="lp-box">
+
+      <span class="lp-box-logo">SIM-PKL <span>SMKN 1 KRAS</span></span>
+      <h2>Selamat datang 👋</h2>
+      <p>Masuk dengan username, email, atau NISN Anda.</p>
 
       <% if(typeof error !== 'undefined' && error){ %>
-        <div class="alert alert-danger d-flex align-items-center gap-2 mb-4">
-          <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
-          <span><%= error %></span>
+        <div class="lp-alert">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/></svg>
+          <%= error %>
         </div>
       <% } %>
 
       <form method="post" action="/login">
-        <div class="mb-3">
-          <label class="form-label">Username / Email / NISN</label>
-          <div class="input-group">
-            <span class="input-group-text bg-white border-end-0" style="border:1.5px solid var(--border);border-radius:10px 0 0 10px">
-              <i class="bi bi-person text-muted"></i>
+        <div class="lp-form-group">
+          <label class="lp-label">Username / Email / NISN</label>
+          <div class="lp-input-wrap">
+            <span class="lp-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
             </span>
-            <input class="form-control border-start-0 ps-1" name="identity" required autocomplete="username"
-              placeholder="Masukkan username, email, atau NISN"
-              style="border-radius:0 10px 10px 0;border:1.5px solid var(--border);border-left:none">
+            <input class="lp-input" type="text" name="identity" required autocomplete="username" placeholder="Masukkan username, email, atau NISN">
           </div>
         </div>
-        <div class="mb-4">
-          <label class="form-label">Password</label>
-          <div class="input-group">
-            <span class="input-group-text bg-white border-end-0" style="border:1.5px solid var(--border);border-radius:10px 0 0 10px">
-              <i class="bi bi-lock text-muted"></i>
+
+        <div class="lp-form-group">
+          <label class="lp-label">Password</label>
+          <div class="lp-input-wrap">
+            <span class="lp-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2"/></svg>
             </span>
-            <input type="password" id="pwd" class="form-control border-start-0 border-end-0 ps-1" name="password" required autocomplete="current-password"
-              placeholder="Masukkan password"
-              style="border:1.5px solid var(--border);border-left:none;border-right:none">
-            <button type="button" class="input-group-text bg-white" id="togglePwd"
-              style="border:1.5px solid var(--border);border-left:none;border-radius:0 10px 10px 0;cursor:pointer">
-              <i class="bi bi-eye text-muted" id="eyeIcon"></i>
+            <input class="lp-input" type="password" id="pwdField" name="password" required autocomplete="current-password" placeholder="Masukkan password">
+            <button type="button" class="lp-toggle" onclick="togglePwd()">
+              <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8M1.173 8a13 13 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5s3.879 1.168 5.168 2.457A13 13 0 0 1 14.828 8q-.086.13-.195.288c-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5s-3.879-1.168-5.168-2.457A13 13 0 0 1 1.172 8z"/><path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0"/></svg>
+              <svg id="eyeClose" style="display:none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="m10.79 12.912-1.614-1.615a3.5 3.5 0 0 1-4.474-4.474l-2.06-2.06C.938 6.278 0 8 0 8s3 5.5 8 5.5a7 7 0 0 0 2.79-.588M5.21 3.088A7 7 0 0 1 8 2.5c5 0 8 5.5 8 5.5s-.939 1.721-2.641 3.238l-2.062-2.062a3.5 3.5 0 0 0-4.474-4.474z"/><path d="M5.525 7.646a2.5 2.5 0 0 0 2.829 2.829zm4.95.708-2.829-2.83a2.5 2.5 0 0 1 2.829 2.829zm3.171 6-12-12 .708-.708 12 12z"/></svg>
             </button>
           </div>
         </div>
-        <button class="btn btn-primary w-100 py-3 fw-700" style="font-size:.95rem">
-          <i class="bi bi-box-arrow-in-right me-2"></i>Masuk
+
+        <button type="submit" class="lp-submit">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0z"/><path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>
+          Masuk
         </button>
       </form>
 
-      <div class="mt-4 pt-4 text-center" style="border-top:1px solid var(--border)">
-        <p class="text-muted small mb-0">
-          Belum punya akun? <strong>Hubungi admin sekolah</strong> atau Tata Usaha SMKN 1 Kras.
-        </p>
-      </div>
-
-      <div class="mt-4 text-center">
-        <a href="/" class="text-muted small text-decoration-none">
-          <i class="bi bi-arrow-left me-1"></i>Kembali ke Beranda
-        </a>
-      </div>
+      <hr class="lp-divider">
+      <p class="lp-note">Belum punya akun? <strong>Hubungi admin sekolah</strong> atau Tata Usaha SMKN 1 Kras.</p>
+      <a href="/" class="lp-back">← Kembali ke Beranda</a>
     </div>
   </div>
+
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  document.getElementById('togglePwd').addEventListener('click', function() {
-    const pwd = document.getElementById('pwd');
-    const icon = document.getElementById('eyeIcon');
-    if (pwd.type === 'password') {
-      pwd.type = 'text';
-      icon.className = 'bi bi-eye-slash text-muted';
-    } else {
-      pwd.type = 'password';
-      icon.className = 'bi bi-eye text-muted';
-    }
-  });
+function togglePwd() {
+  const f = document.getElementById('pwdField');
+  const o = document.getElementById('eyeOpen');
+  const c = document.getElementById('eyeClose');
+  if (f.type === 'password') {
+    f.type = 'text'; o.style.display = 'none'; c.style.display = '';
+  } else {
+    f.type = 'password'; o.style.display = ''; c.style.display = 'none';
+  }
+}
 </script>
 </body>
 </html>
