@@ -9,7 +9,7 @@
   <link href="/css/bootstrap-icons.min.css" rel="stylesheet">
   <link href="/css/app.css" rel="stylesheet">
   <style>
-    .pub-nav { background:#fff; border-bottom:1px solid #e2e8f0; }
+    .pub-nav { background:#fff; border-bottom:1px solid #e2e8f0; padding:6px 0; }
     .pub-nav .navbar-brand { font-weight:800; font-size:.97rem; color:#0f172a !important; }
     .pub-nav .navbar-brand span { color:#0ea5e9; }
     .pub-nav .nav-link { font-size:.845rem; font-weight:500; color:#475569 !important; padding:.45rem .8rem !important; border-radius:7px; }
@@ -26,11 +26,17 @@
 
 <nav class="navbar navbar-expand-lg pub-nav sticky-top">
   <div class="container">
-    <a class="navbar-brand" href="/">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
       <% if(logoPath){ %>
-        <img src="<%= logoPath %>" style="height:38px;object-fit:contain;margin-right:6px;vertical-align:middle">
+        <img src="<%= logoPath %>" style="height:48px;width:auto;object-fit:contain">
       <% } else { %>
-        <%= appShort || 'SIM-PKL' %> <span><%= schoolName || 'SMKN 1 KRAS' %></span>
+        <span style="font-weight:800;font-size:1.05rem;color:#0f172a"><%= appShort||'SIM-PKL' %> <span style="color:#0ea5e9"><%= schoolName||'SMKN 1 KRAS' %></span></span>
+      <% } %>
+      <% if(logoPath){ %>
+        <div style="line-height:1.2">
+          <div style="font-weight:800;font-size:.95rem;color:#0f172a"><%= appShort||'SIM-PKL' %></div>
+          <div style="font-size:.7rem;color:#64748b;font-weight:500"><%= schoolName||'SMKN 1 KRAS' %></div>
+        </div>
       <% } %>
     </a>
     <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav">
