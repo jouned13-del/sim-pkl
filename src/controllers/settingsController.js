@@ -62,12 +62,15 @@ exports.saveGeneral = async (req, res, next) => {
 
     // Update app.locals langsung agar efek langsung tanpa restart
     const app = req.app;
-    app.locals.appName      = req.body.app_name   || app.locals.appName;
-    app.locals.appShort     = req.body.app_short  || app.locals.appShort;
-    app.locals.schoolName   = req.body.school_name || app.locals.schoolName;
-    app.locals.appColor     = req.body.app_color  || app.locals.appColor;
-    app.locals.footerText   = req.body.footer_text || app.locals.footerText;
-    app.locals.waNumber     = req.body.whatsapp_number || '';
+    app.locals.appName    = req.body.app_name        || app.locals.appName;
+    app.locals.appShort   = req.body.app_short       || app.locals.appShort;
+    app.locals.schoolName = req.body.school_name     || app.locals.schoolName;
+    app.locals.appColor   = req.body.app_color       || app.locals.appColor;
+    app.locals.footerText = req.body.footer_text     || app.locals.footerText;
+    app.locals.waNumber   = req.body.whatsapp_number || '';
+    app.locals.schoolAddr = req.body.school_address  || '';
+    app.locals.schoolPhone= req.body.school_phone    || '';
+    app.locals.schoolEmail= req.body.school_email    || '';
 
     res.redirect('/settings?ok=general');
   } catch (e) { next(e); }
