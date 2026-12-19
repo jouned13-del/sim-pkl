@@ -1,4 +1,5 @@
 const r = require('express').Router();
+const r = require('express').Router();
 const auth = require('../middleware/auth');
 const ac   = require('../controllers/authController');
 const dc   = require('../controllers/dashboardController');
@@ -10,7 +11,40 @@ const mon  = require('../controllers/monitoringController');
 const cert = require('../controllers/certificateController');
 
 // Public
-r.get('/', (q,s) => s.render('landing', {title:'Beranda'}));
+r.get('/', async (req, res, next) => {
+  try {
+    const db = require('../config/database');
+    const [students]  = await db.query('SELECT COUNT(*) total FROM students');
+    const [companies] = await db.query('SELECT COUNT(*) total FROM companies WHERE is_active=1');
+    const [apps]      = await db.query('SELECT COUNT(*) total FROM pkl_applications');
+    const [approved]  = await db.query("SELECT COUNT(*) total FROM pkl_applications WHERE status='disetujui'");
+    const [certs]     = await db.query('SELECT COUNT(*) total FROM certificates');
+    const [depts]     = await db.query('SELECT COUNT(*) total FROM departments WHERE is_active=1');
+    const statusData  = await db.query("SELECT status, COUNT(*) cnt FROM pkl_applications GROUP BY status");
+    const deptData    = await db.query(`
+      SELECT d.name dept, COUNT(s.user_id) cnt
+      FROM departments d
+      LEFT JOIN classes c ON c.department_id=d.id
+      LEFT JOIN students s ON s.class_id=c.id
+      WHERE d.is_active=1 GROUP BY d.id,d.name ORDER BY cnt DESC LIMIT 6
+    `);
+    res.render('landing', {
+      title: 'Beranda',
+      pubStats: {
+        students: Number(students.total),
+        companies: Number(companies.total),
+        apps: Number(apps.total),
+        approved: Number(approved.total),
+        certs: Number(certs.total),
+        depts: Number(depts.total),
+      },
+      statusData,
+      deptData,
+    });
+  } catch (e) {
+    res.render('landing', { title: 'Beranda', pubStats: null, statusData: [], deptData: [] });
+  }
+});
 r.get('/login', ac.form);
 r.post('/login', ac.login);
 r.post('/logout', auth.requireAuth, ac.logout);

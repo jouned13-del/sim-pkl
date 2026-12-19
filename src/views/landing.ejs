@@ -411,18 +411,72 @@
   </div>
 </section>
 
-<!-- PERAN -->
-<section class="lsec">
+<!-- STATISTIK REAL-TIME -->
+<section class="lsec" style="background:#fff">
   <div class="container">
     <div class="text-center mb-5 reveal">
-      <div class="sec-label">Siapa Penggunanya</div>
-      <h2 class="sec-title">Platform untuk semua peran</h2>
+      <div class="sec-label">Data Real-Time</div>
+      <h2 class="sec-title">Statistik PKL<br>SMKN 1 Kras</h2>
+      <p class="sec-sub mx-auto mt-2">Data langsung dari sistem — diperbarui setiap saat.</p>
     </div>
-    <div class="row g-4">
-      <div class="col-md-4 reveal d1"><div class="rcard rc-admin"><div class="rbadge rb-a">Admin / Kepala Sekolah</div><ul><li>Kelola data master DU/DI &amp; kelas</li><li>Verifikasi pengajuan PKL siswa</li><li>Monitor seluruh siswa PKL</li><li>Laporan dan rekap data PKL</li><li>Manajemen pengguna &amp; hak akses</li><li>Penerbitan sertifikat massal</li></ul></div></div>
-      <div class="col-md-4 reveal d2"><div class="rcard rc-guru"><div class="rbadge rb-g">Guru Pembimbing</div><ul><li>Lihat daftar siswa bimbingan</li><li>Monitor jurnal harian siswa</li><li>Catat laporan kunjungan industri</li><li>Berikan penilaian akhir PKL</li><li>Upload foto &amp; berita acara</li><li>Notifikasi aktivitas siswa</li></ul></div></div>
-      <div class="col-md-4 reveal d3"><div class="rcard rc-siswa"><div class="rbadge rb-s">Peserta Didik</div><ul><li>Ajukan tempat PKL secara online</li><li>Pantau status verifikasi pengajuan</li><li>Isi jurnal harian dari HP</li><li>Lihat jadwal dan penempatan</li><li>Unduh surat pengantar PKL</li><li>Unduh sertifikat digital</li></ul></div></div>
+
+    <!-- 6 stat cards -->
+    <% if(pubStats){ %>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:40px" class="reveal">
+      <div style="background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 16px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:#0ea5e9;line-height:1" class="pub-count" data-t="<%= pubStats.students %>">0</div>
+        <div style="font-size:.72rem;color:#0369a1;font-weight:600;margin-top:6px">Total Siswa PKL</div>
+      </div>
+      <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:16px;padding:22px 16px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:#16a34a;line-height:1" class="pub-count" data-t="<%= pubStats.approved %>">0</div>
+        <div style="font-size:.72rem;color:#15803d;font-weight:600;margin-top:6px">Sudah Mengajukan</div>
+      </div>
+      <div style="background:#fefce8;border:1.5px solid #fde68a;border-radius:16px;padding:22px 16px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:#ca8a04;line-height:1" class="pub-count" data-t="<%= pubStats.apps - pubStats.approved %>">0</div>
+        <div style="font-size:.72rem;color:#a16207;font-weight:600;margin-top:6px">Proses Verifikasi</div>
+      </div>
+      <div style="background:#fdf4ff;border:1.5px solid #e9d5ff;border-radius:16px;padding:22px 16px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:#9333ea;line-height:1" class="pub-count" data-t="<%= pubStats.companies %>">0</div>
+        <div style="font-size:.72rem;color:#7e22ce;font-weight:600;margin-top:6px">Dunia Industri</div>
+      </div>
+      <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:16px;padding:22px 16px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:#ea580c;line-height:1" class="pub-count" data-t="<%= pubStats.certs %>">0</div>
+        <div style="font-size:.72rem;color:#c2410c;font-weight:600;margin-top:6px">Sertifikat Terbit</div>
+      </div>
+      <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:16px;padding:22px 16px;text-align:center">
+        <div style="font-size:2rem;font-weight:800;color:#2563eb;line-height:1" class="pub-count" data-t="<%= pubStats.depts %>">0</div>
+        <div style="font-size:.72rem;color:#1d4ed8;font-weight:600;margin-top:6px">Program Keahlian</div>
+      </div>
     </div>
+
+    <!-- Chart row -->
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:20px" class="reveal d2">
+
+      <!-- Donut status pengajuan -->
+      <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px">
+        <div style="font-size:.85rem;font-weight:700;color:#0f172a;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          <span style="width:8px;height:8px;border-radius:50%;background:#0ea5e9;display:inline-block"></span>
+          Status Pengajuan PKL
+        </div>
+        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+          <canvas id="pubDonut" width="160" height="160" style="flex-shrink:0"></canvas>
+          <div id="pubLegend" style="display:flex;flex-direction:column;gap:8px;flex:1"></div>
+        </div>
+      </div>
+
+      <!-- Bar per jurusan -->
+      <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px">
+        <div style="font-size:.85rem;font-weight:700;color:#0f172a;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+          <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block"></span>
+          Data Siswa per Program Keahlian
+        </div>
+        <canvas id="pubBar" height="130"></canvas>
+      </div>
+
+    </div>
+    <% } else { %>
+    <div style="text-align:center;padding:40px;color:#94a3b8">Data statistik sedang dimuat...</div>
+    <% } %>
   </div>
 </section>
 
@@ -439,23 +493,62 @@
 </section>
 
 <script>
-// ── counter ──
-function runCount(el) {
-  const t = parseInt(el.dataset.t);
-  const dur = 1600, step = t / (dur / 16);
-  let cur = 0;
-  const id = setInterval(() => {
-    cur += step;
-    if (cur >= t) { cur = t; clearInterval(id); }
-    el.textContent = Math.floor(cur) + (t >= 10 ? '+' : '');
-  }, 16);
-}
-const countEls = document.querySelectorAll('.count-anim');
-let counted = false;
-const cObs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if(e.isIntersecting && !counted){ counted=true; countEls.forEach(runCount); }});
-},{threshold:.3});
-document.querySelectorAll('.sbar-row').forEach(el=>cObs.observe(el));
+// ── counter stat cards publik ──
+document.querySelectorAll('.pub-count').forEach(el=>{
+  const t=parseInt(el.dataset.t)||0;
+  if(!t){el.textContent='0';return;}
+  let cur=0;const step=Math.max(1,Math.ceil(t/50));
+  const obs=new IntersectionObserver(entries=>{
+    if(!entries[0].isIntersecting)return;
+    obs.disconnect();
+    const id=setInterval(()=>{cur+=step;if(cur>=t){cur=t;clearInterval(id);}el.textContent=cur+(t>=10?'+':'');},25);
+  },{threshold:.3});
+  obs.observe(el);
+});
+
+// ── chart publik ──
+<% if(pubStats){ %>
+(function(){
+  const statusRaw = <%- JSON.stringify(statusData.map(s=>({label:String(s.status).replace(/_/g,' '),val:Number(s.cnt)}))) %>;
+  const deptRaw   = <%- JSON.stringify(deptData.map(d=>({dept:String(d.dept),cnt:Number(d.cnt)}))) %>;
+  const dColors={
+    'disetujui':'#22c55e','diajukan':'#0ea5e9','menunggu verifikasi':'#f59e0b',
+    'ditolak':'#ef4444','draft':'#94a3b8','perlu revisi':'#f97316','dibatalkan':'#cbd5e1'
+  };
+  const bColors=['#0ea5e9','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6'];
+
+  // load chart.js lazy
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js';
+  s.onload=function(){
+    if(statusRaw.length){
+      const dCtx=document.getElementById('pubDonut').getContext('2d');
+      new Chart(dCtx,{type:'doughnut',data:{
+        labels:statusRaw.map(x=>x.label),
+        datasets:[{data:statusRaw.map(x=>x.val),backgroundColor:statusRaw.map(x=>dColors[x.label]||'#94a3b8'),borderWidth:0,hoverOffset:4}]
+      },options:{cutout:'65%',plugins:{legend:{display:false}}}});
+      const leg=document.getElementById('pubLegend');
+      statusRaw.forEach(x=>{
+        const c=dColors[x.label]||'#94a3b8';
+        leg.innerHTML+=`<div style="display:flex;align-items:center;gap:7px;font-size:.75rem;color:#374151">
+          <span style="width:9px;height:9px;border-radius:50%;background:${c};flex-shrink:0"></span>
+          <span style="font-weight:600">${x.val}</span> ${x.label}
+        </div>`;
+      });
+    } else {
+      document.getElementById('pubDonut').parentElement.innerHTML='<div style="color:#94a3b8;font-size:.8rem;text-align:center;padding:24px">Belum ada pengajuan.</div>';
+    }
+    if(deptRaw.length){
+      const bCtx=document.getElementById('pubBar').getContext('2d');
+      new Chart(bCtx,{type:'bar',data:{
+        labels:deptRaw.map(x=>x.dept.length>14?x.dept.substr(0,14)+'…':x.dept),
+        datasets:[{label:'Siswa',data:deptRaw.map(x=>x.cnt),backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),borderRadius:6,borderSkipped:false}]
+      },options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+    }
+  };
+  document.head.appendChild(s);
+})();
+<% } %>
 
 // ── scroll reveal ──
 const rEls = document.querySelectorAll('.reveal');
