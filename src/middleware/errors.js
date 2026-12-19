@@ -1,0 +1,1 @@
+module.exports=(err,req,res,next)=>{console.error(new Date().toISOString(),err);res.status(err.status||500);if(req.accepts('html'))return res.render('error',{title:'Terjadi kesalahan',message:process.env.NODE_ENV==='production'?'Permintaan belum dapat diproses.':err.message});res.json({error:process.env.NODE_ENV==='production'?'Internal server error':err.message})};
