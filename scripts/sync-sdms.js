@@ -120,13 +120,25 @@ async function main() {
   }
   console.log(`[sync] Fix dept: ${fixedCount}/${nullDept.length} kelas diperbarui`);
 
+  // Reset password semua siswa yang sudah ada ke NISN mereka
+  console.log('[sync] Reset password siswa ke NISN...');
+  const allSiswa = await db.query('SELECT user_id, nisn FROM students WHERE nisn IS NOT NULL AND nisn != ""');
+  let pwReset = 0;
+  for (const s of allSiswa) {
+    try {
+      const hash = await argon2.hash(s.nisn);
+      await db.query('UPDATE users SET password_hash=? WHERE id=?', [hash, Number(s.user_id)]);
+      pwReset++;
+    } catch(e) {}
+  }
+  console.log(`[sync] Password reset: ${pwReset} siswa`);
+
   // 2. Prepare
   const [sRole] = await db.query("SELECT id FROM roles WHERE name='siswa'");
   const [gRole] = await db.query("SELECT id FROM roles WHERE name='guru_pembimbing'");
-  const sHash   = await argon2.hash('siswa12345');
   const gHash   = await argon2.hash('guru12345');
 
-  // 3. Siswa
+  // 3. Siswa — password = NISN masing-masing (hash per siswa baru)
   let sa=0, su=0, ss=0;
   for (const s of siswa) {
     const nama   = String(s.nama||s.namaLengkap||'').trim();
@@ -147,6 +159,8 @@ async function main() {
       su++;
     } else {
       try {
+        // Password = NISN siswa agar bisa login dengan NISN/NISN
+        const sHash = await argon2.hash(key);
         await db.query('INSERT IGNORE INTO users(username,password_hash) VALUES(?,?)', [user, sHash]);
         const [u] = await db.query('SELECT id FROM users WHERE username=?', [user]);
         if (!u) { ss++; continue; }
