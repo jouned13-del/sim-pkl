@@ -143,12 +143,11 @@
         <!-- Daftar ulang jika perlu -->
         <details style="margin-top:12px">
           <summary style="font-size:.78rem;color:#0ea5e9;cursor:pointer;font-weight:600">Daftarkan ulang webhook ke SDMS</summary>
-          <div style="margin-top:10px">
-            <form method="post" action="/sync/register-webhook">
-              <div class="f-row"><label class="fl">Username Admin SDMS</label><input class="fi" name="sdms_user" value="superadmin-app" placeholder="admin" autocomplete="off" style="font-size:.8rem"></div>
-              <div class="f-row" style="margin-bottom:12px"><label class="fl">Password Admin SDMS</label><input class="fi" type="password" name="sdms_pass" autocomplete="new-password" style="font-size:.8rem"></div>
-              <button type="submit" class="btn-sky btn-sky-sm" style="width:100%;background:#9333ea">⚡ Daftarkan Webhook</button>
-            </form>
+          <div style="margin-top:10px;background:#fef3c7;border-radius:8px;padding:12px;font-size:.78rem;color:#92400e">
+            Webhook sudah aktif dan terdaftar di SDMS.<br>
+            Jika perlu mendaftar ulang, gunakan SDMS APIHub:<br>
+            <strong><%= sdmsUrl %>/api/v1/apihub/clients</strong><br><br>
+            Client ID: <code>4852c290-3091-49e5-adc6-7b9712ff5b0d</code>
           </div>
         </details>
       </div>

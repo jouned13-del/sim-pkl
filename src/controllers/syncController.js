@@ -104,17 +104,17 @@ exports.receiveWebhook = async (req, res) => {
 // PULL API — POST /sync/pull-api
 // ════════════════════════════════════════
 exports.pullAPI = async (req, res, next) => {
-  // Langsung redirect dengan status "sedang diproses"
-  // Proses di background agar tidak timeout
+  // Langsung redirect — proses di background
   res.redirect('/sync?ok=processing');
 
-  setImmediate(async () => {
+  // Pakai setTimeout agar response benar-benar terkirim dulu
+  setTimeout(async () => {
     try {
       const https = require('https');
       const url = `${SDMS_API_URL}/api/v1/public/sync/data?secret=${SDMS_SYNC_SECRET}`;
 
       const data = await new Promise((resolve, reject) => {
-        const r = https.get(url, { timeout: 10000 }, resp => {
+        const r = https.get(url, { timeout: 15000 }, resp => {
           let raw = '';
           resp.on('data', c => raw += c);
           resp.on('end', () => {
@@ -129,7 +129,7 @@ exports.pullAPI = async (req, res, next) => {
       if (data.status !== 'success') throw new Error(data.message || 'SDMS error');
 
       const { guru=[], siswa=[], kelas=[] } = data.data;
-      log(`Pull API: ${siswa.length} siswa, ${guru.length} guru`);
+      log(`Pull API: ${siswa.length} siswa, ${guru.length} guru, ${kelas.length} kelas`);
 
       // Kelas dulu
       for (const k of kelas) await upsertKelas(k);
@@ -152,16 +152,17 @@ exports.pullAPI = async (req, res, next) => {
         if(r==='added') guruAdded++; else if(r==='updated') guruUpdated++;
       }
 
-      log(`Pull API selesai: +${siswaAdded} siswa, +${guruAdded} guru, ${siswaUpdated+guruUpdated} diperbarui`);
+      log(`Pull API selesai: +${siswaAdded} siswa (${siswaUpdated} update), +${guruAdded} guru`);
       await logSync('pull_api', 'success', {
         siswa:{added:siswaAdded,updated:siswaUpdated},
-        guru:{added:guruAdded,updated:guruUpdated}
+        guru:{added:guruAdded,updated:guruUpdated},
+        total_siswa: siswa.length, total_guru: guru.length
       });
     } catch(e) {
       warn(`Pull API error: ${e.message}`);
       await logSync('pull_api', 'error', { error: e.message });
     }
-  });
+  }, 100); // 100ms delay agar response terkirim dulu
 };
 
 exports.pullDB = async (req, res) => {
