@@ -208,6 +208,8 @@ exports.syncPresensiku = async (req, res, next) => {
     res.redirect(`/students?ok=sync&added=${added}&updated=${updated}&skipped=${skipped}`);
   } catch(e) { next(e); }
 };
+
+exports.importExcel = async (req, res, next) => {
   try {
     if (!req.file) return res.redirect('/students?err=nofile');
     const wb = new ExcelJS.Workbook();
