@@ -312,6 +312,11 @@ async function upsertGuruFast(g, role, hash) {
     return 'added';
   } catch(e) { return 'skip'; }
 }
+
+// ════════════════════════════════════════
+// UPSERT SISWA (single event)
+// ════════════════════════════════════════
+async function upsertSiswa(s) {
   const nama    = String(s.nama || s.namaLengkap || '').trim();
   const nisn    = String(s.nisn || '').trim();
   const nis     = String(s.nis  || '').trim();
