@@ -81,6 +81,28 @@ exports.destroy = async (req, res, next) => {
   } catch(e) { next(e); }
 };
 
+// ── BULK DELETE ──
+exports.bulkDestroy = async (req, res, next) => {
+  try {
+    const { ids } = req.body; // ids = "1,2,3" atau array
+    const idList = (Array.isArray(ids) ? ids : String(ids).split(',')).map(Number).filter(Boolean);
+    if (!idList.length) return res.redirect('/students?err=nosel');
+    for (const id of idList) {
+      await db.query('DELETE FROM users WHERE id=?', [id]);
+    }
+    res.redirect(`/students?ok=bulk_deleted&count=${idList.length}`);
+  } catch(e) { next(e); }
+};
+
+// ── DELETE ALL ──
+exports.destroyAll = async (req, res, next) => {
+  try {
+    // Hapus semua siswa (users yang punya record di tabel students)
+    await db.query('DELETE u FROM users u INNER JOIN students s ON s.user_id = u.id');
+    res.redirect('/students?ok=all_deleted');
+  } catch(e) { next(e); }
+};
+
 // ── EXPORT EXCEL ──
 exports.exportExcel = async (req, res, next) => {
   try {

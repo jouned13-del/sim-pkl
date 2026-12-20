@@ -1,7 +1,11 @@
 <%- include('../partials/header-app') %>
 
-<!-- Hidden delete form -->
+<!-- Hidden forms -->
 <form method="post" id="fDel" style="display:none"></form>
+<form method="post" id="fBulkDel" action="/students/bulk-delete" style="display:none">
+  <input type="hidden" name="ids" id="bulkIds">
+</form>
+<form method="post" id="fDelAll" action="/students/delete-all" style="display:none"></form>
 
 <div class="app-topbar">
   <div class="at-breadcrumb">
@@ -24,16 +28,16 @@
 
   <% if(query.ok){ %>
   <div class="alert-ok" style="margin-bottom:14px">
-    <% if(query.ok==='import'){ %>
-      ✓ Import selesai: <strong><%= query.added %></strong> ditambahkan, <strong><%= query.skipped %></strong> dilewati.
-    <% } else { %>
-      ✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
+    <% if(query.ok==='import'){ %>✓ Import selesai: <strong><%= query.added %></strong> ditambahkan, <strong><%= query.skipped %></strong> dilewati.
+    <% } else if(query.ok==='bulk_deleted'){ %>✓ <strong><%= query.count %></strong> siswa berhasil dihapus.
+    <% } else if(query.ok==='all_deleted'){ %>✓ Semua data siswa berhasil dihapus. Siap untuk sinkronisasi ulang.
+    <% } else { %>✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
     <% } %>
   </div>
   <% } %>
   <% if(query.err){ %>
   <div class="alert-err" style="margin-bottom:14px">
-    ✗ <%= query.err==='dup'?'Username/NISN sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nofile'?'File tidak ditemukan':'Error: '+query.err %>
+    ✗ <%= query.err==='dup'?'Username/NISN sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nosel'?'Pilih minimal 1 siswa':'Error: '+query.err %>
   </div>
   <% } %>
 
@@ -42,25 +46,55 @@
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div>
         <div style="font-size:.85rem;font-weight:700;color:#1e40af;margin-bottom:2px">🔄 Sinkronisasi dari Presensiku</div>
-        <div style="font-size:.78rem;color:#3b82f6">Upload file export Excel/JSON dari aplikasi Presensiku untuk sinkronisasi data siswa secara massal.</div>
+        <div style="font-size:.78rem;color:#3b82f6">Upload file export Excel/JSON dari Presensiku untuk sinkronisasi massal.</div>
       </div>
       <button onclick="document.getElementById('syncModal').classList.add('open')" class="btn-sky btn-sky-sm">Sinkronisasi Presensiku</button>
+    </div>
+  </div>
+
+  <!-- BULK ACTION BAR (muncul saat ada yang dicentang) -->
+  <div id="bulkBar" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 18px;margin-bottom:14px;display:none;align-items:center;gap:12px;flex-wrap:wrap">
+    <span id="selCount" style="font-size:.85rem;font-weight:600;color:#92400e"></span>
+    <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap">
+      <button onclick="bulkDelete()" class="btn-sky btn-sky-sm" style="background:#ef4444">🗑 Hapus yang Dipilih</button>
+      <button onclick="clearSelection()" class="btn-ghost-sm">Batalkan Pilihan</button>
     </div>
   </div>
 
   <!-- TABEL -->
   <div class="cp">
     <div class="cp-head">
-      <span class="cp-title">Daftar Siswa (<%= students.length %>)</span>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span class="cp-title">Daftar Siswa (<%= students.length %>)</span>
+        <!-- Tombol hapus semua -->
+        <button onclick="confirmDeleteAll()"
+          style="font-size:.72rem;font-weight:700;padding:5px 12px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;cursor:pointer">
+          🗑 Hapus Semua Data
+        </button>
+      </div>
       <input id="search" oninput="doSearch()" placeholder="Cari nama, NISN, kelas..."
         style="border:1px solid #e2e8f0;border-radius:7px;padding:5px 10px;font-size:.78rem;font-family:inherit;outline:none;width:200px">
     </div>
     <div style="overflow-x:auto">
       <table class="at" id="tbl">
-        <thead><tr><th>#</th><th>Nama Lengkap</th><th>NISN</th><th>Username</th><th>Kelas</th><th>Program Keahlian</th><th>No. HP</th><th>Status</th><th>Aksi</th></tr></thead>
+        <thead>
+          <tr>
+            <th style="width:36px;padding:10px 8px 10px 16px">
+              <input type="checkbox" id="checkAll" onchange="toggleAll(this)"
+                style="width:15px;height:15px;cursor:pointer;accent-color:#0ea5e9">
+            </th>
+            <th>#</th><th>Nama Lengkap</th><th>NISN</th><th>Username</th>
+            <th>Kelas</th><th>Program Keahlian</th><th>No. HP</th><th>Status</th><th>Aksi</th>
+          </tr>
+        </thead>
         <tbody>
           <% students.forEach((s,i)=>{ %>
           <tr>
+            <td style="padding:10px 8px 10px 16px">
+              <input type="checkbox" class="row-cb" value="<%= s.id||s.user_id %>"
+                onchange="updateBulkBar()"
+                style="width:15px;height:15px;cursor:pointer;accent-color:#0ea5e9">
+            </td>
             <td><%= i+1 %></td>
             <td style="font-weight:600"><%= s.full_name %></td>
             <td style="font-family:monospace;font-size:.75rem"><%= s.nisn %></td>
@@ -78,8 +112,8 @@
           </tr>
           <% }) %>
           <% if(!students.length){ %>
-          <tr><td colspan="9" style="text-align:center;padding:48px;color:#94a3b8">
-            <div style="font-size:2rem;margin-bottom:8px">👨‍🎓</div>Belum ada data siswa. Import dari Excel atau tambah manual.
+          <tr><td colspan="10" style="text-align:center;padding:48px;color:#94a3b8">
+            <div style="font-size:2rem;margin-bottom:8px">👨‍🎓</div>Belum ada data siswa.
           </td></tr>
           <% } %>
         </tbody>
@@ -88,10 +122,10 @@
   </div>
 </div>
 
-<!-- MODAL: Tambah Siswa -->
+<!-- MODAL: Tambah -->
 <div class="modal-bg" id="addModal">
   <div class="modal-box" style="max-width:500px">
-    <h3>Tambah Siswa</h3><p>Isi data siswa baru.</p>
+    <h3>Tambah Siswa</h3><p></p>
     <form method="post" action="/students">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <div class="f-row"><label class="fl">Nama Lengkap *</label><input class="fi" name="full_name" required></div>
@@ -116,7 +150,7 @@
   </div>
 </div>
 
-<!-- MODAL: Edit Siswa -->
+<!-- MODAL: Edit -->
 <div class="modal-bg" id="editModal">
   <div class="modal-box" style="max-width:500px">
     <h3>Edit Siswa</h3><p></p>
@@ -143,11 +177,10 @@
     <p>Upload file Excel sesuai format template. <a href="/students/template" style="color:#0ea5e9">Download template</a></p>
     <form method="post" action="/students/import" enctype="multipart/form-data">
       <div class="f-row" style="margin-bottom:16px">
-        <label class="fl">File Excel (.xlsx)</label>
         <input type="file" name="file" accept=".xlsx,.xls" class="fi" style="padding:7px" required>
       </div>
       <div style="background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:.78rem;color:#92400e;margin-bottom:16px">
-        ⚠ Kolom wajib: <strong>Nama Lengkap, NISN, Username</strong>. Data duplikat akan dilewati otomatis.
+        ⚠ Kolom wajib: <strong>Nama Lengkap, NISN, Username</strong>. Duplikat dilewati otomatis.
       </div>
       <div class="modal-btns">
         <button type="button" onclick="closeModal('importModal')" class="btn-ghost-sm">Batal</button>
@@ -157,22 +190,14 @@
   </div>
 </div>
 
-<!-- MODAL: Sinkronisasi Presensiku -->
+<!-- MODAL: Sync Presensiku -->
 <div class="modal-bg" id="syncModal">
   <div class="modal-box" style="max-width:480px">
     <h3>🔄 Sinkronisasi Presensiku</h3>
-    <p>Upload file export dari aplikasi Presensiku (format Excel atau JSON).</p>
+    <p>Upload file export dari Presensiku (Excel atau JSON).</p>
     <form method="post" action="/students/sync-presensiku" enctype="multipart/form-data">
       <div class="f-row">
-        <label class="fl">File Export Presensiku</label>
         <input type="file" name="file" accept=".xlsx,.xls,.json" class="fi" style="padding:7px" required>
-      </div>
-      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;font-size:.78rem;color:#1e40af;margin-bottom:16px">
-        <strong>Cara export dari Presensiku:</strong><br>
-        1. Buka Presensiku → Laporan → Export Data Siswa<br>
-        2. Pilih format Excel atau JSON<br>
-        3. Download dan upload di sini<br><br>
-        <strong>Field yang akan disinkronkan:</strong> Nama, NISN, Kelas, No. HP
       </div>
       <div class="modal-btns">
         <button type="button" onclick="closeModal('syncModal')" class="btn-ghost-sm">Batal</button>
@@ -185,6 +210,7 @@
 <script>
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
 function openEdit(s){
   document.getElementById('editForm').action='/students/'+s.id+'/update';
   document.getElementById('eFullName').value=s.full_name;
@@ -194,16 +220,60 @@ function openEdit(s){
   document.getElementById('eAddr').value=s.address||'';
   document.getElementById('editModal').classList.add('open');
 }
+
 function delItem(id,name){
-  if(!confirm('Hapus siswa "'+name+'"? Semua data terkait ikut terhapus.'))return;
+  if(!confirm('Hapus siswa "'+name+'"?'))return;
   const f=document.getElementById('fDel');
   f.action='/students/'+id+'/delete'; f.submit();
 }
+
 function doSearch(){
   const q=document.getElementById('search').value.toLowerCase();
   document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
     tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
   });
+}
+
+// ── CHECKBOX SELECTION ──
+function toggleAll(cb){
+  document.querySelectorAll('.row-cb').forEach(c=>c.checked=cb.checked);
+  updateBulkBar();
+}
+
+function updateBulkBar(){
+  const checked = document.querySelectorAll('.row-cb:checked');
+  const bar = document.getElementById('bulkBar');
+  const countEl = document.getElementById('selCount');
+  if(checked.length > 0){
+    bar.style.display = 'flex';
+    countEl.textContent = checked.length + ' siswa dipilih';
+  } else {
+    bar.style.display = 'none';
+  }
+  // Update checkAll state
+  const all = document.querySelectorAll('.row-cb');
+  document.getElementById('checkAll').indeterminate = checked.length > 0 && checked.length < all.length;
+  document.getElementById('checkAll').checked = checked.length === all.length && all.length > 0;
+}
+
+function clearSelection(){
+  document.querySelectorAll('.row-cb').forEach(c=>c.checked=false);
+  document.getElementById('checkAll').checked=false;
+  document.getElementById('bulkBar').style.display='none';
+}
+
+function bulkDelete(){
+  const checked = [...document.querySelectorAll('.row-cb:checked')];
+  if(!checked.length) return;
+  if(!confirm('Hapus ' + checked.length + ' siswa yang dipilih? Tindakan ini tidak dapat dibatalkan.')) return;
+  document.getElementById('bulkIds').value = checked.map(c=>c.value).join(',');
+  document.getElementById('fBulkDel').submit();
+}
+
+function confirmDeleteAll(){
+  if(!confirm('⚠️ HAPUS SEMUA DATA SISWA?\n\nSeluruh 1175+ siswa akan dihapus dari database. Setelah ini Anda bisa sinkronisasi ulang dari SDMS.\n\nLanjutkan?')) return;
+  if(!confirm('Konfirmasi terakhir: Yakin hapus SEMUA data siswa?')) return;
+  document.getElementById('fDelAll').submit();
 }
 </script>
 

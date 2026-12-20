@@ -100,6 +100,8 @@ r.get('/students',              auth.requireAuth, auth.requireRole('super_admin'
 r.post('/students',             auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.create);
 r.post('/students/:id/update',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.update);
 r.post('/students/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.destroy);
+r.post('/students/bulk-delete', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.bulkDestroy);
+r.post('/students/delete-all',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.destroyAll);
 r.get('/students/export',       auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.exportExcel);
 r.get('/students/template',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.downloadTemplate);
 r.post('/students/import',      auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.upload.single('file'), stc.importExcel);
