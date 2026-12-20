@@ -28,7 +28,7 @@ exports.dataSiswa = async (req, res, next) => {
       LEFT JOIN pkl_applications a ON a.student_user_id = s.user_id
       LEFT JOIN companies co ON co.id = a.company_id
       ${where}
-      ORDER BY d.name, c.name, s.full_name
+      ORDER BY c.grade, c.name, s.full_name
       LIMIT ? OFFSET ?
     `, [...params, limit, offset]);
 
