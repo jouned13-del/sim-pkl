@@ -169,21 +169,31 @@ exports.pullFromDirectDB = async () => {
   try {
     conn = await sdmsPool.getConnection();
 
+    // Cek nama tabel yang ada di sdms_master
+    const tables = await conn.query("SHOW TABLES");
+    const tableNames = tables.map(t => Object.values(t)[0]);
+    const guruTable  = tableNames.find(t => /^guru/i.test(t))  || 'gurus';
+    const siswaTable = tableNames.find(t => /^siswa/i.test(t)) || 'siswas';
+    const kelasTable = tableNames.find(t => /^kelas/i.test(t)) || 'kelas';
+
     const [guruList, siswaList, kelasList] = await Promise.all([
       conn.query(`
-        SELECT g.id, g.nip, g.nama, g.email, g.no_hp, g.mata_pelajaran
-        FROM gurus g WHERE g.is_active = 1 OR g.is_active IS NULL LIMIT 500
+        SELECT g.id, g.nip, g.nama, g.email, g.no_hp
+        FROM \`${guruTable}\` g
+        WHERE g.is_active = 1 OR g.is_active IS NULL
+        LIMIT 500
       `),
       conn.query(`
         SELECT s.id, s.nisn, s.nis, s.nama, s.no_hp, s.alamat, s.kelas_id,
                k.nama kelas_nama
-        FROM siswas s
-        LEFT JOIN kelas k ON k.id = s.kelas_id
-        WHERE s.status = 'Aktif' OR s.status IS NULL LIMIT 2000
+        FROM \`${siswaTable}\` s
+        LEFT JOIN \`${kelasTable}\` k ON k.id = s.kelas_id
+        WHERE s.status = 'Aktif' OR s.status IS NULL OR s.status = 'aktif'
+        LIMIT 2000
       `),
       conn.query(`
-        SELECT k.id, k.nama, k.tingkat, j.nama jurusan
-        FROM kelas k LEFT JOIN jurusans j ON j.id = k.jurusan_id
+        SELECT k.id, k.nama, k.tingkat
+        FROM \`${kelasTable}\` k
         WHERE k.is_active = 1 OR k.is_active IS NULL
       `),
     ]);
@@ -220,33 +230,54 @@ exports.handleWebhook = async (event, payload) => {
   const siswaRoleId  = await getRoleId('siswa');
   const guruRoleId   = await getRoleId('guru_pembimbing');
 
+  // SDMS kadang kirim array langsung, kadang nested
+  const normalize = (data) => {
+    if (Array.isArray(data)) return data;
+    if (data?.siswa || data?.guru) return data; // bulk.sync format
+    return data; // single object
+  };
+
+  const p = normalize(payload);
+
   if (event === 'bulk.sync') {
-    const { siswa = [], guru = [], kelas = [] } = payload;
-    if (kelas.length) await _upsertKelas(kelas);
-    const sr = await Promise.all(siswa.map(s => upsertSiswa(s, siswaRoleId, classes)));
-    const gr = await Promise.all(guru.map(g => upsertGuru(g, guruRoleId)));
+    const siswaList = p.siswa || p.students || [];
+    const guruList  = p.guru  || p.teachers || [];
+    const kelasList = p.kelas || p.classes  || [];
+    if (kelasList.length) await _upsertKelas(kelasList);
+    // Reload classes setelah upsert
+    const freshClasses = await db.query('SELECT id, name FROM classes');
+    const sr = await Promise.all(siswaList.map(s => upsertSiswa(s, siswaRoleId, freshClasses)));
+    const gr = await Promise.all(guruList.map(g => upsertGuru(g, guruRoleId)));
     return { event, siswa: countResults(sr), guru: countResults(gr) };
   }
 
   if (event === 'siswa.created' || event === 'siswa.updated') {
-    const r = await upsertSiswa(payload, siswaRoleId, classes);
+    const r = await upsertSiswa(p, siswaRoleId, classes);
     return { event, result: r };
   }
   if (event === 'siswa.deleted') {
-    if (payload.nisn) await db.query(
-      'DELETE FROM users WHERE id=(SELECT user_id FROM students WHERE nisn=?)', [payload.nisn]
-    );
+    const nisn = p.nisn || p.NISN;
+    if (nisn) {
+      const [ex] = await db.query('SELECT user_id FROM students WHERE nisn=?', [nisn]);
+      if (ex) await db.query('DELETE FROM users WHERE id=?', [Number(ex.user_id)]);
+    }
     return { event, result: 'deleted' };
   }
   if (event === 'guru.created' || event === 'guru.updated') {
-    const r = await upsertGuru(payload, guruRoleId);
+    const r = await upsertGuru(p, guruRoleId);
     return { event, result: r };
   }
   if (event === 'guru.deleted') {
-    if (payload.nip) await db.query(
-      'DELETE FROM users WHERE id=(SELECT user_id FROM teachers WHERE employee_number=?)', [payload.nip]
-    );
+    const nip = p.nip || p.NIP;
+    if (nip) {
+      const [ex] = await db.query('SELECT user_id FROM teachers WHERE employee_number=?', [nip]);
+      if (ex) await db.query('DELETE FROM users WHERE id=?', [Number(ex.user_id)]);
+    }
     return { event, result: 'deleted' };
+  }
+  if (event === 'kelas.created' || event === 'kelas.updated') {
+    await _upsertKelas([p]);
+    return { event, result: 'kelas upserted' };
   }
 
   return { event, result: 'ignored' };

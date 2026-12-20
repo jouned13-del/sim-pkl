@@ -18,7 +18,7 @@ exports.showPage = async (req, res, next) => {
       title: 'Sinkronisasi SDMS',
       logs: logs.map(l => ({ ...l, id: Number(l.id) })),
       sdmsUrl: sync.SDMS_API_URL,
-      webhookUrl: (process.env.APP_URL || 'https://pkl.smkn1kras.sch.id') + '/webhook/sdms',
+      webhookUrl: (process.env.APP_URL || 'https://pkl.smkn1kras.sch.id') + '/api/webhooks/sdms',
       webhookSecret: sync.PKL_WEBHOOK_SECRET,
       sCount: Number(sCount.total),
       gCount: Number(gCount.total),
@@ -104,30 +104,41 @@ exports.registerWebhook = async (req, res, next) => {
 };
 
 // ════════════════════════════════════════
-// WEBHOOK RECEIVER — POST /webhook/sdms
+// WEBHOOK RECEIVER — POST /api/webhooks/sdms  (sama persis seperti LMS/Jurnal/Piket)
 // ════════════════════════════════════════
 exports.receiveWebhook = async (req, res) => {
   try {
-    const event     = req.headers['x-sdms-event'] || req.body?.event;
-    const apiKey    = req.headers['x-api-key'];
-    const signature = req.headers['x-api-signature'];
+    // SDMS kirim dengan 2 cara: X-SDMS-Secret (plain) atau X-API-Signature (HMAC)
+    const sdmsSecret   = req.headers['x-sdms-secret'];
+    const apiSignature = req.headers['x-api-signature'];
+    const event        = req.headers['x-sdms-event'] || req.body?.event;
 
-    // Verifikasi signature
-    const [secretRow] = await db.query(
-      "SELECT setting_value FROM system_settings WHERE setting_key='sdms_webhook_api_secret'"
-    );
-    if (secretRow?.setting_value && signature) {
-      const expected = crypto
-        .createHmac('sha256', secretRow.setting_value)
-        .update(JSON.stringify(req.body))
-        .digest('hex');
-      if (expected !== signature) {
-        return res.status(401).json({ ok: false, message: 'Invalid signature' });
-      }
+    // Verifikasi — coba plain secret dulu (cara lama, sama seperti LMS/Jurnal)
+    const expectedSecret = process.env.PKL_WEBHOOK_SECRET || 'pkl_webhook_secret_smkn1kras_2026';
+    let verified = false;
+
+    if (sdmsSecret && sdmsSecret === expectedSecret) {
+      verified = true;
+    } else if (apiSignature) {
+      // Coba HMAC (cara baru via APIHub)
+      const [secretRow] = await db.query(
+        "SELECT setting_value FROM system_settings WHERE setting_key='sdms_webhook_api_secret'"
+      );
+      const secret = secretRow?.setting_value || expectedSecret;
+      const expected = crypto.createHmac('sha256', secret)
+        .update(JSON.stringify(req.body)).digest('hex');
+      if (expected === apiSignature) verified = true;
+    } else {
+      // Tidak ada secret sama sekali — tolak
+      return res.status(401).json({ ok: false, message: 'Unauthorized: no secret' });
+    }
+
+    if (!verified) {
+      return res.status(401).json({ ok: false, message: 'Unauthorized: invalid secret' });
     }
 
     // Proses payload
-    const payload = req.body?.payload || req.body;
+    const payload = req.body?.payload || req.body?.data || req.body;
     const result  = await sync.handleWebhook(event, payload);
     await _logSync('webhook_receive', 'success', { event, ...result });
 

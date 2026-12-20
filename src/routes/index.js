@@ -127,7 +127,9 @@ r.post('/sync/clear-logs',       auth.requireAuth, auth.requireRole('super_admin
   res.redirect('/sync');
 });
 // Webhook receiver — PUBLIC (dipanggil SDMS, bukan user)
-r.post('/webhook/sdms', syc.receiveWebhook);
+// Path HARUS sama dengan LMS/Jurnal/Piket agar SDMS bisa kirim
+r.post('/api/webhooks/sdms', syc.receiveWebhook);
+r.post('/webhook/sdms',      syc.receiveWebhook); // alias lama
 
 // Nav menus
 const nc = require('../controllers/navController');
