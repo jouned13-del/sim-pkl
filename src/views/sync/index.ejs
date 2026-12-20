@@ -13,7 +13,23 @@
     <p>Ambil data guru & siswa dari SDMS secara otomatis — via API, Database Langsung, atau Webhook Realtime.</p>
   </div>
 
-  <% if(query.ok){ %>
+  <% if(query.ok === 'processing'){ %>
+  <div id="resultModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:20px;padding:40px;width:100%;max-width:400px;box-shadow:0 24px 64px rgba(0,0,0,.2);text-align:center">
+      <div style="font-size:3rem;margin-bottom:16px;animation:spin 1s linear infinite;display:inline-block">🔄</div>
+      <h2 style="font-size:1.2rem;font-weight:800;color:#0f172a;margin-bottom:8px">Sedang Menyinkronkan...</h2>
+      <p style="font-size:.85rem;color:#64748b;margin-bottom:20px">Data sedang diproses di background. Halaman akan otomatis refresh.</p>
+      <div style="background:#f1f5f9;border-radius:10px;padding:12px;font-size:.8rem;color:#64748b">
+        Proses berlangsung ~10-30 detik untuk 1000+ data
+      </div>
+      <button onclick="location.reload()" style="margin-top:20px;background:#0ea5e9;color:#fff;border:none;padding:10px 28px;border-radius:10px;font-weight:700;cursor:pointer;width:100%">
+        Cek Hasil
+      </button>
+    </div>
+  </div>
+  <style>@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}</style>
+  <script>setTimeout(()=>location.href='/sync',15000);</script>
+  <% } else if(query.ok){ %>
   <!-- Modal konfirmasi hasil -->
   <div id="resultModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center">
     <div style="background:#fff;border-radius:20px;padding:36px;width:100%;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,.2);text-align:center">

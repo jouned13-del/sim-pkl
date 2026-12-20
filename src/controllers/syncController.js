@@ -93,49 +93,57 @@ exports.receiveWebhook = async (req, res) => {
 // PULL API — POST /sync/pull-api
 // ════════════════════════════════════════
 exports.pullAPI = async (req, res, next) => {
-  try {
-    const https = require('https');
-    const url = `${SDMS_API_URL}/api/v1/public/sync/data?secret=${SDMS_SYNC_SECRET}`;
+  // Langsung redirect dengan status "sedang diproses"
+  // Proses di background agar tidak timeout
+  res.redirect('/sync?ok=processing');
 
-    const data = await new Promise((resolve, reject) => {
-      const r = https.get(url, { timeout: 10000 }, resp => {
-        let raw = '';
-        resp.on('data', c => raw += c);
-        resp.on('end', () => {
-          try { resolve(JSON.parse(raw)); }
-          catch(e) { reject(new Error('Response bukan JSON')); }
+  setImmediate(async () => {
+    try {
+      const https = require('https');
+      const url = `${SDMS_API_URL}/api/v1/public/sync/data?secret=${SDMS_SYNC_SECRET}`;
+
+      const data = await new Promise((resolve, reject) => {
+        const r = https.get(url, { timeout: 10000 }, resp => {
+          let raw = '';
+          resp.on('data', c => raw += c);
+          resp.on('end', () => {
+            try { resolve(JSON.parse(raw)); }
+            catch(e) { reject(new Error('Response bukan JSON')); }
+          });
         });
+        r.on('error', e => reject(new Error('Koneksi SDMS gagal: ' + e.message)));
+        r.on('timeout', () => { r.destroy(); reject(new Error('Timeout')); });
       });
-      r.on('error', e => reject(new Error('Koneksi SDMS gagal: ' + e.message)));
-      r.on('timeout', () => { r.destroy(); reject(new Error('Timeout')); });
-    });
 
-    if (data.status !== 'success') throw new Error(data.message || 'SDMS error');
+      if (data.status !== 'success') throw new Error(data.message || 'SDMS error');
 
-    const { guru=[], siswa=[], kelas=[] } = data.data;
-    log(`Pull API: ${siswa.length} siswa, ${guru.length} guru`);
+      const { guru=[], siswa=[], kelas=[] } = data.data;
+      log(`Pull API: ${siswa.length} siswa, ${guru.length} guru`);
 
-    const stats = { siswa: {added:0,updated:0,skip:0}, guru: {added:0,updated:0,skip:0} };
+      for (const k of kelas) await upsertKelas(k);
 
-    // Proses kelas dulu
-    for (const k of kelas) await upsertKelas(k);
+      let siswaAdded=0, siswaUpdated=0, guruAdded=0, guruUpdated=0;
+      await Promise.all([
+        ...guru.map(async g => {
+          const r = await upsertGuru(g);
+          if(r==='added') guruAdded++; else if(r==='updated') guruUpdated++;
+        }),
+        ...siswa.map(async s => {
+          const r = await upsertSiswa(s);
+          if(r==='added') siswaAdded++; else if(r==='updated') siswaUpdated++;
+        }),
+      ]);
 
-    // Proses guru & siswa paralel (tidak perlu hash per record)
-    await Promise.all([
-      ...guru.map(async g => {
-        const r = await upsertGuru(g); stats.guru[r]=(stats.guru[r]||0)+1;
-      }),
-      ...siswa.map(async s => {
-        const r = await upsertSiswa(s); stats.siswa[r]=(stats.siswa[r]||0)+1;
-      }),
-    ]);
-
-    await logSync('pull_api', 'success', { ...stats, total_siswa: siswa.length, total_guru: guru.length });
-    res.redirect(`/sync?ok=api&siswa=${stats.siswa.added||0}&guru=${stats.guru.added||0}&updated=${(stats.siswa.updated||0)+(stats.guru.updated||0)}`);
-  } catch(e) {
-    await logSync('pull_api', 'error', { error: e.message });
-    res.redirect('/sync?err=' + encodeURIComponent(e.message));
-  }
+      log(`Pull API selesai: +${siswaAdded} siswa, +${guruAdded} guru, ${siswaUpdated+guruUpdated} diperbarui`);
+      await logSync('pull_api', 'success', {
+        siswa:{added:siswaAdded,updated:siswaUpdated},
+        guru:{added:guruAdded,updated:guruUpdated}
+      });
+    } catch(e) {
+      warn(`Pull API error: ${e.message}`);
+      await logSync('pull_api', 'error', { error: e.message });
+    }
+  });
 };
 
 exports.pullDB = async (req, res) => {
