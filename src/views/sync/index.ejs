@@ -14,18 +14,57 @@
   </div>
 
   <% if(query.ok){ %>
-  <div class="alert-ok" style="margin-bottom:16px">
-    <% if(query.ok==='api'||query.ok==='db'){ %>
-      ✓ Sinkronisasi berhasil via <%= query.ok==='api'?'Pull API':'Direct DB' %> —
-      Siswa: <strong>+<%= query.siswa||0 %></strong> baru, <strong><%= query.updated||0 %></strong> diperbarui &nbsp;|&nbsp;
-      Guru: <strong>+<%= query.guru||0 %></strong> baru
-    <% } else if(query.ok==='webhook'){ %>
-      ✓ Webhook terdaftar di SDMS! URL: <code style="font-size:.78rem"><%= query.url %></code>
-    <% } %>
+  <!-- Modal konfirmasi hasil -->
+  <div id="resultModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:20px;padding:36px;width:100%;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,.2);text-align:center">
+      <% if(query.ok==='api'||query.ok==='db'){ %>
+        <div style="font-size:3.5rem;margin-bottom:12px">✅</div>
+        <h2 style="font-size:1.3rem;font-weight:800;color:#0f172a;margin-bottom:6px">Sinkronisasi Berhasil!</h2>
+        <p style="font-size:.85rem;color:#64748b;margin-bottom:20px">
+          Data dari <strong>SDMS</strong> berhasil disinkronkan via <strong><%= query.ok==='api'?'Pull API':'Direct Database' %></strong>
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px">
+          <div style="background:#f0fdf4;border-radius:12px;padding:14px">
+            <div style="font-size:1.8rem;font-weight:800;color:#15803d"><%= query.siswa||0 %></div>
+            <div style="font-size:.72rem;color:#15803d;font-weight:600">Siswa Baru</div>
+          </div>
+          <div style="background:#eff6ff;border-radius:12px;padding:14px">
+            <div style="font-size:1.8rem;font-weight:800;color:#2563eb"><%= query.guru||0 %></div>
+            <div style="font-size:.72rem;color:#2563eb;font-weight:600">Guru Baru</div>
+          </div>
+          <div style="background:#fefce8;border-radius:12px;padding:14px">
+            <div style="font-size:1.8rem;font-weight:800;color:#ca8a04"><%= query.updated||0 %></div>
+            <div style="font-size:.72rem;color:#ca8a04;font-weight:600">Diperbarui</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <a href="/students" style="background:#0ea5e9;color:#fff;text-decoration:none;padding:10px 22px;border-radius:10px;font-weight:700;font-size:.85rem">Lihat Data Siswa</a>
+          <a href="/teachers" style="background:#0d9488;color:#fff;text-decoration:none;padding:10px 22px;border-radius:10px;font-weight:700;font-size:.85rem">Lihat Data Guru</a>
+          <button onclick="document.getElementById('resultModal').remove()" style="background:#f1f5f9;border:none;padding:10px 22px;border-radius:10px;font-weight:600;font-size:.85rem;cursor:pointer">Tutup</button>
+        </div>
+      <% } else if(query.ok==='webhook'){ %>
+        <div style="font-size:3.5rem;margin-bottom:12px">⚡</div>
+        <h2 style="font-size:1.3rem;font-weight:800;color:#0f172a;margin-bottom:6px">Webhook Terdaftar!</h2>
+        <p style="font-size:.85rem;color:#64748b;margin-bottom:16px">SIM-PKL berhasil didaftarkan ke SDMS APIHub. Sinkronisasi data sekarang berjalan <strong>otomatis realtime</strong>.</p>
+        <div style="background:#f8fafc;border-radius:10px;padding:12px;font-size:.75rem;font-family:monospace;color:#374151;word-break:break-all;margin-bottom:20px">
+          <%= decodeURIComponent(query.url||'') %>
+        </div>
+        <button onclick="document.getElementById('resultModal').remove()" style="background:#9333ea;color:#fff;border:none;padding:11px 32px;border-radius:10px;font-weight:700;font-size:.88rem;cursor:pointer;width:100%">✓ Mengerti</button>
+      <% } %>
+    </div>
   </div>
   <% } %>
   <% if(query.err){ %>
-  <div class="alert-err" style="margin-bottom:16px">✗ <%= query.err %></div>
+  <div id="errModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:20px;padding:36px;width:100%;max-width:420px;box-shadow:0 24px 64px rgba(0,0,0,.2);text-align:center">
+      <div style="font-size:3rem;margin-bottom:12px">❌</div>
+      <h2 style="font-size:1.2rem;font-weight:800;color:#dc2626;margin-bottom:8px">Sinkronisasi Gagal</h2>
+      <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px;font-size:.82rem;color:#991b1b;margin-bottom:20px;word-break:break-all">
+        <%= query.err %>
+      </div>
+      <button onclick="document.getElementById('errModal').remove()" style="background:#ef4444;color:#fff;border:none;padding:10px 32px;border-radius:10px;font-weight:700;cursor:pointer;width:100%">Tutup</button>
+    </div>
+  </div>
   <% } %>
 
   <!-- STATUS OVERVIEW -->
