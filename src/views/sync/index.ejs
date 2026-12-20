@@ -88,8 +88,8 @@
     <!-- ══ METODE A: Pull API ══ -->
     <div class="cp">
       <div class="cp-head">
-        <span class="cp-title">🌐 Metode A — Pull via API</span>
-        <span style="font-size:.7rem;background:#f0fdf4;color:#15803d;padding:2px 8px;border-radius:100px;font-weight:700">Direkomendasikan</span>
+        <span class="cp-title">🌐 Pull via API SDMS</span>
+        <span style="font-size:.7rem;background:#f0fdf4;color:#15803d;padding:2px 8px;border-radius:100px;font-weight:700">✓ Tersedia</span>
       </div>
       <div style="padding:18px">
         <p style="font-size:.82rem;color:#64748b;margin-bottom:14px">
@@ -107,25 +107,16 @@
       </div>
     </div>
 
-    <!-- ══ METODE B: Direct DB ══ -->
-    <div class="cp">
+    <!-- ══ METODE B: Direct DB — TIDAK TERSEDIA ══ -->
+    <div class="cp" style="opacity:.5">
       <div class="cp-head">
-        <span class="cp-title">🗄️ Metode B — Direct Database</span>
-        <span style="font-size:.7rem;background:#eff6ff;color:#2563eb;padding:2px 8px;border-radius:100px;font-weight:700">Tercepat</span>
+        <span class="cp-title">🗄️ Direct Database</span>
+        <span style="font-size:.7rem;background:#fef2f2;color:#dc2626;padding:2px 8px;border-radius:100px;font-weight:700">✗ Tidak Tersedia</span>
       </div>
       <div style="padding:18px">
-        <p style="font-size:.82rem;color:#64748b;margin-bottom:14px">
-          Baca langsung tabel <code>siswas</code> & <code>gurus</code> dari database <strong>sdms_master</strong>.<br>
-          Hanya bisa jika SIM-PKL & SDMS di VPS yang sama.
-        </p>
-        <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;font-size:.72rem;font-family:monospace;color:#374151;margin-bottom:14px">
-          MariaDB: 127.0.0.1 → sdms_master
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:12px;font-size:.82rem;color:#dc2626">
+          SDMS berada di VPS berbeda (<strong>sdms.smkn1kras.sch.id</strong>), bukan di VPS yang sama dengan SIM-PKL. Direct DB hanya bisa jika kedua aplikasi di server yang sama.
         </div>
-        <form method="post" action="/sync/pull-db">
-          <button type="submit" class="btn-sky" style="width:100%;background:#0d9488" onclick="this.textContent='🔄 Membaca DB...';this.disabled=true">
-            🗄️ Sync via Direct DB
-          </button>
-        </form>
       </div>
     </div>
 

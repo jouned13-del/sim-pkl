@@ -26,7 +26,8 @@ async function getRoleId(name) {
 }
 
 // ── HELPER: upsert satu siswa ──
-async function upsertSiswa(s, roleId, classes) {
+// defaultHash dibuat sekali di luar agar tidak hash 1000x
+async function upsertSiswa(s, roleId, classes, defaultHash) {
   const full_name = String(s.nama || s.namaLengkap || '').trim();
   const nisn      = String(s.nisn || '').trim();
   const nis       = String(s.nis  || '').trim();
@@ -40,7 +41,6 @@ async function upsertSiswa(s, roleId, classes) {
   const cl = classes.find(c => c.name.toLowerCase() === kelasNama.toLowerCase());
   const classId = cl ? Number(cl.id) : null;
 
-  // Cek apakah sudah ada
   const [ex] = await db.query('SELECT user_id FROM students WHERE nisn=?', [nisn || 'NO_NISN_'+full_name]);
   if (ex) {
     await db.query(
@@ -50,9 +50,8 @@ async function upsertSiswa(s, roleId, classes) {
     return { action: 'updated' };
   }
 
-  // Insert baru
   try {
-    const hash = await argon2.hash('siswa12345');
+    const hash = defaultHash || await argon2.hash('siswa12345');
     await db.query('INSERT IGNORE INTO users(username,password_hash) VALUES(?,?)', [username, hash]);
     const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
     if (!u) return { action: 'skip', reason: 'user insert failed' };
@@ -69,7 +68,7 @@ async function upsertSiswa(s, roleId, classes) {
 }
 
 // ── HELPER: upsert satu guru ──
-async function upsertGuru(g, roleId) {
+async function upsertGuru(g, roleId, defaultHash) {
   const full_name = String(g.nama || g.namaLengkap || '').trim();
   const nip       = String(g.nip  || '').trim();
   const email     = String(g.email || '').trim() || null;
@@ -87,7 +86,7 @@ async function upsertGuru(g, roleId) {
   }
 
   try {
-    const hash = await argon2.hash('guru12345');
+    const hash = defaultHash || await argon2.hash('guru12345');
     await db.query('INSERT IGNORE INTO users(username,email,password_hash) VALUES(?,?,?)', [username, email, hash]);
     const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
     if (!u) return { action: 'skip', reason: 'user insert failed' };
@@ -140,8 +139,14 @@ exports.pullFromAPI = async () => {
   const siswaRoleId = await getRoleId('siswa');
   const guruRoleId  = await getRoleId('guru_pembimbing');
 
-  const siswaResults = await Promise.all(siswaList.map(s => upsertSiswa(s, siswaRoleId, classes)));
-  const guruResults  = await Promise.all(guruList.map(g => upsertGuru(g, guruRoleId)));
+  // Buat hash sekali, pakai untuk semua user baru (hemat waktu 100x)
+  const [siswaHash, guruHash] = await Promise.all([
+    argon2.hash('siswa12345'),
+    argon2.hash('guru12345'),
+  ]);
+
+  const siswaResults = await Promise.all(siswaList.map(s => upsertSiswa(s, siswaRoleId, classes, siswaHash)));
+  const guruResults  = await Promise.all(guruList.map(g => upsertGuru(g, guruRoleId, guruHash)));
 
   return {
     source: 'api',
@@ -178,30 +183,26 @@ exports.pullFromDirectDB = async () => {
     // Cek nama tabel yang ada di sdms_master
     const tables = await conn.query("SHOW TABLES");
     const tableNames = tables.map(t => Object.values(t)[0]);
-    const guruTable  = tableNames.find(t => /^guru/i.test(t))  || 'gurus';
-    const siswaTable = tableNames.find(t => /^siswa/i.test(t)) || 'siswas';
-    const kelasTable = tableNames.find(t => /^kelas/i.test(t)) || 'kelas';
+
+    // Nama tabel SDMS yang sudah diketahui: siswa, guru, kelas, jurusan
+    const guruTable  = tableNames.includes('guru')  ? 'guru'  : (tableNames.find(t => /^guru/i.test(t))  || 'guru');
+    const siswaTable = tableNames.includes('siswa') ? 'siswa' : (tableNames.find(t => /^siswa/i.test(t)) || 'siswa');
+    const kelasTable = tableNames.includes('kelas') ? 'kelas' : (tableNames.find(t => /^kelas/i.test(t)) || 'kelas');
+    const skTable    = tableNames.includes('siswa_kelas') ? 'siswa_kelas' : null;
 
     const [guruList, siswaList, kelasList] = await Promise.all([
-      conn.query(`
-        SELECT g.id, g.nip, g.nama, g.email, g.no_hp
-        FROM \`${guruTable}\` g
-        WHERE g.is_active = 1 OR g.is_active IS NULL
-        LIMIT 500
-      `),
-      conn.query(`
-        SELECT s.id, s.nisn, s.nis, s.nama, s.no_hp, s.alamat, s.kelas_id,
-               k.nama kelas_nama
-        FROM \`${siswaTable}\` s
-        LEFT JOIN \`${kelasTable}\` k ON k.id = s.kelas_id
-        WHERE s.status = 'Aktif' OR s.status IS NULL OR s.status = 'aktif'
-        LIMIT 2000
-      `),
-      conn.query(`
-        SELECT k.id, k.nama, k.tingkat
-        FROM \`${kelasTable}\` k
-        WHERE k.is_active = 1 OR k.is_active IS NULL
-      `),
+      conn.query(`SELECT g.id, g.nip, g.nama, g.email, g.no_hp FROM \`${guruTable}\` g WHERE g.is_active=1 OR g.is_active IS NULL LIMIT 500`),
+      skTable
+        ? conn.query(`
+            SELECT s.id, s.nisn, s.nis, s.nama, s.no_hp, s.alamat,
+                   k.nama kelas_nama
+            FROM \`${siswaTable}\` s
+            LEFT JOIN \`${skTable}\` sk ON sk.siswa_id = s.id
+            LEFT JOIN \`${kelasTable}\` k ON k.id = sk.kelas_id
+            WHERE s.status='Aktif' OR s.status IS NULL LIMIT 2000
+          `)
+        : conn.query(`SELECT s.id, s.nisn, s.nis, s.nama, s.no_hp, s.alamat FROM \`${siswaTable}\` s WHERE s.status='Aktif' OR s.status IS NULL LIMIT 2000`),
+      conn.query(`SELECT k.id, k.nama, k.tingkat FROM \`${kelasTable}\` k WHERE k.is_active=1 OR k.is_active IS NULL`),
     ]);
 
     // Normalize format sama dengan API response
@@ -250,10 +251,11 @@ exports.handleWebhook = async (event, payload) => {
     const guruList  = p.guru  || p.teachers || [];
     const kelasList = p.kelas || p.classes  || [];
     if (kelasList.length) await _upsertKelas(kelasList);
-    // Reload classes setelah upsert
     const freshClasses = await db.query('SELECT id, name FROM classes');
-    const sr = await Promise.all(siswaList.map(s => upsertSiswa(s, siswaRoleId, freshClasses)));
-    const gr = await Promise.all(guruList.map(g => upsertGuru(g, guruRoleId)));
+    // Hash sekali untuk semua
+    const [siswaHash, guruHash] = await Promise.all([argon2.hash('siswa12345'), argon2.hash('guru12345')]);
+    const sr = await Promise.all(siswaList.map(s => upsertSiswa(s, siswaRoleId, freshClasses, siswaHash)));
+    const gr = await Promise.all(guruList.map(g => upsertGuru(g, guruRoleId, guruHash)));
     return { event, siswa: countResults(sr), guru: countResults(gr) };
   }
 
