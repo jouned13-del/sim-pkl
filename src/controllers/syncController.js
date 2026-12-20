@@ -104,31 +104,35 @@ exports.receiveWebhook = async (req, res) => {
 // PULL API — POST /sync/pull-api
 // ════════════════════════════════════════
 exports.pullAPI = async (req, res, next) => {
-  res.redirect('/sync?ok=processing');
+  try {
+    log('Pull API dimulai...');
+    const scriptPath = require('path').join(__dirname, '../../scripts/sync-sdms.js');
 
-  const { spawn } = require('child_process');
-  const scriptPath = require('path').join(__dirname, '../../scripts/sync-sdms.js');
-  const cwd = require('path').join(__dirname, '../..');
+    // Jalankan sync script secara synchronous via execFile
+    const { execFile } = require('child_process');
+    const nodePath = process.execPath; // path node yang sedang jalan
 
-  const child = spawn('node', [scriptPath], {
-    cwd,
-    detached: true,
-    stdio: ['ignore', 'pipe', 'pipe'],
-    env: { ...process.env },
-  });
+    // Set timeout panjang di response
+    req.setTimeout && req.setTimeout(120000);
+    res.setTimeout && res.setTimeout(120000);
 
-  child.stdout.on('data', d => log(d.toString().trim()));
-  child.stderr.on('data', d => warn(d.toString().trim()));
-  child.on('close', async code => {
-    if (code === 0) {
-      log('Pull API selesai ✓');
-      await logSync('pull_api', 'success', { method: 'child_process' });
-    } else {
-      warn('Pull API exit code ' + code);
-      await logSync('pull_api', 'error', { error: 'exit code ' + code });
-    }
-  });
-  child.unref();
+    execFile(nodePath, [scriptPath], {
+      cwd: require('path').join(__dirname, '../..'),
+      timeout: 90000,
+      env: { ...process.env },
+    }, async (err, stdout, stderr) => {
+      if (stdout) log(stdout.trim());
+      if (err) {
+        warn('Sync error: ' + err.message);
+        await logSync('pull_api', 'error', { error: err.message });
+        return res.redirect('/sync?err=' + encodeURIComponent('Sync gagal: ' + err.message));
+      }
+      await logSync('pull_api', 'success', { output: stdout.substring(0, 200) });
+      res.redirect('/sync?ok=api');
+    });
+  } catch(e) {
+    next(e);
+  }
 };
 
 exports.pullDB = async (req, res) => {

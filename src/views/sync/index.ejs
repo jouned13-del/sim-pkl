@@ -110,13 +110,14 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <form method="post" action="/sync/pull-api" style="flex:1">
-            <button type="submit" class="btn-sky" style="width:100%" onclick="this.textContent='🔄 Menarik...';this.disabled=true">
+            <button type="submit" class="btn-sky" style="width:100%" 
+              onclick="this.textContent='🔄 Menyinkronkan... (tunggu ~30 detik)';this.disabled=true;this.form.submit()">
               🌐 Sync Sekarang
             </button>
           </form>
         </div>
         <div style="font-size:.72rem;color:#94a3b8;margin-top:8px">
-          ⏱ Proses ~15-30 detik untuk 1175 siswa + 67 guru
+          ⏱ Proses ~30-60 detik — halaman akan otomatis redirect setelah selesai
         </div>
       </div>
     </div>
