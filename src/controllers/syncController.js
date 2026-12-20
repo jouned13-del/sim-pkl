@@ -72,7 +72,14 @@ exports.receiveWebhook = async (req, res) => {
   if (!event || !payload) {
     return res.status(400).json({ received: false, message: 'event dan payload wajib ada' });
   }
-  log(`Event: ${event} | ${payload?.nama || payload?.id || ''}`);
+
+  // Log sample data untuk debug
+  if (event === 'bulk.sync' && payload.siswa?.length) {
+    const sample = payload.siswa[0];
+    log(`Webhook bulk.sync sample siswa: ${JSON.stringify({nama:sample.nama,nisn:sample.nisn,kelasNama:sample.kelasNama,kelas_nama:sample.kelas_nama})}`);
+  }
+
+  log(`Event: ${event} | ${payload?.nama || payload?.id || (payload?.siswa?.length + ' siswa') || ''}`);
 
   // Balas 200 DULU agar SDMS tidak timeout
   res.json({ received: true, event });
