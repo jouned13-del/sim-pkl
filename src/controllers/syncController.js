@@ -1,25 +1,37 @@
+'use strict';
 require('dotenv').config();
 const crypto = require('crypto');
 const db     = require('../config/database');
-const sync   = require('../services/sdmsSync');
-const axios  = require('axios');
+
+const SDMS_SECRET    = process.env.PKL_WEBHOOK_SECRET || 'pkl_webhook_secret_smkn1kras_2026';
+const SDMS_API_URL   = process.env.SDMS_API_URL       || 'https://sdms.smkn1kras.sch.id';
+const SDMS_SYNC_SECRET = process.env.SDMS_SYNC_SECRET || 'SDMS_SYNC_SECRET_2026';
+
+const log  = m => console.log(`[SDMS-PKL] ${new Date().toISOString().slice(11,19)} ${m}`);
+const warn = m => console.warn(`[SDMS-PKL] ⚠ ${m}`);
+
+// ── Log ke sync_logs ──
+async function logSync(method, status, detail) {
+  try {
+    await db.query('INSERT INTO sync_logs(method,status,detail) VALUES(?,?,?)',
+      [method, status, JSON.stringify(detail)]);
+  } catch(e) {}
+}
 
 // ════════════════════════════════════════
-// HALAMAN STATUS SINKRONISASI
+// HALAMAN STATUS
 // ════════════════════════════════════════
 exports.showPage = async (req, res, next) => {
   try {
-    const logs  = await db.query(
-      'SELECT * FROM sync_logs ORDER BY created_at DESC LIMIT 20'
-    );
+    const logs = await db.query('SELECT * FROM sync_logs ORDER BY created_at DESC LIMIT 20');
     const [sCount] = await db.query('SELECT COUNT(*) total FROM students');
     const [gCount] = await db.query('SELECT COUNT(*) total FROM teachers');
     res.render('sync/index', {
       title: 'Sinkronisasi SDMS',
       logs: logs.map(l => ({ ...l, id: Number(l.id) })),
-      sdmsUrl: sync.SDMS_API_URL,
+      sdmsUrl: SDMS_API_URL,
       webhookUrl: (process.env.APP_URL || 'https://pkl.smkn1kras.sch.id') + '/api/webhooks/sdms',
-      webhookSecret: sync.PKL_WEBHOOK_SECRET,
+      webhookSecret: SDMS_SECRET,
       sCount: Number(sCount.total),
       gCount: Number(gCount.total),
       query: req.query,
@@ -28,133 +40,281 @@ exports.showPage = async (req, res, next) => {
 };
 
 // ════════════════════════════════════════
-// A. PULL API
+// MIDDLEWARE VERIFIKASI SDMS
+// (sama persis dengan CBT/eJournal)
+// ════════════════════════════════════════
+exports.verifySDMS = (req, res, next) => {
+  // Metode 1: HMAC-SHA256
+  const signature = req.headers['x-api-signature'];
+  if (signature) {
+    try {
+      const expected = crypto.createHmac('sha256', SDMS_SECRET)
+        .update(JSON.stringify(req.body)).digest('hex');
+      const a = Buffer.from(signature, 'hex');
+      const b = Buffer.from(expected,  'hex');
+      if (a.length === b.length && crypto.timingSafeEqual(a, b)) return next();
+    } catch(e) {}
+    return res.status(401).json({ received: false, message: 'Unauthorized' });
+  }
+  // Metode 2: Plain secret (fallback)
+  const plain = req.headers['x-sdms-secret'];
+  if (plain && plain === SDMS_SECRET) return next();
+
+  return res.status(401).json({ received: false, message: 'Unauthorized' });
+};
+
+// ════════════════════════════════════════
+// WEBHOOK HANDLER — POST /api/webhooks/sdms
+// (pola CBT: balas 200 dulu, proses background)
+// ════════════════════════════════════════
+exports.receiveWebhook = async (req, res) => {
+  const { event, payload } = req.body;
+  if (!event || !payload) {
+    return res.status(400).json({ received: false, message: 'event dan payload wajib ada' });
+  }
+  log(`Event: ${event} | ${payload?.nama || payload?.id || ''}`);
+
+  // Balas 200 DULU agar SDMS tidak timeout
+  res.json({ received: true, event });
+
+  // Proses di background
+  setImmediate(async () => {
+    try {
+      await processEvent(event, payload);
+      await logSync('webhook_receive', 'success', { event, nama: payload?.nama || payload?.id });
+    } catch(e) {
+      warn(`Error proses ${event}: ${e.message}`);
+      await logSync('webhook_receive', 'error', { event, error: e.message });
+    }
+  });
+};
+
+// ════════════════════════════════════════
+// PULL API — POST /sync/pull-api
 // ════════════════════════════════════════
 exports.pullAPI = async (req, res, next) => {
   try {
-    const result = await sync.pullFromAPI();
-    await _logSync('pull_api', 'success', result);
-    res.redirect('/sync?ok=api&siswa=' + result.siswa.added + '&guru=' + result.guru.added +
-      '&updated=' + (result.siswa.updated + result.guru.updated));
+    const https = require('https');
+    const url = `${SDMS_API_URL}/api/v1/public/sync/data?secret=${SDMS_SYNC_SECRET}`;
+
+    const data = await new Promise((resolve, reject) => {
+      const r = https.get(url, { timeout: 10000 }, resp => {
+        let raw = '';
+        resp.on('data', c => raw += c);
+        resp.on('end', () => {
+          try { resolve(JSON.parse(raw)); }
+          catch(e) { reject(new Error('Response bukan JSON')); }
+        });
+      });
+      r.on('error', e => reject(new Error('Koneksi SDMS gagal: ' + e.message)));
+      r.on('timeout', () => { r.destroy(); reject(new Error('Timeout')); });
+    });
+
+    if (data.status !== 'success') throw new Error(data.message || 'SDMS error');
+
+    const { guru=[], siswa=[], kelas=[] } = data.data;
+    log(`Pull API: ${siswa.length} siswa, ${guru.length} guru`);
+
+    const stats = { siswa: {added:0,updated:0,skip:0}, guru: {added:0,updated:0,skip:0} };
+
+    // Proses kelas dulu
+    for (const k of kelas) await upsertKelas(k);
+
+    // Proses guru & siswa paralel (tidak perlu hash per record)
+    await Promise.all([
+      ...guru.map(async g => {
+        const r = await upsertGuru(g); stats.guru[r]=(stats.guru[r]||0)+1;
+      }),
+      ...siswa.map(async s => {
+        const r = await upsertSiswa(s); stats.siswa[r]=(stats.siswa[r]||0)+1;
+      }),
+    ]);
+
+    await logSync('pull_api', 'success', { ...stats, total_siswa: siswa.length, total_guru: guru.length });
+    res.redirect(`/sync?ok=api&siswa=${stats.siswa.added||0}&guru=${stats.guru.added||0}&updated=${(stats.siswa.updated||0)+(stats.guru.updated||0)}`);
   } catch(e) {
-    await _logSync('pull_api', 'error', { error: e.message });
+    await logSync('pull_api', 'error', { error: e.message });
     res.redirect('/sync?err=' + encodeURIComponent(e.message));
   }
 };
 
-// ════════════════════════════════════════
-// B. DIRECT DB
-// ════════════════════════════════════════
-exports.pullDB = async (req, res, next) => {
-  try {
-    const result = await sync.pullFromDirectDB();
-    await _logSync('direct_db', 'success', result);
-    res.redirect('/sync?ok=db&siswa=' + result.siswa.added + '&guru=' + result.guru.added +
-      '&updated=' + (result.siswa.updated + result.guru.updated));
-  } catch(e) {
-    await _logSync('direct_db', 'error', { error: e.message });
-    res.redirect('/sync?err=' + encodeURIComponent(e.message));
-  }
+exports.pullDB = async (req, res) => {
+  res.redirect('/sync?err=' + encodeURIComponent('Direct DB tidak tersedia — SDMS di VPS berbeda'));
 };
 
-// ════════════════════════════════════════
-// C. DAFTARKAN KE SDMS APIHUB (Webhook)
-// ════════════════════════════════════════
 exports.registerWebhook = async (req, res, next) => {
   try {
-    const webhookUrl = (process.env.APP_URL || 'https://pkl.smkn1kras.sch.id') + '/webhook/sdms';
-    // Login ke SDMS dulu (pakai akun admin)
+    const axios = require('axios');
+    const webhookUrl = (process.env.APP_URL||'https://pkl.smkn1kras.sch.id') + '/api/webhooks/sdms';
     const { sdms_user, sdms_pass } = req.body;
-    // Login
-    const loginResp = await axios.post(sync.SDMS_API_URL + '/api/v1/auth/login', {
-      username: sdms_user, password: sdms_pass
-    }, { timeout: 10000 });
-    const token = loginResp.data?.data?.accessToken || loginResp.data?.token;
-    if (!token) throw new Error('Login SDMS gagal — cek username/password');
 
-    // Daftarkan webhook
-    const regResp = await axios.post(sync.SDMS_API_URL + '/api/v1/apihub/clients', {
+    const loginResp = await axios.post(`${SDMS_API_URL}/api/v1/auth/login`,
+      { username: sdms_user, password: sdms_pass }, { timeout: 10000 });
+    const token = loginResp.data?.data?.accessToken || loginResp.data?.token;
+    if (!token) throw new Error('Login SDMS gagal');
+
+    const regResp = await axios.post(`${SDMS_API_URL}/api/v1/apihub/clients`, {
       name: 'SIM-PKL SMKN 1 Kras',
       webhook_url: webhookUrl,
       events: ['siswa.created','siswa.updated','siswa.deleted','guru.created','guru.updated','guru.deleted','bulk.sync'],
-      description: 'Sinkronisasi otomatis data siswa & guru ke SIM-PKL',
-    }, {
-      headers: { Authorization: 'Bearer ' + token },
-      timeout: 10000,
-    });
+      description: 'Sinkronisasi otomatis ke SIM-PKL',
+    }, { headers: { Authorization: 'Bearer ' + token }, timeout: 10000 });
 
-    const clientData = regResp.data?.data?.client || regResp.data?.data || {};
-    // Simpan api_key & secret ke settings
-    await db.query(
-      'INSERT INTO system_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=?',
-      ['sdms_webhook_api_key', clientData.api_key || '', clientData.api_key || '']
-    );
-    await db.query(
-      'INSERT INTO system_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=?',
-      ['sdms_webhook_api_secret', clientData.api_secret || '', clientData.api_secret || '']
-    );
-
-    await _logSync('webhook_register', 'success', { webhook_url: webhookUrl, client: clientData.name });
+    const c = regResp.data?.data?.client || regResp.data?.data || {};
+    if (c.api_secret) {
+      await db.query('INSERT INTO system_settings(setting_key,setting_value) VALUES(?,?) ON DUPLICATE KEY UPDATE setting_value=?',
+        ['sdms_webhook_api_secret', c.api_secret, c.api_secret]);
+    }
+    await logSync('webhook_register', 'success', { webhook_url: webhookUrl });
     res.redirect('/sync?ok=webhook&url=' + encodeURIComponent(webhookUrl));
   } catch(e) {
     const msg = e.response?.data?.message || e.message;
-    await _logSync('webhook_register', 'error', { error: msg });
+    await logSync('webhook_register', 'error', { error: msg });
     res.redirect('/sync?err=' + encodeURIComponent(msg));
   }
 };
 
 // ════════════════════════════════════════
-// WEBHOOK RECEIVER — POST /api/webhooks/sdms  (sama persis seperti LMS/Jurnal/Piket)
+// PROSES EVENT
 // ════════════════════════════════════════
-exports.receiveWebhook = async (req, res) => {
-  try {
-    // SDMS kirim dengan 2 cara: X-SDMS-Secret (plain) atau X-API-Signature (HMAC)
-    const sdmsSecret   = req.headers['x-sdms-secret'];
-    const apiSignature = req.headers['x-api-signature'];
-    const event        = req.headers['x-sdms-event'] || req.body?.event;
-
-    // Verifikasi — coba plain secret dulu (cara lama, sama seperti LMS/Jurnal)
-    const expectedSecret = process.env.PKL_WEBHOOK_SECRET || 'pkl_webhook_secret_smkn1kras_2026';
-    let verified = false;
-
-    if (sdmsSecret && sdmsSecret === expectedSecret) {
-      verified = true;
-    } else if (apiSignature) {
-      // Coba HMAC (cara baru via APIHub)
-      const [secretRow] = await db.query(
-        "SELECT setting_value FROM system_settings WHERE setting_key='sdms_webhook_api_secret'"
-      );
-      const secret = secretRow?.setting_value || expectedSecret;
-      const expected = crypto.createHmac('sha256', secret)
-        .update(JSON.stringify(req.body)).digest('hex');
-      if (expected === apiSignature) verified = true;
-    } else {
-      // Tidak ada secret sama sekali — tolak
-      return res.status(401).json({ ok: false, message: 'Unauthorized: no secret' });
+async function processEvent(event, payload) {
+  switch(event) {
+    case 'siswa.created':
+    case 'siswa.updated': await upsertSiswa(payload); break;
+    case 'siswa.deleted': await deleteSiswa(payload); break;
+    case 'guru.created':
+    case 'guru.updated':  await upsertGuru(payload);  break;
+    case 'guru.deleted':  await deleteGuru(payload);  break;
+    case 'kelas.created':
+    case 'kelas.updated': await upsertKelas(payload); break;
+    case 'bulk.sync': {
+      const { siswa=[], guru=[], kelas=[] } = payload;
+      for (const k of kelas)  await upsertKelas(k);
+      await Promise.all([
+        ...guru.map(g => upsertGuru(g)),
+        ...siswa.map(s => upsertSiswa(s)),
+      ]);
+      log(`Bulk sync selesai: ${siswa.length} siswa, ${guru.length} guru`);
+      break;
     }
-
-    if (!verified) {
-      return res.status(401).json({ ok: false, message: 'Unauthorized: invalid secret' });
-    }
-
-    // Proses payload
-    const payload = req.body?.payload || req.body?.data || req.body;
-    const result  = await sync.handleWebhook(event, payload);
-    await _logSync('webhook_receive', 'success', { event, ...result });
-
-    res.json({ ok: true, event, result });
-  } catch(e) {
-    await _logSync('webhook_receive', 'error', { error: e.message });
-    res.status(500).json({ ok: false, error: e.message });
+    case 'ping': log('Ping dari SDMS ✓'); break;
+    default: log(`Event diabaikan: ${event}`);
   }
-};
+}
 
-// ── Log helper ──
-async function _logSync(method, status, detail) {
+// ════════════════════════════════════════
+// UPSERT SISWA — tanpa hash (simpan ke students langsung)
+// Password di-set dari username saat login pertama
+// ════════════════════════════════════════
+async function upsertSiswa(s) {
+  const nama    = String(s.nama || s.namaLengkap || '').trim();
+  const nisn    = String(s.nisn || '').trim();
+  const nis     = String(s.nis  || '').trim();
+  const phone   = String(s.noTelp || s.no_hp || '').trim();
+  const address = String(s.alamat || '').trim();
+  const kelas   = String(s.kelasNama || s.kelas_nama || s.kelas?.nama || '').trim();
+  const username = nisn || nis || nama.toLowerCase().replace(/\s+/g,'.').substring(0,20);
+
+  if (!nama || (!nisn && !nis)) return 'skip';
+
+  // Cek apakah sudah ada
+  const key = nisn || nis;
+  const [ex] = await db.query('SELECT user_id FROM students WHERE nisn=?', [key]);
+  if (ex) {
+    // Update data saja
+    const cl = kelas ? await db.query('SELECT id FROM classes WHERE name=? LIMIT 1', [kelas]) : [];
+    await db.query('UPDATE students SET full_name=?,phone=?,address=?,class_id=? WHERE user_id=?',
+      [nama, phone, address, cl[0] ? Number(cl[0].id) : null, Number(ex.user_id)]);
+    return 'updated';
+  }
+
+  // Insert baru — gunakan nisn sebagai password default (mudah diingat siswa)
+  const argon2 = require('argon2');
+  const hash = await argon2.hash(nisn || nis || 'siswa12345');
   try {
-    await db.query(
-      'INSERT INTO sync_logs(method,status,detail) VALUES(?,?,?)',
-      [method, status, JSON.stringify(detail)]
-    );
-  } catch(e) { /* silent */ }
+    await db.query('INSERT IGNORE INTO users(username,password_hash) VALUES(?,?)', [username, hash]);
+    const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
+    if (!u) return 'skip';
+    const uid = Number(u.id);
+    const [role] = await db.query("SELECT id FROM roles WHERE name='siswa'");
+    if (role) await db.query('INSERT IGNORE INTO user_roles(user_id,role_id) VALUES(?,?)', [uid, Number(role.id)]);
+    const cl = kelas ? await db.query('SELECT id FROM classes WHERE name=? LIMIT 1', [kelas]) : [];
+    await db.query('INSERT IGNORE INTO students(user_id,full_name,nisn,class_id,phone,address) VALUES(?,?,?,?,?,?)',
+      [uid, nama, key, cl[0]?Number(cl[0].id):null, phone, address]);
+    log(`Siswa added: ${nama}`);
+    return 'added';
+  } catch(e) { return 'skip'; }
+}
+
+async function deleteSiswa(s) {
+  const nisn = s.nisn || s.NISN;
+  if (!nisn) return;
+  const [ex] = await db.query('SELECT user_id FROM students WHERE nisn=?', [nisn]);
+  if (ex) await db.query('DELETE FROM users WHERE id=?', [Number(ex.user_id)]);
+}
+
+// ════════════════════════════════════════
+// UPSERT GURU
+// ════════════════════════════════════════
+async function upsertGuru(g) {
+  const nama  = String(g.nama || g.namaLengkap || '').trim();
+  const nip   = String(g.nip  || '').trim();
+  const email = String(g.email || '').trim() || null;
+  const phone = String(g.noTelepon || g.no_hp || '').trim();
+  const username = nip || nama.toLowerCase().replace(/\s+/g,'.').substring(0,20);
+
+  if (!nama) return 'skip';
+
+  const [ex] = await db.query('SELECT user_id FROM teachers WHERE employee_number=? OR full_name=?', [nip, nama]);
+  if (ex) {
+    await db.query('UPDATE teachers SET full_name=?,employee_number=?,phone=? WHERE user_id=?',
+      [nama, nip, phone, Number(ex.user_id)]);
+    if (email) await db.query('UPDATE users SET email=? WHERE id=?', [email, Number(ex.user_id)]);
+    return 'updated';
+  }
+
+  const argon2 = require('argon2');
+  const hash = await argon2.hash(nip || 'guru12345');
+  try {
+    await db.query('INSERT IGNORE INTO users(username,email,password_hash) VALUES(?,?,?)', [username, email, hash]);
+    const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
+    if (!u) return 'skip';
+    const uid = Number(u.id);
+    const [role] = await db.query("SELECT id FROM roles WHERE name='guru_pembimbing'");
+    if (role) await db.query('INSERT IGNORE INTO user_roles(user_id,role_id) VALUES(?,?)', [uid, Number(role.id)]);
+    await db.query('INSERT IGNORE INTO teachers(user_id,full_name,employee_number,phone) VALUES(?,?,?,?)',
+      [uid, nama, nip, phone]);
+    log(`Guru added: ${nama}`);
+    return 'added';
+  } catch(e) { return 'skip'; }
+}
+
+async function deleteGuru(g) {
+  const nip = g.nip || g.NIP;
+  if (!nip) return;
+  const [ex] = await db.query('SELECT user_id FROM teachers WHERE employee_number=?', [nip]);
+  if (ex) await db.query('DELETE FROM users WHERE id=?', [Number(ex.user_id)]);
+}
+
+// ════════════════════════════════════════
+// UPSERT KELAS
+// ════════════════════════════════════════
+async function upsertKelas(k) {
+  const nama = String(k.nama || '').trim();
+  if (!nama) return;
+  const jurusan = String(k.jurusan || k.jurusan?.nama || '').trim();
+  let deptId = null;
+  if (jurusan) {
+    const [d] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+    if (d) {
+      deptId = Number(d.id);
+    } else {
+      await db.query('INSERT IGNORE INTO departments(code,name) VALUES(?,?)',
+        [jurusan.substring(0,10).toUpperCase().replace(/\s+/g,''), jurusan]);
+      const [nd] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+      if (nd) deptId = Number(nd.id);
+    }
+  }
+  await db.query('INSERT IGNORE INTO classes(name,department_id,grade) VALUES(?,?,?)',
+    [nama, deptId, Number(k.tingkat||0)]);
 }
