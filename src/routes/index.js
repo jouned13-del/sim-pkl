@@ -116,6 +116,19 @@ r.get('/teachers/template',     auth.requireAuth, auth.requireRole('super_admin'
 r.post('/teachers/import',      auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.upload.single('file'), tc.importExcel);
 r.post('/teachers/sync-sdms',   auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.upload.single('file'), tc.syncSDMS);
 
+// Sync SDMS
+const syc = require('../controllers/syncController');
+r.get('/sync',                   auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), syc.showPage);
+r.post('/sync/pull-api',         auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), syc.pullAPI);
+r.post('/sync/pull-db',          auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), syc.pullDB);
+r.post('/sync/register-webhook', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), syc.registerWebhook);
+r.post('/sync/clear-logs',       auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), async (req,res)=>{
+  await require('../config/database').query('DELETE FROM sync_logs');
+  res.redirect('/sync');
+});
+// Webhook receiver — PUBLIC (dipanggil SDMS, bukan user)
+r.post('/webhook/sdms', syc.receiveWebhook);
+
 // Nav menus
 const nc = require('../controllers/navController');
 r.get('/admin/nav',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.list);

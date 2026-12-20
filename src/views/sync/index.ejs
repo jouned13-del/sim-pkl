@@ -1,0 +1,187 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Sinkronisasi SDMS</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Sinkronisasi Data dari SDMS</h1>
+    <p>Ambil data guru & siswa dari SDMS secara otomatis — via API, Database Langsung, atau Webhook Realtime.</p>
+  </div>
+
+  <% if(query.ok){ %>
+  <div class="alert-ok" style="margin-bottom:16px">
+    <% if(query.ok==='api'||query.ok==='db'){ %>
+      ✓ Sinkronisasi berhasil via <%= query.ok==='api'?'Pull API':'Direct DB' %> —
+      Siswa: <strong>+<%= query.siswa||0 %></strong> baru, <strong><%= query.updated||0 %></strong> diperbarui &nbsp;|&nbsp;
+      Guru: <strong>+<%= query.guru||0 %></strong> baru
+    <% } else if(query.ok==='webhook'){ %>
+      ✓ Webhook terdaftar di SDMS! URL: <code style="font-size:.78rem"><%= query.url %></code>
+    <% } %>
+  </div>
+  <% } %>
+  <% if(query.err){ %>
+  <div class="alert-err" style="margin-bottom:16px">✗ <%= query.err %></div>
+  <% } %>
+
+  <!-- STATUS OVERVIEW -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px">
+    <div class="cp" style="padding:18px;text-align:center">
+      <div style="font-size:2rem;font-weight:800;color:#0ea5e9"><%= sCount %></div>
+      <div style="font-size:.78rem;color:#94a3b8;margin-top:4px">Siswa di SIM-PKL</div>
+    </div>
+    <div class="cp" style="padding:18px;text-align:center">
+      <div style="font-size:2rem;font-weight:800;color:#0d9488"><%= gCount %></div>
+      <div style="font-size:.78rem;color:#94a3b8;margin-top:4px">Guru di SIM-PKL</div>
+    </div>
+    <div class="cp" style="padding:18px;text-align:center">
+      <div style="font-size:1rem;font-weight:700;color:#0f172a;word-break:break-all"><%= sdmsUrl %></div>
+      <div style="font-size:.72rem;color:#94a3b8;margin-top:4px">URL SDMS</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+
+    <!-- ══ METODE A: Pull API ══ -->
+    <div class="cp">
+      <div class="cp-head">
+        <span class="cp-title">🌐 Metode A — Pull via API</span>
+        <span style="font-size:.7rem;background:#f0fdf4;color:#15803d;padding:2px 8px;border-radius:100px;font-weight:700">Direkomendasikan</span>
+      </div>
+      <div style="padding:18px">
+        <p style="font-size:.82rem;color:#64748b;margin-bottom:14px">
+          Request ke endpoint publik SDMS.<br>
+          SDMS tidak perlu modifikasi apapun.
+        </p>
+        <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;font-size:.72rem;font-family:monospace;color:#374151;margin-bottom:14px;word-break:break-all">
+          GET <%= sdmsUrl %>/api/v1/public/sync/data?secret=***
+        </div>
+        <form method="post" action="/sync/pull-api">
+          <button type="submit" class="btn-sky" style="width:100%" onclick="this.textContent='🔄 Menarik data...';this.disabled=true">
+            🌐 Sync via API Sekarang
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ══ METODE B: Direct DB ══ -->
+    <div class="cp">
+      <div class="cp-head">
+        <span class="cp-title">🗄️ Metode B — Direct Database</span>
+        <span style="font-size:.7rem;background:#eff6ff;color:#2563eb;padding:2px 8px;border-radius:100px;font-weight:700">Tercepat</span>
+      </div>
+      <div style="padding:18px">
+        <p style="font-size:.82rem;color:#64748b;margin-bottom:14px">
+          Baca langsung tabel <code>siswas</code> & <code>gurus</code> dari database <strong>sdms_master</strong>.<br>
+          Hanya bisa jika SIM-PKL & SDMS di VPS yang sama.
+        </p>
+        <div style="background:#f8fafc;border-radius:8px;padding:10px 12px;font-size:.72rem;font-family:monospace;color:#374151;margin-bottom:14px">
+          MariaDB: 127.0.0.1 → sdms_master
+        </div>
+        <form method="post" action="/sync/pull-db">
+          <button type="submit" class="btn-sky" style="width:100%;background:#0d9488" onclick="this.textContent='🔄 Membaca DB...';this.disabled=true">
+            🗄️ Sync via Direct DB
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ METODE C: Webhook ══ -->
+  <div class="cp" style="margin-bottom:20px">
+    <div class="cp-head">
+      <span class="cp-title">⚡ Metode C — Webhook Realtime (Otomatis)</span>
+      <span style="font-size:.7rem;background:#fdf4ff;color:#9333ea;padding:2px 8px;border-radius:100px;font-weight:700">Realtime</span>
+    </div>
+    <div style="padding:18px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <p style="font-size:.85rem;color:#374151;margin-bottom:12px">
+            Daftarkan SIM-PKL ke SDMS APIHub. Setiap ada perubahan data di SDMS (siswa tambah/ubah/hapus), SDMS otomatis kirim ke SIM-PKL tanpa perlu sync manual.
+          </p>
+          <div style="font-size:.8rem;color:#64748b;margin-bottom:16px">
+            <strong>Event yang akan diterima:</strong><br>
+            <code style="font-size:.72rem">siswa.created · siswa.updated · siswa.deleted</code><br>
+            <code style="font-size:.72rem">guru.created · guru.updated · guru.deleted · bulk.sync</code>
+          </div>
+          <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px;font-size:.8rem;color:#1e40af;margin-bottom:16px">
+            <strong>URL Webhook SIM-PKL (berikan ke admin SDMS):</strong><br>
+            <code style="font-size:.75rem;word-break:break-all"><%= webhookUrl %></code>
+          </div>
+        </div>
+        <div>
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px">
+            <div style="font-size:.82rem;font-weight:700;color:#0f172a;margin-bottom:12px">Daftarkan Otomatis via SDMS Login</div>
+            <form method="post" action="/sync/register-webhook">
+              <div class="f-row">
+                <label class="fl">Username Admin SDMS</label>
+                <input class="fi" name="sdms_user" required placeholder="admin" autocomplete="off">
+              </div>
+              <div class="f-row" style="margin-bottom:16px">
+                <label class="fl">Password Admin SDMS</label>
+                <input class="fi" type="password" name="sdms_pass" required autocomplete="new-password">
+              </div>
+              <button type="submit" class="btn-sky" style="width:100%;background:#9333ea" onclick="this.textContent='🔄 Mendaftarkan...';this.disabled=true">
+                ⚡ Daftarkan Webhook ke SDMS
+              </button>
+            </form>
+            <div style="margin-top:12px;font-size:.75rem;color:#94a3b8;text-align:center">
+              Atau daftarkan manual di SDMS → Pengaturan → APIHub → Tambah Aplikasi
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LOG SINKRONISASI ══ -->
+  <div class="cp">
+    <div class="cp-head">
+      <span class="cp-title">📋 Riwayat Sinkronisasi</span>
+      <form method="post" action="/sync/clear-logs">
+        <button class="btn-ghost-sm" style="font-size:.72rem" onclick="return confirm('Hapus semua log?')">🗑 Hapus Log</button>
+      </form>
+    </div>
+    <% if(!logs.length){ %>
+    <div style="text-align:center;padding:36px;color:#94a3b8;font-size:.85rem">
+      Belum ada riwayat sinkronisasi.
+    </div>
+    <% } else { %>
+    <table class="at">
+      <thead><tr><th>Waktu</th><th>Metode</th><th>Status</th><th>Detail</th></tr></thead>
+      <tbody>
+        <% logs.forEach(l=>{ %>
+        <tr>
+          <td style="color:#94a3b8;font-size:.72rem;white-space:nowrap"><%= formatDate(l.created_at) %></td>
+          <td>
+            <span style="font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:100px;
+              background:<%= l.method==='pull_api'?'#f0f9ff':l.method==='direct_db'?'#f0fdfa':l.method.includes('webhook')?'#fdf4ff':'#f1f5f9' %>;
+              color:<%= l.method==='pull_api'?'#0ea5e9':l.method==='direct_db'?'#0d9488':l.method.includes('webhook')?'#9333ea':'#64748b' %>">
+              <%= l.method.replace(/_/g,' ') %>
+            </span>
+          </td>
+          <td><span class="<%= l.status==='success'?'s-on':'s-off' %>"><%= l.status %></span></td>
+          <td style="font-size:.75rem;color:#374151;max-width:360px">
+            <% try { const d = typeof l.detail==='string' ? JSON.parse(l.detail) : l.detail; %>
+              <% if(d.siswa){ %>Siswa: +<%= d.siswa.added||0 %> baru, <%= d.siswa.updated||0 %> update<% } %>
+              <% if(d.guru){ %> &nbsp;|&nbsp; Guru: +<%= d.guru.added||0 %> baru, <%= d.guru.updated||0 %> update<% } %>
+              <% if(d.error){ %><span style="color:#dc2626"><%= d.error %></span><% } %>
+              <% if(d.event){ %>Event: <code><%= d.event %></code><% } %>
+              <% if(d.webhook_url){ %><span style="color:#9333ea"><%= d.webhook_url %></span><% } %>
+            <% } catch(e) { %><%= String(l.detail||'') %><% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } %>
+  </div>
+
+</div>
+
+<%- include('../partials/footer-app') %>

@@ -1,0 +1,279 @@
+/**
+ * SDMS Sync Service
+ * Menangani 3 metode sinkronisasi data dari SDMS ke SIM-PKL:
+ *   A. Pull API  — GET /api/v1/public/sync/data
+ *   B. Direct DB — baca langsung sdms_master (MariaDB sama)
+ *   C. Webhook   — terima push dari SDMS APIHub
+ */
+require('dotenv').config();
+const db    = require('../config/database');
+const argon2 = require('argon2');
+
+// ── CONFIG ──
+const SDMS_API_URL    = process.env.SDMS_API_URL    || 'https://sdms.smkn1kras.sch.id';
+const SDMS_SYNC_SECRET= process.env.SDMS_SYNC_SECRET|| 'SDMS_SYNC_SECRET_2026';
+const SDMS_DB_NAME    = process.env.SDMS_DB_NAME    || 'sdms_master';
+const PKL_WEBHOOK_SECRET = process.env.PKL_WEBHOOK_SECRET || 'pkl_webhook_secret_2026';
+
+exports.SDMS_API_URL     = SDMS_API_URL;
+exports.SDMS_SYNC_SECRET = SDMS_SYNC_SECRET;
+exports.PKL_WEBHOOK_SECRET = PKL_WEBHOOK_SECRET;
+
+// ── HELPER: get or create role id ──
+async function getRoleId(name) {
+  const [row] = await db.query('SELECT id FROM roles WHERE name=?', [name]);
+  return row ? Number(row.id) : null;
+}
+
+// ── HELPER: upsert satu siswa ──
+async function upsertSiswa(s, roleId, classes) {
+  const full_name = String(s.nama || s.namaLengkap || '').trim();
+  const nisn      = String(s.nisn || '').trim();
+  const nis       = String(s.nis  || '').trim();
+  const phone     = String(s.noTelp || s.no_hp || '').trim();
+  const address   = String(s.alamat || '').trim();
+  const kelasNama = String(s.kelasNama || '').trim();
+  const username  = nisn || nis || full_name.toLowerCase().replace(/\s+/g, '.').substring(0, 20);
+
+  if (!full_name || (!nisn && !nis)) return { action: 'skip', reason: 'no name/nisn' };
+
+  const cl = classes.find(c => c.name.toLowerCase() === kelasNama.toLowerCase());
+  const classId = cl ? Number(cl.id) : null;
+
+  // Cek apakah sudah ada
+  const [ex] = await db.query('SELECT user_id FROM students WHERE nisn=?', [nisn || 'NO_NISN_'+full_name]);
+  if (ex) {
+    await db.query(
+      'UPDATE students SET full_name=?,phone=?,address=?,class_id=? WHERE user_id=?',
+      [full_name, phone, address, classId, Number(ex.user_id)]
+    );
+    return { action: 'updated' };
+  }
+
+  // Insert baru
+  try {
+    const hash = await argon2.hash('siswa12345');
+    await db.query('INSERT IGNORE INTO users(username,password_hash) VALUES(?,?)', [username, hash]);
+    const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
+    if (!u) return { action: 'skip', reason: 'user insert failed' };
+    const uid = Number(u.id);
+    if (roleId) await db.query('INSERT IGNORE INTO user_roles(user_id,role_id) VALUES(?,?)', [uid, roleId]);
+    await db.query(
+      'INSERT IGNORE INTO students(user_id,full_name,nisn,class_id,phone,address) VALUES(?,?,?,?,?,?)',
+      [uid, full_name, nisn||nis, classId, phone, address]
+    );
+    return { action: 'added' };
+  } catch (e) {
+    return { action: 'skip', reason: e.message };
+  }
+}
+
+// ── HELPER: upsert satu guru ──
+async function upsertGuru(g, roleId) {
+  const full_name = String(g.nama || g.namaLengkap || '').trim();
+  const nip       = String(g.nip  || '').trim();
+  const email     = String(g.email || '').trim() || null;
+  const phone     = String(g.noTelepon || g.no_hp || '').trim();
+  const username  = nip || full_name.toLowerCase().replace(/\s+/g, '.').substring(0, 20);
+
+  if (!full_name) return { action: 'skip', reason: 'no name' };
+
+  const [ex] = await db.query('SELECT user_id FROM teachers WHERE employee_number=? OR full_name=?', [nip, full_name]);
+  if (ex) {
+    await db.query('UPDATE teachers SET full_name=?,employee_number=?,phone=? WHERE user_id=?',
+      [full_name, nip, phone, Number(ex.user_id)]);
+    if (email) await db.query('UPDATE users SET email=? WHERE id=?', [email, Number(ex.user_id)]);
+    return { action: 'updated' };
+  }
+
+  try {
+    const hash = await argon2.hash('guru12345');
+    await db.query('INSERT IGNORE INTO users(username,email,password_hash) VALUES(?,?,?)', [username, email, hash]);
+    const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
+    if (!u) return { action: 'skip', reason: 'user insert failed' };
+    const uid = Number(u.id);
+    if (roleId) await db.query('INSERT IGNORE INTO user_roles(user_id,role_id) VALUES(?,?)', [uid, roleId]);
+    await db.query('INSERT IGNORE INTO teachers(user_id,full_name,employee_number,phone) VALUES(?,?,?,?)',
+      [uid, full_name, nip, phone]);
+    return { action: 'added' };
+  } catch (e) {
+    return { action: 'skip', reason: e.message };
+  }
+}
+
+// ── HELPER: hitung hasil ──
+function countResults(results) {
+  return results.reduce((acc, r) => {
+    acc[r.action] = (acc[r.action] || 0) + 1;
+    return acc;
+  }, { added: 0, updated: 0, skip: 0 });
+}
+
+// ════════════════════════════════════════
+// A. PULL API
+// ════════════════════════════════════════
+exports.pullFromAPI = async () => {
+  const https = require('https');
+  const url = `${SDMS_API_URL}/api/v1/public/sync/data?secret=${SDMS_SYNC_SECRET}`;
+
+  const data = await new Promise((resolve, reject) => {
+    https.get(url, { timeout: 15000 }, res => {
+      let raw = '';
+      res.on('data', c => raw += c);
+      res.on('end', () => {
+        try { resolve(JSON.parse(raw)); }
+        catch(e) { reject(new Error('Response bukan JSON: ' + raw.substring(0,100))); }
+      });
+    }).on('error', reject).on('timeout', () => reject(new Error('Timeout koneksi SDMS')));
+  });
+
+  if (data.status !== 'success') throw new Error(data.message || 'SDMS API error');
+
+  const { guru: guruList = [], siswa: siswaList = [], kelas: kelasList = [] } = data.data;
+
+  // Upsert kelas dulu
+  await _upsertKelas(kelasList);
+
+  const classes = await db.query('SELECT id, name FROM classes');
+  const siswaRoleId = await getRoleId('siswa');
+  const guruRoleId  = await getRoleId('guru_pembimbing');
+
+  const siswaResults = await Promise.all(siswaList.map(s => upsertSiswa(s, siswaRoleId, classes)));
+  const guruResults  = await Promise.all(guruList.map(g => upsertGuru(g, guruRoleId)));
+
+  return {
+    source: 'api',
+    siswa: countResults(siswaResults),
+    guru:  countResults(guruResults),
+    summary: data.summary,
+  };
+};
+
+// ════════════════════════════════════════
+// B. DIRECT DB
+// ════════════════════════════════════════
+exports.pullFromDirectDB = async () => {
+  // Buat koneksi ke sdms_master (database berbeda, server sama)
+  const mariadb = require('mariadb');
+  const sdmsPool = mariadb.createPool({
+    host:     process.env.DB_HOST || '127.0.0.1',
+    port:     Number(process.env.DB_PORT || 3306),
+    user:     process.env.DB_USER || 'sim_pkl_user',
+    password: process.env.DB_PASSWORD,
+    database: SDMS_DB_NAME,
+    connectionLimit: 3,
+    acquireTimeout: 8000,
+  });
+
+  let conn;
+  try {
+    conn = await sdmsPool.getConnection();
+
+    const [guruList, siswaList, kelasList] = await Promise.all([
+      conn.query(`
+        SELECT g.id, g.nip, g.nama, g.email, g.no_hp, g.mata_pelajaran
+        FROM gurus g WHERE g.is_active = 1 OR g.is_active IS NULL LIMIT 500
+      `),
+      conn.query(`
+        SELECT s.id, s.nisn, s.nis, s.nama, s.no_hp, s.alamat, s.kelas_id,
+               k.nama kelas_nama
+        FROM siswas s
+        LEFT JOIN kelas k ON k.id = s.kelas_id
+        WHERE s.status = 'Aktif' OR s.status IS NULL LIMIT 2000
+      `),
+      conn.query(`
+        SELECT k.id, k.nama, k.tingkat, j.nama jurusan
+        FROM kelas k LEFT JOIN jurusans j ON j.id = k.jurusan_id
+        WHERE k.is_active = 1 OR k.is_active IS NULL
+      `),
+    ]);
+
+    // Normalize format sama dengan API response
+    const guru  = guruList.map(g  => ({ nip: g.nip, nama: g.nama, email: g.email, noTelepon: g.no_hp }));
+    const siswa = siswaList.map(s => ({ nisn: s.nisn, nis: s.nis, nama: s.nama, noTelp: s.no_hp, alamat: s.alamat, kelasNama: s.kelas_nama||'' }));
+    const kelas = kelasList.map(k => ({ nama: k.nama, tingkat: k.tingkat, jurusan: k.jurusan||'' }));
+
+    await _upsertKelas(kelas);
+    const classes = await db.query('SELECT id, name FROM classes');
+    const siswaRoleId = await getRoleId('siswa');
+    const guruRoleId  = await getRoleId('guru_pembimbing');
+
+    const siswaResults = await Promise.all(siswa.map(s => upsertSiswa(s, siswaRoleId, classes)));
+    const guruResults  = await Promise.all(guru.map(g => upsertGuru(g, guruRoleId)));
+
+    return {
+      source: 'direct_db',
+      siswa: countResults(siswaResults),
+      guru:  countResults(guruResults),
+    };
+  } finally {
+    if (conn) conn.release();
+    await sdmsPool.end().catch(() => {});
+  }
+};
+
+// ════════════════════════════════════════
+// C. WEBHOOK HANDLER (dipanggil dari route)
+// ════════════════════════════════════════
+exports.handleWebhook = async (event, payload) => {
+  const classes      = await db.query('SELECT id, name FROM classes');
+  const siswaRoleId  = await getRoleId('siswa');
+  const guruRoleId   = await getRoleId('guru_pembimbing');
+
+  if (event === 'bulk.sync') {
+    const { siswa = [], guru = [], kelas = [] } = payload;
+    if (kelas.length) await _upsertKelas(kelas);
+    const sr = await Promise.all(siswa.map(s => upsertSiswa(s, siswaRoleId, classes)));
+    const gr = await Promise.all(guru.map(g => upsertGuru(g, guruRoleId)));
+    return { event, siswa: countResults(sr), guru: countResults(gr) };
+  }
+
+  if (event === 'siswa.created' || event === 'siswa.updated') {
+    const r = await upsertSiswa(payload, siswaRoleId, classes);
+    return { event, result: r };
+  }
+  if (event === 'siswa.deleted') {
+    if (payload.nisn) await db.query(
+      'DELETE FROM users WHERE id=(SELECT user_id FROM students WHERE nisn=?)', [payload.nisn]
+    );
+    return { event, result: 'deleted' };
+  }
+  if (event === 'guru.created' || event === 'guru.updated') {
+    const r = await upsertGuru(payload, guruRoleId);
+    return { event, result: r };
+  }
+  if (event === 'guru.deleted') {
+    if (payload.nip) await db.query(
+      'DELETE FROM users WHERE id=(SELECT user_id FROM teachers WHERE employee_number=?)', [payload.nip]
+    );
+    return { event, result: 'deleted' };
+  }
+
+  return { event, result: 'ignored' };
+};
+
+// ── Private: upsert kelas dari SDMS ──
+async function _upsertKelas(kelasList) {
+  for (const k of kelasList) {
+    const nama = String(k.nama || '').trim();
+    if (!nama) continue;
+    // Cek/buat department
+    const jurusan = String(k.jurusan || '').trim();
+    let deptId = null;
+    if (jurusan) {
+      const [d] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+      if (d) {
+        deptId = Number(d.id);
+      } else {
+        await db.query('INSERT IGNORE INTO departments(code,name) VALUES(?,?)',
+          [jurusan.substring(0,10).toUpperCase().replace(/\s+/g,''), jurusan]);
+        const [nd] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+        if (nd) deptId = Number(nd.id);
+      }
+    }
+    await db.query(
+      'INSERT IGNORE INTO classes(name,department_id,grade) VALUES(?,?,?)',
+      [nama, deptId, Number(k.tingkat || 0)]
+    );
+  }
+}
