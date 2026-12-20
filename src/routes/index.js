@@ -113,6 +113,8 @@ r.get('/teachers',              auth.requireAuth, auth.requireRole('super_admin'
 r.post('/teachers',             auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.create);
 r.post('/teachers/:id/update',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.update);
 r.post('/teachers/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.destroy);
+r.post('/teachers/bulk-delete', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.bulkDestroy);
+r.post('/teachers/delete-all',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.destroyAll);
 r.get('/teachers/export',       auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.exportExcel);
 r.get('/teachers/template',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.downloadTemplate);
 r.post('/teachers/import',      auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.upload.single('file'), tc.importExcel);

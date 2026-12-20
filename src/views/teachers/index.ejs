@@ -1,6 +1,10 @@
 <%- include('../partials/header-app') %>
 
 <form method="post" id="fDel" style="display:none"></form>
+<form method="post" id="fBulkDel" action="/teachers/bulk-delete" style="display:none">
+  <input type="hidden" name="ids" id="bulkIds">
+</form>
+<form method="post" id="fDelAll" action="/teachers/delete-all" style="display:none"></form>
 
 <div class="app-topbar">
   <div class="at-breadcrumb">
@@ -24,31 +28,61 @@
 
   <% if(query.ok){ %>
   <div class="alert-ok" style="margin-bottom:14px">
-    <% if(query.ok==='import'||query.ok==='sync'){ %>
-      ✓ Selesai: <strong><%= query.added %></strong> ditambah, <strong><%= query.updated||0 %></strong> diperbarui, <strong><%= query.skipped %></strong> dilewati.
-    <% } else { %>
-      ✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
+    <% if(query.ok==='bulk_deleted'){ %>✓ <strong><%= query.count %></strong> guru berhasil dihapus.
+    <% } else if(query.ok==='all_deleted'){ %>✓ Semua data guru berhasil dihapus. Siap untuk sinkronisasi ulang.
+    <% } else if(query.ok==='import'||query.ok==='sync'){ %>✓ Selesai: <strong><%= query.added %></strong> ditambah, <strong><%= query.updated||0 %></strong> diperbarui, <strong><%= query.skipped %></strong> dilewati.
+    <% } else { %>✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
     <% } %>
   </div>
   <% } %>
   <% if(query.err){ %>
   <div class="alert-err" style="margin-bottom:14px">
-    ✗ <%= query.err==='dup'?'Username/NIP sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nofile'?'File tidak ditemukan':query.err==='invalidjson'?'Format JSON tidak valid':'Error: '+query.err %>
+    ✗ <%= query.err==='dup'?'Username/NIP sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nosel'?'Pilih minimal 1 guru':'Error: '+query.err %>
   </div>
   <% } %>
 
+  <!-- BULK BAR -->
+  <div id="bulkBar" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 18px;margin-bottom:14px;align-items:center;gap:12px;flex-wrap:wrap">
+    <span id="selCount" style="font-size:.85rem;font-weight:600;color:#92400e"></span>
+    <div style="display:flex;gap:8px;margin-left:auto">
+      <button onclick="bulkDelete()" class="btn-sky btn-sky-sm" style="background:#ef4444">🗑 Hapus yang Dipilih</button>
+      <button onclick="clearSelection()" class="btn-ghost-sm">Batalkan</button>
+    </div>
+  </div>
+
+  <!-- TABEL -->
   <div class="cp">
     <div class="cp-head">
-      <span class="cp-title">Daftar Guru Pembimbing (<%= teachers.length %>)</span>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span class="cp-title">Daftar Guru Pembimbing (<%= teachers.length %>)</span>
+        <button onclick="confirmDeleteAll()"
+          style="font-size:.72rem;font-weight:700;padding:5px 12px;border-radius:8px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;cursor:pointer">
+          🗑 Hapus Semua Data
+        </button>
+      </div>
       <input id="search" oninput="doSearch()" placeholder="Cari nama, NIP..."
         style="border:1px solid #e2e8f0;border-radius:7px;padding:5px 10px;font-size:.78rem;font-family:inherit;outline:none;width:200px">
     </div>
     <div style="overflow-x:auto">
       <table class="at" id="tbl">
-        <thead><tr><th>#</th><th>Nama Lengkap</th><th>NIP/No. Pegawai</th><th>Username</th><th>Email</th><th>No. HP</th><th>Siswa Bimbingan</th><th>Status</th><th>Aksi</th></tr></thead>
+        <thead>
+          <tr>
+            <th style="width:36px;padding:10px 8px 10px 16px">
+              <input type="checkbox" id="checkAll" onchange="toggleAll(this)"
+                style="width:15px;height:15px;cursor:pointer;accent-color:#0ea5e9">
+            </th>
+            <th>#</th><th>Nama Lengkap</th><th>NIP/No. Pegawai</th><th>Username</th>
+            <th>Email</th><th>No. HP</th><th>Siswa Bimbingan</th><th>Status</th><th>Aksi</th>
+          </tr>
+        </thead>
         <tbody>
           <% teachers.forEach((t,i)=>{ %>
           <tr>
+            <td style="padding:10px 8px 10px 16px">
+              <input type="checkbox" class="row-cb" value="<%= t.id||t.user_id %>"
+                onchange="updateBulkBar()"
+                style="width:15px;height:15px;cursor:pointer;accent-color:#0ea5e9">
+            </td>
             <td><%= i+1 %></td>
             <td style="font-weight:600"><%= t.full_name %></td>
             <td style="font-family:monospace;font-size:.75rem"><%= t.employee_number||'—' %></td>
@@ -66,8 +100,8 @@
           </tr>
           <% }) %>
           <% if(!teachers.length){ %>
-          <tr><td colspan="9" style="text-align:center;padding:48px;color:#94a3b8">
-            <div style="font-size:2rem;margin-bottom:8px">👨‍🏫</div>Belum ada data guru. Import dari Excel atau tambah manual.
+          <tr><td colspan="10" style="text-align:center;padding:48px;color:#94a3b8">
+            <div style="font-size:2rem;margin-bottom:8px">👨‍🏫</div>Belum ada data guru.
           </td></tr>
           <% } %>
         </tbody>
@@ -76,7 +110,7 @@
   </div>
 </div>
 
-<!-- MODAL: Tambah Guru -->
+<!-- MODAL: Tambah -->
 <div class="modal-bg" id="addModal">
   <div class="modal-box" style="max-width:480px">
     <h3>Tambah Guru Pembimbing</h3><p></p>
@@ -97,7 +131,7 @@
   </div>
 </div>
 
-<!-- MODAL: Edit Guru -->
+<!-- MODAL: Edit -->
 <div class="modal-bg" id="editModal">
   <div class="modal-box" style="max-width:480px">
     <h3>Edit Guru</h3><p></p>
@@ -116,7 +150,7 @@
   </div>
 </div>
 
-<!-- MODAL: Import Excel -->
+<!-- MODAL: Import -->
 <div class="modal-bg" id="importModal">
   <div class="modal-box">
     <h3>Import Guru dari Excel</h3>
@@ -133,25 +167,22 @@
   </div>
 </div>
 
-<!-- MODAL: Sinkronisasi SDMS -->
+<!-- MODAL: Sync SDMS -->
 <div class="modal-bg" id="syncModal">
   <div class="modal-box" style="max-width:480px">
     <h3>🔄 Sinkronisasi SDMS / Dapodik</h3>
-    <p>Upload file export JSON dari SDMS atau Dapodik untuk sinkronisasi data guru.</p>
+    <p>Upload file export JSON dari SDMS atau Dapodik.</p>
     <form method="post" action="/teachers/sync-sdms" enctype="multipart/form-data">
       <div class="f-row">
-        <label class="fl">File Export SDMS (JSON)</label>
         <input type="file" name="file" accept=".json,.xlsx,.xls" class="fi" style="padding:7px" required>
       </div>
       <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:.78rem;color:#1e40af;margin-bottom:14px">
-        <strong>Format JSON SDMS yang didukung:</strong><br>
-        <code style="font-size:.72rem">[{"nama":"...", "nip":"...", "email":"..."}]</code><br>
-        atau array dengan field: <code>NamaGuru, NIP, telepon</code><br><br>
-        <strong>Proses:</strong> Data yang sudah ada akan diperbarui, data baru akan ditambahkan. Password default: <code>guru12345</code>
+        Format JSON: <code>[{"nama":"...","nip":"...","email":"..."}]</code><br>
+        Password default: <code>guru12345</code>
       </div>
       <div class="modal-btns">
         <button type="button" onclick="closeModal('syncModal')" class="btn-ghost-sm">Batal</button>
-        <button type="submit" class="btn-sky btn-sky-sm" style="background:#0d9488">Mulai Sinkronisasi</button>
+        <button type="submit" class="btn-sky btn-sky-sm" style="background:#0d9488">Sinkronisasi</button>
       </div>
     </form>
   </div>
@@ -160,6 +191,7 @@
 <script>
 function closeModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
 function openEdit(t){
   document.getElementById('editForm').action='/teachers/'+t.id+'/update';
   document.getElementById('eFullName').value=t.full_name;
@@ -168,16 +200,57 @@ function openEdit(t){
   document.getElementById('ePhone').value=t.phone||'';
   document.getElementById('editModal').classList.add('open');
 }
+
 function delItem(id,name){
   if(!confirm('Hapus guru "'+name+'"?'))return;
   const f=document.getElementById('fDel');
   f.action='/teachers/'+id+'/delete'; f.submit();
 }
+
 function doSearch(){
   const q=document.getElementById('search').value.toLowerCase();
   document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
     tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
   });
+}
+
+function toggleAll(cb){
+  document.querySelectorAll('.row-cb').forEach(c=>c.checked=cb.checked);
+  updateBulkBar();
+}
+
+function updateBulkBar(){
+  const checked=document.querySelectorAll('.row-cb:checked');
+  const bar=document.getElementById('bulkBar');
+  if(checked.length>0){
+    bar.style.display='flex';
+    document.getElementById('selCount').textContent=checked.length+' guru dipilih';
+  } else {
+    bar.style.display='none';
+  }
+  const all=document.querySelectorAll('.row-cb');
+  document.getElementById('checkAll').indeterminate=checked.length>0&&checked.length<all.length;
+  document.getElementById('checkAll').checked=checked.length===all.length&&all.length>0;
+}
+
+function clearSelection(){
+  document.querySelectorAll('.row-cb').forEach(c=>c.checked=false);
+  document.getElementById('checkAll').checked=false;
+  document.getElementById('bulkBar').style.display='none';
+}
+
+function bulkDelete(){
+  const checked=[...document.querySelectorAll('.row-cb:checked')];
+  if(!checked.length)return;
+  if(!confirm('Hapus '+checked.length+' guru yang dipilih?'))return;
+  document.getElementById('bulkIds').value=checked.map(c=>c.value).join(',');
+  document.getElementById('fBulkDel').submit();
+}
+
+function confirmDeleteAll(){
+  if(!confirm('⚠️ HAPUS SEMUA DATA GURU?\n\nSeluruh data guru pembimbing akan dihapus. Lanjutkan?'))return;
+  if(!confirm('Konfirmasi terakhir: Yakin hapus SEMUA data guru?'))return;
+  document.getElementById('fDelAll').submit();
 }
 </script>
 

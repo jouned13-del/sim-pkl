@@ -65,6 +65,23 @@ exports.destroy = async (req, res, next) => {
   } catch(e) { next(e); }
 };
 
+exports.bulkDestroy = async (req, res, next) => {
+  try {
+    const { ids } = req.body;
+    const idList = (Array.isArray(ids) ? ids : String(ids).split(',')).map(Number).filter(Boolean);
+    if (!idList.length) return res.redirect('/teachers?err=nosel');
+    for (const id of idList) await db.query('DELETE FROM users WHERE id=?', [id]);
+    res.redirect(`/teachers?ok=bulk_deleted&count=${idList.length}`);
+  } catch(e) { next(e); }
+};
+
+exports.destroyAll = async (req, res, next) => {
+  try {
+    await db.query('DELETE u FROM users u INNER JOIN teachers t ON t.user_id = u.id');
+    res.redirect('/teachers?ok=all_deleted');
+  } catch(e) { next(e); }
+};
+
 exports.exportExcel = async (req, res, next) => {
   try {
     const teachers = await db.query(`
