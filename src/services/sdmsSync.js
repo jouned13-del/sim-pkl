@@ -223,6 +223,8 @@ exports.pullFromDirectDB = async () => {
       siswa: countResults(siswaResults),
       guru:  countResults(guruResults),
     };
+  } catch(e) {
+    throw e;
   } finally {
     if (conn) conn.release();
     await sdmsPool.end().catch(() => {});
