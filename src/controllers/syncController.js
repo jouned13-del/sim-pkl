@@ -104,30 +104,31 @@ exports.receiveWebhook = async (req, res) => {
 // PULL API — POST /sync/pull-api
 // ════════════════════════════════════════
 exports.pullAPI = async (req, res, next) => {
-  // Redirect dulu agar browser tidak timeout
   res.redirect('/sync?ok=processing');
 
-  // Jalankan sync sebagai child process terpisah — tidak akan mati meski request selesai
   const { spawn } = require('child_process');
-  const child = spawn('node', ['scripts/sync-sdms.js'], {
-    cwd: '/var/www/sim-pkl-smkn1kras',
+  const scriptPath = require('path').join(__dirname, '../../scripts/sync-sdms.js');
+  const cwd = require('path').join(__dirname, '../..');
+
+  const child = spawn('node', [scriptPath], {
+    cwd,
     detached: true,
     stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env },
   });
 
   child.stdout.on('data', d => log(d.toString().trim()));
   child.stderr.on('data', d => warn(d.toString().trim()));
   child.on('close', async code => {
     if (code === 0) {
-      log('Pull API (child process) selesai');
+      log('Pull API selesai ✓');
       await logSync('pull_api', 'success', { method: 'child_process' });
     } else {
-      warn('Pull API (child process) exit code ' + code);
+      warn('Pull API exit code ' + code);
       await logSync('pull_api', 'error', { error: 'exit code ' + code });
     }
   });
-
-  child.unref(); // bebaskan dari parent
+  child.unref();
 };
 
 exports.pullDB = async (req, res) => {
