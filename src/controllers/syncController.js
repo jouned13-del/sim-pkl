@@ -303,6 +303,10 @@ async function upsertKelas(k) {
   const nama = String(k.nama || '').trim();
   if (!nama) return;
   const jurusan = String(k.jurusan || k.jurusan?.nama || '').trim();
+  // tingkat bisa "X","XI","XII" atau "10","11","12" — konversi aman
+  const tingkatStr = String(k.tingkat || '');
+  const tingkatMap = { 'X':10,'XI':11,'XII':12,'10':10,'11':11,'12':12 };
+  const grade = tingkatMap[tingkatStr.toUpperCase()] || parseInt(tingkatStr) || 0;
   let deptId = null;
   if (jurusan) {
     const [d] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
@@ -316,5 +320,5 @@ async function upsertKelas(k) {
     }
   }
   await db.query('INSERT IGNORE INTO classes(name,department_id,grade) VALUES(?,?,?)',
-    [nama, deptId, Number(k.tingkat||0)]);
+    [nama, deptId, grade]);
 }
