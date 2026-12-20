@@ -43,7 +43,7 @@
     .lp-logo {
       display: flex; align-items: center; gap: 10px;
       font-size: 1.1rem; font-weight: 800; color: #fff;
-      text-decoration: none; margin-bottom: 48px;
+      text-decoration: none; margin-bottom: 40px;
       position: relative; z-index: 1;
     }
     .lp-logo-icon {
@@ -162,8 +162,8 @@
   <div class="lp-left">
     <a href="/" class="lp-logo">
       <% if(logoPath){ %>
-        <div style="background:#fff;border-radius:12px;padding:6px 10px;display:inline-flex;align-items:center;justify-content:center">
-          <img src="<%= logoPath %>" style="height:52px;object-fit:contain">
+        <div style="background:#fff;border-radius:16px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,.2)">
+          <img src="<%= logoPath %>" style="height:64px;width:auto;object-fit:contain;display:block">
         </div>
       <% } else { %>
       <div class="lp-logo-icon">
@@ -214,8 +214,8 @@
       <!-- Logo tampil di mobile (panel kiri tersembunyi di mobile) -->
       <div class="lp-mobile-logo">
         <% if(logoPath){ %>
-          <div style="background:#f1f5f9;border-radius:10px;padding:5px 8px;display:inline-flex">
-            <img src="<%= logoPath %>" style="height:48px;object-fit:contain">
+          <div style="background:#f1f5f9;border-radius:12px;padding:8px 12px;display:inline-flex">
+            <img src="<%= logoPath %>" style="height:56px;width:auto;object-fit:contain">
           </div>
         <% } %>
         <div>
