@@ -1,4 +1,3 @@
-const db = require('../config/database');
 const db    = require('../config/database');
 const audit = require('../services/audit');
 
