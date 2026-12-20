@@ -54,30 +54,71 @@ async function main() {
   const classCache = await db.query('SELECT id, name FROM classes');
   console.log(`[sync] Kelas: ${classCache.length} tersedia`);
 
-  // Fix department_id yang NULL — ekstrak dari nama kelas
+  // Fix department_id yang NULL — mapping singkatan ke nama dept
+  const deptMap = {
+    // Dari data departments yang ada + mapping singkatan kelas
+    'KULINER':  'Kuliner',
+    'TKR':      'Teknik Kendaraan Ringan',
+    'TKJ':      'Teknik Komputer dan Jaringan',
+    'TPTUP':    'Teknik Pemanasan, Tata Udara, dan Pendinginan',
+    'RPL':      'Rekayasa Perangkat Lunak',
+    'TKI':      'Teknik Instalasi Tenaga Listrik',
+    'AKT':      'Akuntansi',
+    'TBSM':     'Teknik Bisnis Sepeda Motor',
+    'TSM':      'Teknik Sepeda Motor',
+    'TITL':     'Teknik Instalasi Tenaga Listrik',
+    'TP':       'Teknik Pemesinan',
+    'MM':       'Multimedia',
+    'TKP':      'Teknik Konstruksi dan Properti',
+    'DKV':      'Desain Komunikasi Visual',
+    'APHP':     'Agribisnis Pengolahan Hasil Pertanian',
+    'ATPH':     'Agribisnis Tanaman Pangan dan Hortikultura',
+  };
+
   const nullDept = await db.query('SELECT id, name FROM classes WHERE department_id IS NULL');
+  let fixedCount = 0;
   for (const c of nullDept) {
+    // Ekstrak singkatan jurusan dari nama kelas: "XI TKJ 1" -> "TKJ"
     const parts = c.name.trim().split(' ');
     if (parts.length < 2) continue;
     const tingkatPat = /^(X|XI|XII)$/i;
     const nomorPat   = /^\d+$/;
     const middle = parts.filter((p,i) => i > 0 && !tingkatPat.test(p) && !nomorPat.test(p));
     if (!middle.length) continue;
-    const jurusan = middle.join(' ');
-    const [d] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
-    let deptId;
-    if (d) {
-      deptId = Number(d.id);
+    const singkatan = middle.join(' ').toUpperCase();
+
+    // Cari nama dept — coba dari map dulu, lalu cari di DB by name LIKE
+    let deptId = null;
+    const fullName = deptMap[singkatan];
+    if (fullName) {
+      const [d] = await db.query('SELECT id FROM departments WHERE name=?', [fullName]);
+      if (d) deptId = Number(d.id);
+      else {
+        // Buat department baru
+        const code = singkatan.substring(0,10);
+        await db.query('INSERT IGNORE INTO departments(code,name) VALUES(?,?)', [code, fullName]);
+        const [nd] = await db.query('SELECT id FROM departments WHERE name=?', [fullName]);
+        if (nd) deptId = Number(nd.id);
+      }
     } else {
-      const code = jurusan.substring(0,10).toUpperCase().replace(/\s+/g,'');
-      await db.query('INSERT IGNORE INTO departments(code,name) VALUES(?,?)', [code, jurusan]);
-      const [nd] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
-      if (!nd) continue;
-      deptId = Number(nd.id);
+      // Coba LIKE search
+      const [d] = await db.query('SELECT id FROM departments WHERE name LIKE ?', [`%${singkatan}%`]);
+      if (d) {
+        deptId = Number(d.id);
+      } else {
+        // Buat baru dengan nama singkatan
+        const code = singkatan.substring(0,10);
+        await db.query('INSERT IGNORE INTO departments(code,name) VALUES(?,?)', [code, singkatan]);
+        const [nd] = await db.query('SELECT id FROM departments WHERE name=?', [singkatan]);
+        if (nd) deptId = Number(nd.id);
+      }
     }
-    await db.query('UPDATE classes SET department_id=? WHERE id=?', [deptId, Number(c.id)]);
+    if (deptId) {
+      await db.query('UPDATE classes SET department_id=? WHERE id=?', [deptId, Number(c.id)]);
+      fixedCount++;
+    }
   }
-  console.log(`[sync] Fix dept: ${nullDept.length} kelas diperbarui`);
+  console.log(`[sync] Fix dept: ${fixedCount}/${nullDept.length} kelas diperbarui`);
 
   // 2. Prepare
   const [sRole] = await db.query("SELECT id FROM roles WHERE name='siswa'");

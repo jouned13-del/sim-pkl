@@ -26,7 +26,7 @@ exports.list = async (req, res, next) => {
       JOIN users u ON u.id = s.user_id
       LEFT JOIN classes c ON c.id = s.class_id
       LEFT JOIN departments d ON d.id = c.department_id
-      ORDER BY s.full_name
+      ORDER BY d.name, c.name, s.full_name
     `);
     const classes = await db.query(`
       SELECT c.id, c.name, d.name dept FROM classes c
