@@ -59,7 +59,7 @@ function applyToLocals(app, s) {
 // Cache settings agar tidak query DB setiap request
 let _cache = null;
 let _cacheTime = 0;
-const CACHE_TTL = 10 * 1000; // 10 detik
+const CACHE_TTL = 0; // selalu fresh dari DB
 
 async function getCachedSettings() {
   const now = Date.now();
