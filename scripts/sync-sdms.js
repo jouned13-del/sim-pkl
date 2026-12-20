@@ -54,6 +54,31 @@ async function main() {
   const classCache = await db.query('SELECT id, name FROM classes');
   console.log(`[sync] Kelas: ${classCache.length} tersedia`);
 
+  // Fix department_id yang NULL — ekstrak dari nama kelas
+  const nullDept = await db.query('SELECT id, name FROM classes WHERE department_id IS NULL');
+  for (const c of nullDept) {
+    const parts = c.name.trim().split(' ');
+    if (parts.length < 2) continue;
+    const tingkatPat = /^(X|XI|XII)$/i;
+    const nomorPat   = /^\d+$/;
+    const middle = parts.filter((p,i) => i > 0 && !tingkatPat.test(p) && !nomorPat.test(p));
+    if (!middle.length) continue;
+    const jurusan = middle.join(' ');
+    const [d] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+    let deptId;
+    if (d) {
+      deptId = Number(d.id);
+    } else {
+      const code = jurusan.substring(0,10).toUpperCase().replace(/\s+/g,'');
+      await db.query('INSERT IGNORE INTO departments(code,name) VALUES(?,?)', [code, jurusan]);
+      const [nd] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+      if (!nd) continue;
+      deptId = Number(nd.id);
+    }
+    await db.query('UPDATE classes SET department_id=? WHERE id=?', [deptId, Number(c.id)]);
+  }
+  console.log(`[sync] Fix dept: ${nullDept.length} kelas diperbarui`);
+
   // 2. Prepare
   const [sRole] = await db.query("SELECT id FROM roles WHERE name='siswa'");
   const [gRole] = await db.query("SELECT id FROM roles WHERE name='guru_pembimbing'");

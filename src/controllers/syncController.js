@@ -295,9 +295,37 @@ async function upsertGuruFast(g, role, hash) {
   } catch(e) { return 'skip'; }
 }
 
-// ════════════════════════════════════════
-// UPSERT SISWA (single event)
-// ════════════════════════════════════════
+// ── Update dept dari nama kelas ──
+async function fixClassDepartments() {
+  const classes = await db.query('SELECT id, name FROM classes WHERE department_id IS NULL');
+  for (const c of classes) {
+    // Nama kelas: "X KULINER 1", "XI TKJ 2", "XII TKR 1"
+    // Ekstrak jurusan = semua kata setelah tingkat (X/XI/XII)
+    const parts = c.name.trim().split(' ');
+    if (parts.length < 2) continue;
+    // Hapus bagian tingkat (X, XI, XII) dan nomor di belakang
+    const tingkatPattern = /^(X|XI|XII)$/i;
+    const nomorPattern   = /^\d+$/;
+    const middle = parts.filter((p,i) => i > 0 && !tingkatPattern.test(p) && !nomorPattern.test(p));
+    if (!middle.length) continue;
+    const jurusan = middle.join(' ');
+
+    // Cari atau buat department
+    const [d] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+    let deptId;
+    if (d) {
+      deptId = Number(d.id);
+    } else {
+      const code = jurusan.substring(0,10).toUpperCase().replace(/\s+/g,'');
+      await db.query('INSERT IGNORE INTO departments(code,name) VALUES(?,?)', [code, jurusan]);
+      const [nd] = await db.query('SELECT id FROM departments WHERE name=?', [jurusan]);
+      if (!nd) continue;
+      deptId = Number(nd.id);
+    }
+    await db.query('UPDATE classes SET department_id=? WHERE id=?', [deptId, Number(c.id)]);
+  }
+  log(`fixClassDepartments: ${classes.length} kelas diproses`);
+}
 async function upsertSiswa(s) {
   const nama    = String(s.nama || s.namaLengkap || '').trim();
   const nisn    = String(s.nisn || '').trim();
