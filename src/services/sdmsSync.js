@@ -117,14 +117,16 @@ exports.pullFromAPI = async () => {
   const url = `${SDMS_API_URL}/api/v1/public/sync/data?secret=${SDMS_SYNC_SECRET}`;
 
   const data = await new Promise((resolve, reject) => {
-    https.get(url, { timeout: 15000 }, res => {
+    const req = https.get(url, { timeout: 8000 }, res => {
       let raw = '';
       res.on('data', c => raw += c);
       res.on('end', () => {
         try { resolve(JSON.parse(raw)); }
-        catch(e) { reject(new Error('Response bukan JSON: ' + raw.substring(0,100))); }
+        catch(e) { reject(new Error('Response bukan JSON — SDMS mungkin tidak aktif')); }
       });
-    }).on('error', reject).on('timeout', () => reject(new Error('Timeout koneksi SDMS')));
+    });
+    req.on('error', e => reject(new Error('Koneksi ke SDMS gagal: ' + e.message)));
+    req.on('timeout', () => { req.destroy(); reject(new Error('Timeout — SDMS tidak merespons dalam 8 detik')); });
   });
 
   if (data.status !== 'success') throw new Error(data.message || 'SDMS API error');
@@ -153,17 +155,21 @@ exports.pullFromAPI = async () => {
 // B. DIRECT DB
 // ════════════════════════════════════════
 exports.pullFromDirectDB = async () => {
-  // Buat koneksi ke sdms_master (database berbeda, server sama)
   const mariadb = require('mariadb');
   const sdmsPool = mariadb.createPool({
-    host:     process.env.DB_HOST || '127.0.0.1',
-    port:     Number(process.env.DB_PORT || 3306),
-    user:     process.env.DB_USER || 'sim_pkl_user',
-    password: process.env.DB_PASSWORD,
-    database: SDMS_DB_NAME,
-    connectionLimit: 3,
-    acquireTimeout: 8000,
+    host:             '127.0.0.1',
+    port:             3306,
+    user:             process.env.SDMS_DB_USER     || 'root',
+    password:         process.env.SDMS_DB_PASSWORD || 'kediri123',
+    database:         SDMS_DB_NAME,
+    connectionLimit:  3,
+    acquireTimeout:   5000,
+    connectTimeout:   4000,
   });
+
+  let conn;
+  try {
+    conn = await sdmsPool.getConnection();
 
   let conn;
   try {
