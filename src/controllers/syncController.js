@@ -120,19 +120,26 @@ exports.pullAPI = async (req, res, next) => {
       const { guru=[], siswa=[], kelas=[] } = data.data;
       log(`Pull API: ${siswa.length} siswa, ${guru.length} guru`);
 
+      // Kelas dulu
       for (const k of kelas) await upsertKelas(k);
 
+      // Cache kelas + hash sekali
+      const classCache  = await db.query('SELECT id, name FROM classes');
+      const argon2      = require('argon2');
+      const siswaHash   = await argon2.hash('siswa12345');
+      const guruHash    = await argon2.hash('guru12345');
+      const [siswaRole] = await db.query("SELECT id FROM roles WHERE name='siswa'");
+      const [guruRole]  = await db.query("SELECT id FROM roles WHERE name='guru_pembimbing'");
+
       let siswaAdded=0, siswaUpdated=0, guruAdded=0, guruUpdated=0;
-      await Promise.all([
-        ...guru.map(async g => {
-          const r = await upsertGuru(g);
-          if(r==='added') guruAdded++; else if(r==='updated') guruUpdated++;
-        }),
-        ...siswa.map(async s => {
-          const r = await upsertSiswa(s);
-          if(r==='added') siswaAdded++; else if(r==='updated') siswaUpdated++;
-        }),
-      ]);
+      for (const s of siswa) {
+        const r = await upsertSiswaFast(s, siswaRole, classCache, siswaHash);
+        if(r==='added') siswaAdded++; else if(r==='updated') siswaUpdated++;
+      }
+      for (const g of guru) {
+        const r = await upsertGuruFast(g, guruRole, guruHash);
+        if(r==='added') guruAdded++; else if(r==='updated') guruUpdated++;
+      }
 
       log(`Pull API selesai: +${siswaAdded} siswa, +${guruAdded} guru, ${siswaUpdated+guruUpdated} diperbarui`);
       await logSync('pull_api', 'success', {
@@ -197,24 +204,115 @@ async function processEvent(event, payload) {
     case 'kelas.updated': await upsertKelas(payload); break;
     case 'bulk.sync': {
       const { siswa=[], guru=[], kelas=[] } = payload;
-      for (const k of kelas)  await upsertKelas(k);
-      await Promise.all([
-        ...guru.map(g => upsertGuru(g)),
-        ...siswa.map(s => upsertSiswa(s)),
-      ]);
-      log(`Bulk sync selesai: ${siswa.length} siswa, ${guru.length} guru`);
+
+      // 1. Upsert kelas dulu
+      for (const k of kelas) await upsertKelas(k);
+
+      // 2. Load cache kelas & hash sekali
+      const classCache  = await db.query('SELECT id, name FROM classes');
+      const argon2      = require('argon2');
+      const siswaHash   = await argon2.hash('siswa12345');
+      const guruHash    = await argon2.hash('guru12345');
+      const [siswaRole] = await db.query("SELECT id FROM roles WHERE name='siswa'");
+      const [guruRole]  = await db.query("SELECT id FROM roles WHERE name='guru_pembimbing'");
+
+      // 3. Batch upsert siswa — hash + kelas cache siap
+      let siswaAdded=0, siswaUpdated=0;
+      for (const s of siswa) {
+        const r = await upsertSiswaFast(s, siswaRole, classCache, siswaHash);
+        if(r==='added') siswaAdded++; else if(r==='updated') siswaUpdated++;
+      }
+
+      // 4. Batch upsert guru
+      let guruAdded=0, guruUpdated=0;
+      for (const g of guru) {
+        const r = await upsertGuruFast(g, guruRole, guruHash);
+        if(r==='added') guruAdded++; else if(r==='updated') guruUpdated++;
+      }
+
+      log(`Bulk sync selesai: +${siswaAdded} siswa (${siswaUpdated} update), +${guruAdded} guru (${guruUpdated} update)`);
+
+      // 5. Update kelas siswa yang sudah ada tapi belum ter-link (SQL massal)
+      await db.query(`
+        UPDATE students s
+        JOIN classes c ON c.name = (
+          SELECT kelasNama FROM (
+            SELECT s2.user_id, c2.name kelasNama
+            FROM students s2
+            JOIN classes c2 ON c2.id IS NOT NULL
+          ) t WHERE t.user_id = s.user_id LIMIT 1
+        ) SET s.class_id = c.id
+        WHERE s.class_id IS NULL
+      `).catch(()=>{}); // silent fail jika query tidak support
+
       break;
     }
     case 'ping': log('Ping dari SDMS ✓'); break;
     default: log(`Event diabaikan: ${event}`);
   }
+  }
 }
 
-// ════════════════════════════════════════
-// UPSERT SISWA — tanpa hash (simpan ke students langsung)
-// Password di-set dari username saat login pertama
-// ════════════════════════════════════════
-async function upsertSiswa(s) {
+// ── Fast upsert siswa dengan cache kelas & hash pre-computed ──
+async function upsertSiswaFast(s, role, classCache, hash) {
+  const nama     = String(s.nama || s.namaLengkap || '').trim();
+  const nisn     = String(s.nisn || '').trim();
+  const nis      = String(s.nis  || '').trim();
+  const phone    = String(s.noTelp || s.no_hp || '').trim();
+  const address  = String(s.alamat || '').trim();
+  const kelasNama= String(s.kelasNama || s.kelas_nama || s.kelas?.nama || '').trim();
+  const username = nisn || nis || nama.toLowerCase().replace(/\s+/g,'.').substring(0,20);
+  if (!nama || (!nisn && !nis)) return 'skip';
+
+  const key     = nisn || nis;
+  const cl      = classCache.find(c => c.name === kelasNama);
+  const classId = cl ? Number(cl.id) : null;
+
+  const [ex] = await db.query('SELECT user_id FROM students WHERE nisn=?', [key]);
+  if (ex) {
+    await db.query('UPDATE students SET full_name=?,phone=?,address=?,class_id=? WHERE user_id=?',
+      [nama, phone, address, classId, Number(ex.user_id)]);
+    return 'updated';
+  }
+  try {
+    await db.query('INSERT IGNORE INTO users(username,password_hash) VALUES(?,?)', [username, hash]);
+    const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
+    if (!u) return 'skip';
+    const uid = Number(u.id);
+    if (role) await db.query('INSERT IGNORE INTO user_roles(user_id,role_id) VALUES(?,?)', [uid, Number(role.id)]);
+    await db.query('INSERT IGNORE INTO students(user_id,full_name,nisn,class_id,phone,address) VALUES(?,?,?,?,?,?)',
+      [uid, nama, key, classId, phone, address]);
+    return 'added';
+  } catch(e) { return 'skip'; }
+}
+
+// ── Fast upsert guru dengan hash pre-computed ──
+async function upsertGuruFast(g, role, hash) {
+  const nama  = String(g.nama || g.namaLengkap || '').trim();
+  const nip   = String(g.nip  || '').trim();
+  const email = String(g.email || '').trim() || null;
+  const phone = String(g.noTelepon || g.no_hp || '').trim();
+  const username = nip || nama.toLowerCase().replace(/\s+/g,'.').substring(0,20);
+  if (!nama) return 'skip';
+
+  const [ex] = await db.query('SELECT user_id FROM teachers WHERE employee_number=? OR full_name=?', [nip, nama]);
+  if (ex) {
+    await db.query('UPDATE teachers SET full_name=?,employee_number=?,phone=? WHERE user_id=?',
+      [nama, nip, phone, Number(ex.user_id)]);
+    if (email) await db.query('UPDATE users SET email=? WHERE id=?', [email, Number(ex.user_id)]);
+    return 'updated';
+  }
+  try {
+    await db.query('INSERT IGNORE INTO users(username,email,password_hash) VALUES(?,?,?)', [username, email, hash]);
+    const [u] = await db.query('SELECT id FROM users WHERE username=?', [username]);
+    if (!u) return 'skip';
+    const uid = Number(u.id);
+    if (role) await db.query('INSERT IGNORE INTO user_roles(user_id,role_id) VALUES(?,?)', [uid, Number(role.id)]);
+    await db.query('INSERT IGNORE INTO teachers(user_id,full_name,employee_number,phone) VALUES(?,?,?,?)',
+      [uid, nama, nip, phone]);
+    return 'added';
+  } catch(e) { return 'skip'; }
+}
   const nama    = String(s.nama || s.namaLengkap || '').trim();
   const nisn    = String(s.nisn || '').trim();
   const nis     = String(s.nis  || '').trim();
