@@ -1,0 +1,166 @@
+<%- include('../partials/header-app') %>
+
+<form method="post" id="fDel" style="display:none"></form>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Mitra DU/DI</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Daftar Mitra DU/DI</h1>
+    <p>Kelola perusahaan mitra sekolah yang bisa dipilih siswa saat mengajukan PKL.</p>
+  </div>
+
+  <% if(query.ok==='added'){   %><div class="alert-ok" style="margin-bottom:14px">✓ Perusahaan berhasil ditambahkan.</div><% } %>
+  <% if(query.ok==='updated'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Perusahaan berhasil diperbarui.</div><% } %>
+  <% if(query.ok==='deleted'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Perusahaan berhasil dihapus.</div><% } %>
+  <% if(query.err==='dup'){    %><div class="alert-err" style="margin-bottom:14px">✗ Nama perusahaan sudah ada.</div><% } %>
+  <% if(query.err==='fk'){     %><div class="alert-err" style="margin-bottom:14px">✗ Tidak bisa dihapus — perusahaan masih digunakan oleh data PKL.</div><% } %>
+
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start">
+
+    <!-- FORM TAMBAH -->
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Tambah Perusahaan</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/master/companies">
+          <div class="f-row">
+            <label class="fl">Nama Perusahaan <span style="color:#ef4444">*</span></label>
+            <input class="fi" name="name" required placeholder="Contoh: PT. Telkom Indonesia">
+          </div>
+          <div class="f-row">
+            <label class="fl">Bidang Usaha</label>
+            <input class="fi" name="business_field" placeholder="Contoh: Teknologi Informasi">
+          </div>
+          <div class="f-row">
+            <label class="fl">Alamat</label>
+            <textarea class="fi" name="address" rows="2" style="resize:vertical" placeholder="Jl. Contoh No. 1, Kota"></textarea>
+          </div>
+          <div class="f-row">
+            <label class="fl">Telepon</label>
+            <input class="fi" name="phone" placeholder="(021) 123456">
+          </div>
+          <div class="f-row" style="margin-bottom:20px">
+            <label class="fl">Kuota Siswa</label>
+            <input class="fi" name="quota" type="number" min="0" value="0">
+          </div>
+          <button type="submit" class="btn-sky" style="width:100%">+ Tambah Perusahaan</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TABEL -->
+    <div class="cp">
+      <div class="cp-head">
+        <span class="cp-title">Daftar Perusahaan (<%= rows.length %>)</span>
+        <input id="searchComp" oninput="filterComp()" placeholder="Cari nama, bidang..."
+          style="border:1px solid #e2e8f0;border-radius:7px;padding:5px 10px;font-size:.78rem;font-family:inherit;outline:none;width:180px">
+      </div>
+      <div style="overflow-x:auto">
+        <table class="at" id="compTable">
+          <thead>
+            <tr>
+              <th>Nama Perusahaan</th>
+              <th>Bidang Usaha</th>
+              <th>Kuota</th>
+              <th>Aktif PKL</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% rows.forEach(c=>{ %>
+            <tr>
+              <td>
+                <div style="font-weight:600"><%= c.name %></div>
+                <div style="font-size:.72rem;color:#94a3b8"><%= c.address||'—' %></div>
+              </td>
+              <td style="color:#64748b"><%= c.business_field||'—' %></td>
+              <td style="text-align:center"><%= c.quota||0 %></td>
+              <td style="text-align:center">
+                <span style="background:#eff6ff;color:#2563eb;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:100px">
+                  <%= Number(c.active_students) %> siswa
+                </span>
+              </td>
+              <td><span class="<%= c.is_active?'s-on':'s-off' %>"><%= c.is_active?'Aktif':'Nonaktif' %></span></td>
+              <td>
+                <div class="act-btns">
+                  <button class="ab ab-role" onclick="openEdit(<%= JSON.stringify({id:Number(c.id),name:c.name,business_field:c.business_field||'',address:c.address||'',phone:c.phone||'',quota:c.quota||0}) %>)">Edit</button>
+                  <form method="post" action="/master/companies/<%= c.id %>/toggle" style="display:inline">
+                    <button class="ab ab-toggle"><%= c.is_active?'Nonaktif':'Aktif' %></button>
+                  </form>
+                  <button class="ab ab-del" onclick="openDel(<%= c.id %>,'<%= c.name.replace(/'/g,`\\'`) %>')">Hapus</button>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+            <% if(!rows.length){ %>
+            <tr><td colspan="6" style="text-align:center;padding:36px;color:#94a3b8">
+              Belum ada perusahaan mitra. Tambah perusahaan agar siswa bisa memilih saat mengajukan PKL.
+            </td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL Edit -->
+<div class="modal-bg" id="editModal">
+  <div class="modal-box" style="max-width:480px">
+    <h3>Edit Perusahaan</h3><p></p>
+    <form method="post" id="editForm">
+      <div class="f-row"><label class="fl">Nama Perusahaan *</label><input class="fi" id="eName" name="name" required></div>
+      <div class="f-row"><label class="fl">Bidang Usaha</label><input class="fi" id="eField" name="business_field"></div>
+      <div class="f-row"><label class="fl">Alamat</label><textarea class="fi" id="eAddr" name="address" rows="2" style="resize:vertical"></textarea></div>
+      <div class="f-row"><label class="fl">Telepon</label><input class="fi" id="ePhone" name="phone"></div>
+      <div class="f-row"><label class="fl">Kuota</label><input class="fi" id="eQuota" name="quota" type="number" min="0"></div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('editModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL Hapus -->
+<div class="modal-bg" id="delModal">
+  <div class="modal-box"><h3>Hapus Perusahaan?</h3><p id="delDesc"></p>
+    <form method="post" id="delForm"><div class="modal-btns">
+      <button type="button" onclick="closeModal('delModal')" class="btn-ghost-sm">Batal</button>
+      <button type="submit" class="btn-sky btn-sky-sm" style="background:#dc2626">Hapus</button>
+    </div></form>
+  </div>
+</div>
+
+<script>
+function openEdit(c){
+  document.getElementById('editForm').action='/master/companies/'+c.id+'/update';
+  document.getElementById('eName').value=c.name;
+  document.getElementById('eField').value=c.business_field;
+  document.getElementById('eAddr').value=c.address;
+  document.getElementById('ePhone').value=c.phone;
+  document.getElementById('eQuota').value=c.quota;
+  document.getElementById('editModal').classList.add('open');
+}
+function openDel(id,name){
+  document.getElementById('delDesc').textContent='Hapus "'+name+'"? Tindakan ini tidak dapat dibatalkan.';
+  document.getElementById('delForm').action='/master/companies/'+id+'/delete';
+  document.getElementById('delModal').classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function filterComp(){
+  const q=document.getElementById('searchComp').value.toLowerCase();
+  document.querySelectorAll('#compTable tbody tr').forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+
+<%- include('../partials/footer-app') %>

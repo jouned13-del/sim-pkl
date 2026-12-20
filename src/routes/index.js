@@ -58,8 +58,14 @@ r.post('/applications',         auth.requireAuth, app.create);
 r.post('/applications/:id/status', auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'), app.updateStatus);
 
-// Master
-r.get('/master/departments',                auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.departments);
+// Master - Companies
+r.get('/master/companies',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.companies);
+r.post('/master/companies',             auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.createCompany);
+r.post('/master/companies/:id/update',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.updateCompany);
+r.post('/master/companies/:id/toggle',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.toggleCompany);
+r.post('/master/companies/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.deleteCompany);
+
+// Master - Departments
 r.post('/master/departments',               auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.createDepartment);
 r.post('/master/departments/:id/toggle',    auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.toggleDepartment);
 r.post('/master/departments/:id/update',    auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.updateDepartment);
