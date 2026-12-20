@@ -24,16 +24,20 @@ async function logSync(method, status, detail) {
 exports.showPage = async (req, res, next) => {
   try {
     const logs = await db.query('SELECT * FROM sync_logs ORDER BY created_at DESC LIMIT 20');
-    const [sCount] = await db.query('SELECT COUNT(*) total FROM students');
-    const [gCount] = await db.query('SELECT COUNT(*) total FROM teachers');
+    const [sCount]     = await db.query('SELECT COUNT(*) total FROM students');
+    const [gCount]     = await db.query('SELECT COUNT(*) total FROM teachers');
+    const [sWithClass] = await db.query('SELECT COUNT(*) total FROM students WHERE class_id IS NOT NULL');
+    const lastOk = logs.find(l => l.status === 'success');
     res.render('sync/index', {
       title: 'Sinkronisasi SDMS',
       logs: logs.map(l => ({ ...l, id: Number(l.id) })),
       sdmsUrl: SDMS_API_URL,
       webhookUrl: (process.env.APP_URL || 'https://pkl.smkn1kras.sch.id') + '/api/webhooks/sdms',
       webhookSecret: SDMS_SECRET,
-      sCount: Number(sCount.total),
-      gCount: Number(gCount.total),
+      sCount:     Number(sCount.total),
+      gCount:     Number(gCount.total),
+      sWithClass: Number(sWithClass.total),
+      lastOk,
       query: req.query,
     });
   } catch(e) { next(e); }
