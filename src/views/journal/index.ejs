@@ -23,13 +23,21 @@
   <% if(query && query.err==='dup'){ %><div class="alert-err">✗ Jurnal untuk tanggal ini sudah ada.</div><% } %>
   <% if(query && query.err==='noplacement'){ %><div class="alert-err">✗ Anda belum memiliki penempatan PKL aktif.</div><% } %>
 
-  <% if(user.role==='siswa' && !placement){ %>
-  <!-- Belum ada penempatan -->
+  <% if(user.role==='siswa' && !placement && !approvedApp){ %>
+  <!-- Belum ada penempatan maupun pengajuan disetujui -->
   <div class="cp" style="padding:48px;text-align:center">
     <div style="font-size:3rem;margin-bottom:12px">📋</div>
     <div style="font-size:1rem;font-weight:700;color:#0f172a;margin-bottom:8px">Belum Ada Penempatan PKL</div>
     <div style="font-size:.85rem;color:#94a3b8;margin-bottom:24px">Jurnal harian dapat diisi setelah pengajuan PKL Anda disetujui dan penempatan ditetapkan.</div>
     <a href="/applications" class="btn-sky">Lihat Status Pengajuan →</a>
+  </div>
+  <% } else if(user.role==='siswa' && !placement && approvedApp){ %>
+  <!-- Pengajuan disetujui tapi belum ada penempatan formal -->
+  <div class="cp" style="padding:32px;text-align:center;background:#eff6ff;border-color:#bfdbfe">
+    <div style="font-size:2rem;margin-bottom:10px">⏳</div>
+    <div style="font-size:.95rem;font-weight:700;color:#1e40af;margin-bottom:6px">Pengajuan Disetujui — Menunggu Penempatan</div>
+    <div style="font-size:.82rem;color:#3b82f6;margin-bottom:4px">Perusahaan: <strong><%= approvedApp.company_name %></strong></div>
+    <div style="font-size:.78rem;color:#94a3b8">Hubungi admin untuk penetapan penempatan PKL agar bisa mengisi jurnal harian.</div>
   </div>
   <% } else { %>
 

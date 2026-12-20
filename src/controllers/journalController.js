@@ -21,17 +21,31 @@ exports.list = async (req, res, next) => {
     const { role, id: userId } = req.session.user;
     let journals = [];
     let placement = null;
+    let approvedApp = null;
 
     if (role === 'siswa') {
+      // Cek penempatan formal
       placement = await getPlacement(userId, role);
+
+      // Jika tidak ada penempatan, cek pengajuan yang disetujui
+      if (!placement) {
+        const [app] = await db.query(`
+          SELECT a.id, a.status, COALESCE(c.name, a.proposed_company_name) company_name
+          FROM pkl_applications a
+          LEFT JOIN companies c ON c.id = a.company_id
+          WHERE a.student_user_id=? AND a.status='disetujui'
+          ORDER BY a.updated_at DESC LIMIT 1
+        `, [userId]);
+        if (app) approvedApp = app;
+      }
+
       if (placement) {
         journals = await db.query(
-          'SELECT * FROM daily_journals WHERE placement_id = ? ORDER BY journal_date DESC',
+          'SELECT * FROM daily_journals WHERE placement_id=? ORDER BY journal_date DESC',
           [placement.id]
         );
       }
     } else {
-      // Admin/guru: tampilkan semua jurnal dengan info siswa
       journals = await db.query(`
         SELECT dj.*, u.username student_name, c.name company_name
         FROM daily_journals dj
@@ -42,7 +56,7 @@ exports.list = async (req, res, next) => {
       `);
     }
 
-    res.render('journal/index', { title: 'Jurnal Harian', journals, placement, query: req.query });
+    res.render('journal/index', { title: 'Jurnal Harian', journals, placement, approvedApp, query: req.query });
   } catch (e) { next(e); }
 };
 

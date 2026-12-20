@@ -339,7 +339,7 @@
   <div class="as-footer">
     <div class="as-avatar"><%= user ? user.username.charAt(0).toUpperCase() : '?' %></div>
     <div style="flex:1;min-width:0">
-      <div class="as-user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= user ? user.username : '' %></div>
+      <div class="as-user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= locals.studentFullName || (user ? user.username : '') %></div>
       <div class="as-user-role"><%= user ? user.role.replace(/_/g,' ') : '' %></div>
     </div>
     <form method="post" action="/logout">

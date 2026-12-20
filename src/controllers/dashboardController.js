@@ -1,8 +1,22 @@
 require('dotenv').config();
+require('dotenv').config();
 const db = require('../config/database');
 
 exports.index = async (req, res, next) => {
   try {
+    const userId = req.session.user?.id;
+    const role   = req.session.user?.role;
+
+    // Ambil nama lengkap dari students/teachers
+    let fullName = null;
+    if (role === 'siswa') {
+      const [s] = await db.query('SELECT full_name FROM students WHERE user_id=?', [userId]);
+      if (s) fullName = s.full_name;
+    } else if (role === 'guru_pembimbing') {
+      const [t] = await db.query('SELECT full_name FROM teachers WHERE user_id=?', [userId]);
+      if (t) fullName = t.full_name;
+    }
+
     const [students]  = await db.query('SELECT COUNT(*) total FROM students');
     const [companies] = await db.query('SELECT COUNT(*) total FROM companies');
     const [apps]      = await db.query('SELECT COUNT(*) total FROM pkl_applications');
@@ -66,6 +80,8 @@ exports.index = async (req, res, next) => {
       deptData,
       journalTrend,
       recent,
+      // Ambil nama lengkap siswa jika ada
+      studentFullName: fullName,
     });
   } catch (e) { next(e); }
 };
