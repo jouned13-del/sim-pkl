@@ -1,0 +1,238 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span>Konten</span><span class="sep">/</span>
+    <span class="cur">Menu Navbar</span>
+  </div>
+</div>
+
+<!-- Hidden delete form -->
+<form method="post" id="fDel" style="display:none"><input type="hidden" name="_id"></form>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Kelola Menu Navbar</h1>
+    <p>Tambah, ubah, hapus, dan atur urutan menu navigasi halaman publik.</p>
+  </div>
+
+  <% if(query.ok){ %>
+    <div class="alert-ok" style="margin-bottom:14px">✓ Menu berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.</div>
+  <% } %>
+
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:16px;align-items:start">
+
+    <!-- FORM TAMBAH -->
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Tambah Menu Baru</span></div>
+      <div style="padding:18px">
+        <form method="post" action="/admin/nav">
+          <div class="f-row">
+            <label class="fl">Label Menu <span style="color:#ef4444">*</span></label>
+            <input class="fi" name="label" required placeholder="Contoh: Beranda, Data Siswa">
+          </div>
+          <div class="f-row">
+            <label class="fl">URL / Link</label>
+            <input class="fi" name="url" placeholder="Contoh: /data/siswa atau https://...">
+            <div style="font-size:.7rem;color:#94a3b8;margin-top:3px">Gunakan <code>#</code> untuk dropdown parent</div>
+          </div>
+          <div class="f-row">
+            <label class="fl">Parent Menu <span style="color:#94a3b8;font-weight:400">(opsional — untuk sub-menu)</span></label>
+            <select class="fi" name="parent_id">
+              <option value="">— Tidak ada (menu utama) —</option>
+              <% roots.forEach(r=>{ %>
+                <option value="<%= r.id %>"><%= r.label %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="f-row">
+            <label class="fl">Ikon Bootstrap <span style="color:#94a3b8;font-weight:400">(opsional)</span></label>
+            <input class="fi" name="icon" placeholder="Contoh: bi-house, bi-database">
+            <div style="font-size:.7rem;margin-top:3px"><a href="https://icons.getbootstrap.com/" target="_blank" style="color:#0ea5e9">Lihat daftar ikon →</a></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="f-row" style="margin-bottom:0">
+              <label class="fl">Urutan</label>
+              <input class="fi" name="sort_order" type="number" value="0" min="0">
+            </div>
+            <div class="f-row" style="margin-bottom:0">
+              <label class="fl">Buka di</label>
+              <select class="fi" name="target">
+                <option value="_self">Tab Sama</option>
+                <option value="_blank">Tab Baru</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button type="submit" class="btn-sky" style="width:100%">+ Tambah Menu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- DAFTAR MENU -->
+    <div class="cp">
+      <div class="cp-head">
+        <span class="cp-title">Daftar Menu (<%= menus.length %>)</span>
+        <span style="font-size:.72rem;color:#94a3b8">Drag & drop untuk ubah urutan</span>
+      </div>
+      <div id="menuList" style="padding:12px">
+        <% 
+          // Tampilkan: parent dulu, lalu children di bawahnya
+          const parents = menus.filter(m=>!m.parent_id);
+          const children = menus.filter(m=>m.parent_id);
+        %>
+        <% parents.forEach(p=>{ %>
+          <!-- Parent row -->
+          <div class="menu-row" data-id="<%= p.id %>" style="background:#fff;border:1.5px solid #e2e8f0;border-radius:11px;padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:grab">
+            <span style="color:#94a3b8;cursor:grab;font-size:1rem">⋮⋮</span>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px">
+                <% if(p.icon){ %><i class="bi <%= p.icon %>" style="color:#0ea5e9;font-size:.85rem"></i><% } %>
+                <span style="font-weight:700;font-size:.85rem;color:#0f172a"><%= p.label %></span>
+                <span style="font-size:.7rem;color:#94a3b8;font-family:monospace"><%= p.url %></span>
+                <% if(!p.is_active){ %><span style="font-size:.65rem;background:#fef2f2;color:#dc2626;padding:1px 7px;border-radius:100px;font-weight:700">Nonaktif</span><% } %>
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0">
+              <button class="ab ab-role" onclick="openEdit(<%= JSON.stringify(p) %>)">Edit</button>
+              <form method="post" action="/admin/nav/<%= p.id %>/toggle" style="display:inline">
+                <button class="ab ab-toggle"><%= p.is_active?'Off':'On' %></button>
+              </form>
+              <button class="ab ab-del" onclick="delMenu(<%= p.id %>,'<%= p.label.replace(/'/g,`\\'`) %>')">Hapus</button>
+            </div>
+          </div>
+          <!-- Children rows -->
+          <% children.filter(c=>c.parent_id===p.id).forEach(c=>{ %>
+          <div class="menu-row" data-id="<%= c.id %>" style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:11px;padding:10px 14px;margin-bottom:4px;margin-left:28px;display:flex;align-items:center;gap:10px;cursor:grab">
+            <span style="color:#cbd5e1;font-size:.8rem">↳</span>
+            <span style="color:#94a3b8;cursor:grab">⋮⋮</span>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px">
+                <% if(c.icon){ %><i class="bi <%= c.icon %>" style="color:#0d9488;font-size:.82rem"></i><% } %>
+                <span style="font-weight:600;font-size:.82rem;color:#374151"><%= c.label %></span>
+                <span style="font-size:.68rem;color:#94a3b8;font-family:monospace"><%= c.url %></span>
+                <% if(!c.is_active){ %><span style="font-size:.65rem;background:#fef2f2;color:#dc2626;padding:1px 7px;border-radius:100px;font-weight:700">Nonaktif</span><% } %>
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0">
+              <button class="ab ab-role" onclick="openEdit(<%= JSON.stringify(c) %>)">Edit</button>
+              <form method="post" action="/admin/nav/<%= c.id %>/toggle" style="display:inline">
+                <button class="ab ab-toggle"><%= c.is_active?'Off':'On' %></button>
+              </form>
+              <button class="ab ab-del" onclick="delMenu(<%= c.id %>,'<%= c.label.replace(/'/g,`\\'`) %>')">Hapus</button>
+            </div>
+          </div>
+          <% }) %>
+        <% }) %>
+        <!-- Orphan children (parent dihapus) -->
+        <% children.filter(c=>!parents.find(p=>p.id===c.parent_id)).forEach(c=>{ %>
+          <div class="menu-row" data-id="<%= c.id %>" style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:11px;padding:10px 14px;margin-bottom:4px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:.7rem;color:#ea580c">⚠ Sub-menu tanpa parent</span>
+            <span style="font-weight:600;font-size:.82rem;color:#374151;flex:1"><%= c.label %></span>
+            <button class="ab ab-del" onclick="delMenu(<%= c.id %>,'<%= c.label.replace(/'/g,`\\'`) %>')">Hapus</button>
+          </div>
+        <% }) %>
+        <% if(!menus.length){ %>
+          <div style="text-align:center;padding:36px;color:#94a3b8;font-size:.85rem">Belum ada menu.</div>
+        <% } %>
+      </div>
+      <div style="padding:0 12px 12px">
+        <button onclick="saveOrder()" class="btn-sky btn-sky-sm">💾 Simpan Urutan</button>
+        <span id="orderMsg" style="font-size:.78rem;color:#15803d;margin-left:10px"></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL Edit -->
+<div class="modal-bg" id="editModal">
+  <div class="modal-box" style="max-width:440px">
+    <h3>Edit Menu</h3><p></p>
+    <form method="post" id="editForm">
+      <div class="f-row"><label class="fl">Label <span style="color:#ef4444">*</span></label><input class="fi" id="eLabel" name="label" required></div>
+      <div class="f-row"><label class="fl">URL</label><input class="fi" id="eUrl" name="url"></div>
+      <div class="f-row"><label class="fl">Parent Menu</label>
+        <select class="fi" id="eParent" name="parent_id">
+          <option value="">— Menu Utama —</option>
+          <% roots.forEach(r=>{ %><option value="<%= r.id %>"><%= r.label %></option><% }) %>
+        </select>
+      </div>
+      <div class="f-row"><label class="fl">Ikon Bootstrap</label><input class="fi" id="eIcon" name="icon" placeholder="bi-house"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="f-row" style="margin-bottom:0"><label class="fl">Urutan</label><input class="fi" id="eSort" name="sort_order" type="number"></div>
+        <div class="f-row" style="margin-bottom:0"><label class="fl">Buka di</label>
+          <select class="fi" id="eTarget" name="target">
+            <option value="_self">Tab Sama</option>
+            <option value="_blank">Tab Baru</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('editModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Edit modal
+function openEdit(m) {
+  document.getElementById('editForm').action = '/admin/nav/' + m.id + '/update';
+  document.getElementById('eLabel').value  = m.label;
+  document.getElementById('eUrl').value    = m.url;
+  document.getElementById('eIcon').value   = m.icon||'';
+  document.getElementById('eSort').value   = m.sort_order;
+  document.getElementById('eTarget').value = m.target||'_self';
+  const ps = document.getElementById('eParent');
+  for (let o of ps.options) o.selected = (o.value == (m.parent_id||''));
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+
+// Delete
+function delMenu(id, name) {
+  if (!confirm('Hapus menu "' + name + '"? Sub-menu ikut terhapus.')) return;
+  const f = document.getElementById('fDel');
+  f.action = '/admin/nav/' + id + '/delete';
+  f.submit();
+}
+
+// Drag & drop reorder (simple)
+let dragEl = null;
+document.querySelectorAll('.menu-row').forEach(el => {
+  el.setAttribute('draggable', true);
+  el.addEventListener('dragstart', e => { dragEl = el; el.style.opacity = '.4'; });
+  el.addEventListener('dragend',   e => { dragEl = null; el.style.opacity = '1'; });
+  el.addEventListener('dragover',  e => { e.preventDefault(); });
+  el.addEventListener('drop', e => {
+    e.preventDefault();
+    if (dragEl && dragEl !== el) {
+      const list = el.parentNode;
+      const all = [...list.querySelectorAll('.menu-row')];
+      const dragIdx = all.indexOf(dragEl);
+      const dropIdx = all.indexOf(el);
+      if (dragIdx < dropIdx) el.after(dragEl);
+      else el.before(dragEl);
+    }
+  });
+});
+
+function saveOrder() {
+  const rows = document.querySelectorAll('#menuList .menu-row');
+  const orders = [...rows].map((r, i) => ({ id: r.dataset.id, sort_order: i + 1 }));
+  fetch('/admin/nav/reorder', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orders })
+  }).then(r => r.json()).then(d => {
+    if (d.ok) { document.getElementById('orderMsg').textContent = '✓ Urutan disimpan'; setTimeout(()=>location.reload(),800); }
+  });
+}
+</script>
+
+<%- include('../partials/footer-app') %>

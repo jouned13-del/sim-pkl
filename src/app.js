@@ -40,8 +40,12 @@ app.locals.schoolPhone= '';
 app.locals.schoolEmail= '';
 app.locals.formatDate = d => d ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeZone: 'Asia/Jakarta' }).format(new Date(d)) : '—';
 
-// Middleware: inject settings dari DB ke app.locals setiap request (cached 10 detik)
+// Middleware: inject settings dari DB ke app.locals setiap request (cached)
 app.use(sc.settingsMiddleware(app));
+
+// Middleware: inject navMenus ke res.locals
+const nc = require('./controllers/navController');
+app.use(nc.navMiddleware);
 
 app.use(attachUser);
 app.use(require('./routes'));

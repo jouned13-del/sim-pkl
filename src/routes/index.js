@@ -94,6 +94,15 @@ r.get('/certificates',          auth.requireAuth, cert.list);
 r.post('/certificates/issue',   auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl'), cert.issue);
 
+// Nav menus
+const nc = require('../controllers/navController');
+r.get('/admin/nav',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.list);
+r.post('/admin/nav',             auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.create);
+r.post('/admin/nav/:id/update',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.update);
+r.post('/admin/nav/:id/toggle',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.toggle);
+r.post('/admin/nav/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.destroy);
+r.post('/admin/nav/reorder',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.reorder);
+
 r.get('/health', async (q,s) => s.json({status:'ok',app:'SIM-PKL',time:new Date().toISOString()}));
 
 // Settings

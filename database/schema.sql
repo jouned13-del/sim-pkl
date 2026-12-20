@@ -35,10 +35,32 @@ CREATE TABLE IF NOT EXISTS system_settings(setting_key VARCHAR(100) PRIMARY KEY,
 CREATE TABLE IF NOT EXISTS audit_logs(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED,action VARCHAR(80),entity VARCHAR(100),entity_id VARCHAR(80),ip_address VARCHAR(48),user_agent VARCHAR(255),details JSON,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX(entity,entity_id),INDEX(created_at),FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE SET NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS login_attempts(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,identity VARCHAR(190),ip_address VARCHAR(48),success TINYINT(1),created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,INDEX(identity,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS sessions(session_id VARCHAR(128) PRIMARY KEY,expires INT UNSIGNED,data MEDIUMTEXT) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS nav_menus (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  parent_id BIGINT UNSIGNED DEFAULT NULL,
+  label VARCHAR(100) NOT NULL,
+  url VARCHAR(500) DEFAULT '#',
+  icon VARCHAR(80) DEFAULT '',
+  sort_order INT DEFAULT 0,
+  target VARCHAR(20) DEFAULT '_self',
+  is_active TINYINT(1) DEFAULT 1,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (parent_id) REFERENCES nav_menus(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO nav_menus (id,parent_id,label,url,icon,sort_order) VALUES
+  (1,NULL,'Beranda','/',   'bi-house',         1),
+  (2,NULL,'Data',   '#',   'bi-database',      2),
+  (3,2,   'Data Siswa',  '/data/siswa', 'bi-people',    1),
+  (4,2,   'Data DU/DI',  '/data/dudi',  'bi-geo-alt',   2),
+  (5,2,   'Historis PKL','/data/historis','bi-clock',   3),
+  (6,NULL,'Sertifikat',  '/certificates-public','bi-patch-check',3),
+  (7,NULL,'Unduh File',  '/downloads',  'bi-download',  4),
+  (8,NULL,'Panduan',     '/guides',     'bi-book',      5),
+  (9,NULL,'Info',        '/info',       'bi-info-circle',6);
 CREATE TABLE IF NOT EXISTS downloads(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(200) NOT NULL,description TEXT,file_url VARCHAR(500),category VARCHAR(80) DEFAULT 'umum',sort_order INT DEFAULT 0,is_active TINYINT(1) DEFAULT 1,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 CREATE TABLE IF NOT EXISTS guides(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(200) NOT NULL,description TEXT,url VARCHAR(500),guide_type ENUM('video','dokumen','link') DEFAULT 'link',sort_order INT DEFAULT 0,is_active TINYINT(1) DEFAULT 1,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-CREATE TABLE IF NOT EXISTS info_pages(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(200) NOT NULL,content LONGTEXT,is_active TINYINT(1) DEFAULT 1,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-INSERT IGNORE INTO system_settings(setting_key,setting_value) VALUES
+CREATE TABLE IF NOT EXISTS info_pages(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(200) NOT NULL,content LONGTEXT,is_active TINYINT(1) DEFAULT 1,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;(setting_key,setting_value) VALUES
   ('app_name','SIM-PKL SMKN 1 KRAS'),
   ('app_short','SIM-PKL'),
   ('school_name','SMK Negeri 1 Kras'),
