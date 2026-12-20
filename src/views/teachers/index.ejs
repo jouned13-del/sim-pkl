@@ -1,0 +1,184 @@
+<%- include('../partials/header-app') %>
+
+<form method="post" id="fDel" style="display:none"></form>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Guru Pembimbing</span>
+  </div>
+  <div class="at-actions">
+    <a href="/teachers/export" class="btn-ghost-sm">📥 Export Excel</a>
+    <a href="/teachers/template" class="btn-ghost-sm">📋 Template Import</a>
+    <button onclick="document.getElementById('importModal').classList.add('open')" class="btn-ghost-sm">📤 Import Excel</button>
+    <button onclick="document.getElementById('syncModal').classList.add('open')" class="btn-ghost-sm">🔄 Sync SDMS</button>
+    <button onclick="document.getElementById('addModal').classList.add('open')" class="btn-sky btn-sky-sm">+ Tambah Guru</button>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Data Guru Pembimbing PKL</h1>
+    <p>Kelola data guru pembimbing, import Excel, atau sinkronisasi dari SDMS/Dapodik.</p>
+  </div>
+
+  <% if(query.ok){ %>
+  <div class="alert-ok" style="margin-bottom:14px">
+    <% if(query.ok==='import'||query.ok==='sync'){ %>
+      ✓ Selesai: <strong><%= query.added %></strong> ditambah, <strong><%= query.updated||0 %></strong> diperbarui, <strong><%= query.skipped %></strong> dilewati.
+    <% } else { %>
+      ✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
+    <% } %>
+  </div>
+  <% } %>
+  <% if(query.err){ %>
+  <div class="alert-err" style="margin-bottom:14px">
+    ✗ <%= query.err==='dup'?'Username/NIP sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nofile'?'File tidak ditemukan':query.err==='invalidjson'?'Format JSON tidak valid':'Error: '+query.err %>
+  </div>
+  <% } %>
+
+  <div class="cp">
+    <div class="cp-head">
+      <span class="cp-title">Daftar Guru Pembimbing (<%= teachers.length %>)</span>
+      <input id="search" oninput="doSearch()" placeholder="Cari nama, NIP..."
+        style="border:1px solid #e2e8f0;border-radius:7px;padding:5px 10px;font-size:.78rem;font-family:inherit;outline:none;width:200px">
+    </div>
+    <div style="overflow-x:auto">
+      <table class="at" id="tbl">
+        <thead><tr><th>#</th><th>Nama Lengkap</th><th>NIP/No. Pegawai</th><th>Username</th><th>Email</th><th>No. HP</th><th>Siswa Bimbingan</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>
+          <% teachers.forEach((t,i)=>{ %>
+          <tr>
+            <td><%= i+1 %></td>
+            <td style="font-weight:600"><%= t.full_name %></td>
+            <td style="font-family:monospace;font-size:.75rem"><%= t.employee_number||'—' %></td>
+            <td style="color:#64748b"><%= t.username %></td>
+            <td style="color:#64748b"><%= t.email||'—' %></td>
+            <td style="color:#64748b"><%= t.phone||'—' %></td>
+            <td style="text-align:center"><span style="background:#eff6ff;color:#2563eb;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:100px"><%= t.student_count %> siswa</span></td>
+            <td><span class="<%= t.is_active?'s-on':'s-off' %>"><%= t.is_active?'Aktif':'Nonaktif' %></span></td>
+            <td>
+              <div class="act-btns">
+                <button class="ab ab-role" onclick="openEdit(<%= JSON.stringify({id:t.id||t.user_id,full_name:t.full_name,employee_number:t.employee_number||'',email:t.email||'',phone:t.phone||''}) %>)">Edit</button>
+                <button class="ab ab-del" onclick="delItem(<%= t.id||t.user_id %>,'<%= t.full_name.replace(/'/g,`\\'`) %>')">Hapus</button>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+          <% if(!teachers.length){ %>
+          <tr><td colspan="9" style="text-align:center;padding:48px;color:#94a3b8">
+            <div style="font-size:2rem;margin-bottom:8px">👨‍🏫</div>Belum ada data guru. Import dari Excel atau tambah manual.
+          </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Tambah Guru -->
+<div class="modal-bg" id="addModal">
+  <div class="modal-box" style="max-width:480px">
+    <h3>Tambah Guru Pembimbing</h3><p></p>
+    <form method="post" action="/teachers">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="f-row"><label class="fl">Nama Lengkap *</label><input class="fi" name="full_name" required></div>
+        <div class="f-row"><label class="fl">NIP/No. Pegawai</label><input class="fi" name="employee_number"></div>
+        <div class="f-row"><label class="fl">Username *</label><input class="fi" name="username" required></div>
+        <div class="f-row"><label class="fl">Email</label><input class="fi" name="email" type="email"></div>
+        <div class="f-row"><label class="fl">Password</label><input class="fi" name="password" type="password" placeholder="Default: guru12345"></div>
+        <div class="f-row"><label class="fl">No. HP</label><input class="fi" name="phone"></div>
+      </div>
+      <div class="modal-btns" style="margin-top:16px">
+        <button type="button" onclick="closeModal('addModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Edit Guru -->
+<div class="modal-bg" id="editModal">
+  <div class="modal-box" style="max-width:480px">
+    <h3>Edit Guru</h3><p></p>
+    <form method="post" id="editForm">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="f-row"><label class="fl">Nama Lengkap *</label><input class="fi" id="eFullName" name="full_name" required></div>
+        <div class="f-row"><label class="fl">NIP/No. Pegawai</label><input class="fi" id="eEmpNum" name="employee_number"></div>
+        <div class="f-row"><label class="fl">Email</label><input class="fi" id="eEmail" name="email" type="email"></div>
+        <div class="f-row"><label class="fl">No. HP</label><input class="fi" id="ePhone" name="phone"></div>
+      </div>
+      <div class="modal-btns" style="margin-top:16px">
+        <button type="button" onclick="closeModal('editModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Import Excel -->
+<div class="modal-bg" id="importModal">
+  <div class="modal-box">
+    <h3>Import Guru dari Excel</h3>
+    <p><a href="/teachers/template" style="color:#0ea5e9">Download template Excel</a> terlebih dahulu.</p>
+    <form method="post" action="/teachers/import" enctype="multipart/form-data">
+      <div class="f-row" style="margin-bottom:12px">
+        <input type="file" name="file" accept=".xlsx,.xls" class="fi" style="padding:7px" required>
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('importModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Import</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Sinkronisasi SDMS -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal-box" style="max-width:480px">
+    <h3>🔄 Sinkronisasi SDMS / Dapodik</h3>
+    <p>Upload file export JSON dari SDMS atau Dapodik untuk sinkronisasi data guru.</p>
+    <form method="post" action="/teachers/sync-sdms" enctype="multipart/form-data">
+      <div class="f-row">
+        <label class="fl">File Export SDMS (JSON)</label>
+        <input type="file" name="file" accept=".json,.xlsx,.xls" class="fi" style="padding:7px" required>
+      </div>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;font-size:.78rem;color:#1e40af;margin-bottom:14px">
+        <strong>Format JSON SDMS yang didukung:</strong><br>
+        <code style="font-size:.72rem">[{"nama":"...", "nip":"...", "email":"..."}]</code><br>
+        atau array dengan field: <code>NamaGuru, NIP, telepon</code><br><br>
+        <strong>Proses:</strong> Data yang sudah ada akan diperbarui, data baru akan ditambahkan. Password default: <code>guru12345</code>
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('syncModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm" style="background:#0d9488">Mulai Sinkronisasi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function openEdit(t){
+  document.getElementById('editForm').action='/teachers/'+t.id+'/update';
+  document.getElementById('eFullName').value=t.full_name;
+  document.getElementById('eEmpNum').value=t.employee_number||'';
+  document.getElementById('eEmail').value=t.email||'';
+  document.getElementById('ePhone').value=t.phone||'';
+  document.getElementById('editModal').classList.add('open');
+}
+function delItem(id,name){
+  if(!confirm('Hapus guru "'+name+'"?'))return;
+  const f=document.getElementById('fDel');
+  f.action='/teachers/'+id+'/delete'; f.submit();
+}
+function doSearch(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+
+<%- include('../partials/footer-app') %>

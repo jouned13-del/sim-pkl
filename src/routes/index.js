@@ -94,6 +94,28 @@ r.get('/certificates',          auth.requireAuth, cert.list);
 r.post('/certificates/issue',   auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl'), cert.issue);
 
+// Students
+const stc = require('../controllers/studentController');
+r.get('/students',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.list);
+r.post('/students',             auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.create);
+r.post('/students/:id/update',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.update);
+r.post('/students/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.destroy);
+r.get('/students/export',       auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.exportExcel);
+r.get('/students/template',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.downloadTemplate);
+r.post('/students/import',      auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.upload.single('file'), stc.importExcel);
+r.post('/students/sync-presensiku', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.upload.single('file'), stc.syncPresensiku);
+
+// Teachers
+const tc = require('../controllers/teacherController');
+r.get('/teachers',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.list);
+r.post('/teachers',             auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.create);
+r.post('/teachers/:id/update',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.update);
+r.post('/teachers/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.destroy);
+r.get('/teachers/export',       auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.exportExcel);
+r.get('/teachers/template',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.downloadTemplate);
+r.post('/teachers/import',      auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.upload.single('file'), tc.importExcel);
+r.post('/teachers/sync-sdms',   auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.upload.single('file'), tc.syncSDMS);
+
 // Nav menus
 const nc = require('../controllers/navController');
 r.get('/admin/nav',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.list);

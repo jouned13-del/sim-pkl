@@ -1,0 +1,210 @@
+<%- include('../partials/header-app') %>
+
+<!-- Hidden delete form -->
+<form method="post" id="fDel" style="display:none"></form>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Data Siswa</span>
+  </div>
+  <div class="at-actions">
+    <a href="/students/export" class="btn-ghost-sm">📥 Export Excel</a>
+    <a href="/students/template" class="btn-ghost-sm">📋 Template Import</a>
+    <button onclick="document.getElementById('importModal').classList.add('open')" class="btn-ghost-sm">📤 Import Excel</button>
+    <button onclick="document.getElementById('addModal').classList.add('open')" class="btn-sky btn-sky-sm">+ Tambah Siswa</button>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Data Siswa PKL</h1>
+    <p>Kelola data siswa, import dari Excel, atau sinkronisasi dari Presensiku.</p>
+  </div>
+
+  <% if(query.ok){ %>
+  <div class="alert-ok" style="margin-bottom:14px">
+    <% if(query.ok==='import'){ %>
+      ✓ Import selesai: <strong><%= query.added %></strong> ditambahkan, <strong><%= query.skipped %></strong> dilewati.
+    <% } else { %>
+      ✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
+    <% } %>
+  </div>
+  <% } %>
+  <% if(query.err){ %>
+  <div class="alert-err" style="margin-bottom:14px">
+    ✗ <%= query.err==='dup'?'Username/NISN sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nofile'?'File tidak ditemukan':'Error: '+query.err %>
+  </div>
+  <% } %>
+
+  <!-- SINKRONISASI PRESENSIKU -->
+  <div class="cp" style="margin-bottom:14px;padding:14px 18px;background:#eff6ff;border-color:#bfdbfe">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:.85rem;font-weight:700;color:#1e40af;margin-bottom:2px">🔄 Sinkronisasi dari Presensiku</div>
+        <div style="font-size:.78rem;color:#3b82f6">Upload file export Excel/JSON dari aplikasi Presensiku untuk sinkronisasi data siswa secara massal.</div>
+      </div>
+      <button onclick="document.getElementById('syncModal').classList.add('open')" class="btn-sky btn-sky-sm">Sinkronisasi Presensiku</button>
+    </div>
+  </div>
+
+  <!-- TABEL -->
+  <div class="cp">
+    <div class="cp-head">
+      <span class="cp-title">Daftar Siswa (<%= students.length %>)</span>
+      <input id="search" oninput="doSearch()" placeholder="Cari nama, NISN, kelas..."
+        style="border:1px solid #e2e8f0;border-radius:7px;padding:5px 10px;font-size:.78rem;font-family:inherit;outline:none;width:200px">
+    </div>
+    <div style="overflow-x:auto">
+      <table class="at" id="tbl">
+        <thead><tr><th>#</th><th>Nama Lengkap</th><th>NISN</th><th>Username</th><th>Kelas</th><th>Program Keahlian</th><th>No. HP</th><th>Status</th><th>Aksi</th></tr></thead>
+        <tbody>
+          <% students.forEach((s,i)=>{ %>
+          <tr>
+            <td><%= i+1 %></td>
+            <td style="font-weight:600"><%= s.full_name %></td>
+            <td style="font-family:monospace;font-size:.75rem"><%= s.nisn %></td>
+            <td style="color:#64748b"><%= s.username %></td>
+            <td><%= s.class_name||'—' %></td>
+            <td style="color:#64748b"><%= s.dept_name||'—' %></td>
+            <td style="color:#64748b"><%= s.phone||'—' %></td>
+            <td><span class="<%= s.is_active?'s-on':'s-off' %>"><%= s.is_active?'Aktif':'Nonaktif' %></span></td>
+            <td>
+              <div class="act-btns">
+                <button class="ab ab-role" onclick="openEdit(<%= JSON.stringify({id:s.id||s.user_id,full_name:s.full_name,nisn:s.nisn,email:s.email||'',phone:s.phone||'',address:s.address||''}) %>)">Edit</button>
+                <button class="ab ab-del" onclick="delItem(<%= s.id||s.user_id %>,'<%= s.full_name.replace(/'/g,`\\'`) %>')">Hapus</button>
+              </div>
+            </td>
+          </tr>
+          <% }) %>
+          <% if(!students.length){ %>
+          <tr><td colspan="9" style="text-align:center;padding:48px;color:#94a3b8">
+            <div style="font-size:2rem;margin-bottom:8px">👨‍🎓</div>Belum ada data siswa. Import dari Excel atau tambah manual.
+          </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Tambah Siswa -->
+<div class="modal-bg" id="addModal">
+  <div class="modal-box" style="max-width:500px">
+    <h3>Tambah Siswa</h3><p>Isi data siswa baru.</p>
+    <form method="post" action="/students">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="f-row"><label class="fl">Nama Lengkap *</label><input class="fi" name="full_name" required></div>
+        <div class="f-row"><label class="fl">NISN *</label><input class="fi" name="nisn" required maxlength="10"></div>
+        <div class="f-row"><label class="fl">Username *</label><input class="fi" name="username" required></div>
+        <div class="f-row"><label class="fl">Email</label><input class="fi" name="email" type="email"></div>
+        <div class="f-row"><label class="fl">Password</label><input class="fi" name="password" type="password" placeholder="Default: siswa12345"></div>
+        <div class="f-row"><label class="fl">Kelas</label>
+          <select class="fi" name="class_id">
+            <option value="">— Pilih Kelas —</option>
+            <% classes.forEach(c=>{ %><option value="<%= c.id %>"><%= c.name %> (<%= c.dept||'—' %>)</option><% }) %>
+          </select>
+        </div>
+        <div class="f-row"><label class="fl">No. HP</label><input class="fi" name="phone"></div>
+      </div>
+      <div class="f-row" style="margin-bottom:16px"><label class="fl">Alamat</label><textarea class="fi" name="address" rows="2" style="resize:vertical"></textarea></div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('addModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Edit Siswa -->
+<div class="modal-bg" id="editModal">
+  <div class="modal-box" style="max-width:500px">
+    <h3>Edit Siswa</h3><p></p>
+    <form method="post" id="editForm">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="f-row"><label class="fl">Nama Lengkap *</label><input class="fi" id="eFullName" name="full_name" required></div>
+        <div class="f-row"><label class="fl">NISN</label><input class="fi" id="eNisn" name="nisn"></div>
+        <div class="f-row"><label class="fl">Email</label><input class="fi" id="eEmail" name="email" type="email"></div>
+        <div class="f-row"><label class="fl">No. HP</label><input class="fi" id="ePhone" name="phone"></div>
+      </div>
+      <div class="f-row" style="margin-bottom:16px"><label class="fl">Alamat</label><textarea class="fi" id="eAddr" name="address" rows="2" style="resize:vertical"></textarea></div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('editModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Import Excel -->
+<div class="modal-bg" id="importModal">
+  <div class="modal-box">
+    <h3>Import Siswa dari Excel</h3>
+    <p>Upload file Excel sesuai format template. <a href="/students/template" style="color:#0ea5e9">Download template</a></p>
+    <form method="post" action="/students/import" enctype="multipart/form-data">
+      <div class="f-row" style="margin-bottom:16px">
+        <label class="fl">File Excel (.xlsx)</label>
+        <input type="file" name="file" accept=".xlsx,.xls" class="fi" style="padding:7px" required>
+      </div>
+      <div style="background:#fefce8;border:1px solid #fde68a;border-radius:8px;padding:10px 14px;font-size:.78rem;color:#92400e;margin-bottom:16px">
+        ⚠ Kolom wajib: <strong>Nama Lengkap, NISN, Username</strong>. Data duplikat akan dilewati otomatis.
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('importModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Import</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: Sinkronisasi Presensiku -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal-box" style="max-width:480px">
+    <h3>🔄 Sinkronisasi Presensiku</h3>
+    <p>Upload file export dari aplikasi Presensiku (format Excel atau JSON).</p>
+    <form method="post" action="/students/sync-presensiku" enctype="multipart/form-data">
+      <div class="f-row">
+        <label class="fl">File Export Presensiku</label>
+        <input type="file" name="file" accept=".xlsx,.xls,.json" class="fi" style="padding:7px" required>
+      </div>
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 14px;font-size:.78rem;color:#1e40af;margin-bottom:16px">
+        <strong>Cara export dari Presensiku:</strong><br>
+        1. Buka Presensiku → Laporan → Export Data Siswa<br>
+        2. Pilih format Excel atau JSON<br>
+        3. Download dan upload di sini<br><br>
+        <strong>Field yang akan disinkronkan:</strong> Nama, NISN, Kelas, No. HP
+      </div>
+      <div class="modal-btns">
+        <button type="button" onclick="closeModal('syncModal')" class="btn-ghost-sm">Batal</button>
+        <button type="submit" class="btn-sky btn-sky-sm">Mulai Sinkronisasi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+function openEdit(s){
+  document.getElementById('editForm').action='/students/'+s.id+'/update';
+  document.getElementById('eFullName').value=s.full_name;
+  document.getElementById('eNisn').value=s.nisn;
+  document.getElementById('eEmail').value=s.email||'';
+  document.getElementById('ePhone').value=s.phone||'';
+  document.getElementById('eAddr').value=s.address||'';
+  document.getElementById('editModal').classList.add('open');
+}
+function delItem(id,name){
+  if(!confirm('Hapus siswa "'+name+'"? Semua data terkait ikut terhapus.'))return;
+  const f=document.getElementById('fDel');
+  f.action='/students/'+id+'/delete'; f.submit();
+}
+function doSearch(){
+  const q=document.getElementById('search').value.toLowerCase();
+  document.querySelectorAll('#tbl tbody tr').forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+</script>
+
+<%- include('../partials/footer-app') %>
