@@ -104,65 +104,30 @@ exports.receiveWebhook = async (req, res) => {
 // PULL API — POST /sync/pull-api
 // ════════════════════════════════════════
 exports.pullAPI = async (req, res, next) => {
-  // Langsung redirect — proses di background
+  // Redirect dulu agar browser tidak timeout
   res.redirect('/sync?ok=processing');
 
-  // Pakai setTimeout agar response benar-benar terkirim dulu
-  setTimeout(async () => {
-    try {
-      const https = require('https');
-      const url = `${SDMS_API_URL}/api/v1/public/sync/data?secret=${SDMS_SYNC_SECRET}`;
+  // Jalankan sync sebagai child process terpisah — tidak akan mati meski request selesai
+  const { spawn } = require('child_process');
+  const child = spawn('node', ['scripts/sync-sdms.js'], {
+    cwd: '/var/www/sim-pkl-smkn1kras',
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
 
-      const data = await new Promise((resolve, reject) => {
-        const r = https.get(url, { timeout: 15000 }, resp => {
-          let raw = '';
-          resp.on('data', c => raw += c);
-          resp.on('end', () => {
-            try { resolve(JSON.parse(raw)); }
-            catch(e) { reject(new Error('Response bukan JSON')); }
-          });
-        });
-        r.on('error', e => reject(new Error('Koneksi SDMS gagal: ' + e.message)));
-        r.on('timeout', () => { r.destroy(); reject(new Error('Timeout')); });
-      });
-
-      if (data.status !== 'success') throw new Error(data.message || 'SDMS error');
-
-      const { guru=[], siswa=[], kelas=[] } = data.data;
-      log(`Pull API: ${siswa.length} siswa, ${guru.length} guru, ${kelas.length} kelas`);
-
-      // Kelas dulu
-      for (const k of kelas) await upsertKelas(k);
-
-      // Cache kelas + hash sekali
-      const classCache  = await db.query('SELECT id, name FROM classes');
-      const argon2      = require('argon2');
-      const siswaHash   = await argon2.hash('siswa12345');
-      const guruHash    = await argon2.hash('guru12345');
-      const [siswaRole] = await db.query("SELECT id FROM roles WHERE name='siswa'");
-      const [guruRole]  = await db.query("SELECT id FROM roles WHERE name='guru_pembimbing'");
-
-      let siswaAdded=0, siswaUpdated=0, guruAdded=0, guruUpdated=0;
-      for (const s of siswa) {
-        const r = await upsertSiswaFast(s, siswaRole, classCache, siswaHash);
-        if(r==='added') siswaAdded++; else if(r==='updated') siswaUpdated++;
-      }
-      for (const g of guru) {
-        const r = await upsertGuruFast(g, guruRole, guruHash);
-        if(r==='added') guruAdded++; else if(r==='updated') guruUpdated++;
-      }
-
-      log(`Pull API selesai: +${siswaAdded} siswa (${siswaUpdated} update), +${guruAdded} guru`);
-      await logSync('pull_api', 'success', {
-        siswa:{added:siswaAdded,updated:siswaUpdated},
-        guru:{added:guruAdded,updated:guruUpdated},
-        total_siswa: siswa.length, total_guru: guru.length
-      });
-    } catch(e) {
-      warn(`Pull API error: ${e.message}`);
-      await logSync('pull_api', 'error', { error: e.message });
+  child.stdout.on('data', d => log(d.toString().trim()));
+  child.stderr.on('data', d => warn(d.toString().trim()));
+  child.on('close', async code => {
+    if (code === 0) {
+      log('Pull API (child process) selesai');
+      await logSync('pull_api', 'success', { method: 'child_process' });
+    } else {
+      warn('Pull API (child process) exit code ' + code);
+      await logSync('pull_api', 'error', { error: 'exit code ' + code });
     }
-  }, 100); // 100ms delay agar response terkirim dulu
+  });
+
+  child.unref(); // bebaskan dari parent
 };
 
 exports.pullDB = async (req, res) => {
