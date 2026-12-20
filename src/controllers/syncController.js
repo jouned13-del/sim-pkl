@@ -250,7 +250,6 @@ async function processEvent(event, payload) {
     case 'ping': log('Ping dari SDMS ✓'); break;
     default: log(`Event diabaikan: ${event}`);
   }
-  }
 }
 
 // ── Fast upsert siswa dengan cache kelas & hash pre-computed ──
