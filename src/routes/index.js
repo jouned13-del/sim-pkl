@@ -57,6 +57,7 @@ r.get('/applications/new',      auth.requireAuth, app.createForm);
 r.post('/applications',         auth.requireAuth, app.create);
 r.post('/applications/:id/status', auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'), app.updateStatus);
+r.post('/applications/:id/delete', auth.requireAuth, app.destroy);
 
 // Master - Companies
 r.get('/master/companies',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.companies);

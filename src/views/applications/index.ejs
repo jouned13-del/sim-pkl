@@ -1,16 +1,14 @@
 <%- include('../partials/header-app') %>
 
+<form method="post" id="fDel" style="display:none"></form>
+
 <div class="app-topbar">
   <div class="at-breadcrumb">
-    <a href="/dashboard">SIM-PKL</a>
-    <span class="sep">/</span>
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
     <span class="cur">Pengajuan PKL</span>
   </div>
   <div class="at-actions">
-    <a href="/applications/new" class="btn-sky btn-sky-sm">
-      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><path d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2"/></svg>
-      Buat Pengajuan
-    </a>
+    <a href="/applications/new" class="btn-sky btn-sky-sm">+ Buat Pengajuan</a>
   </div>
 </div>
 
@@ -19,6 +17,15 @@
     <h1>Pengajuan PKL</h1>
     <p>Daftar pengajuan tempat PKL dan status prosesnya.</p>
   </div>
+
+  <% if(query && query.ok==='deleted'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Pengajuan berhasil dihapus.</div><% } %>
+  <% if(query && query.err){ %>
+  <div class="alert-err" style="margin-bottom:14px">
+    <% if(query.err==='approved'){ %>✗ Pengajuan yang sudah disetujui tidak bisa dihapus.
+    <% } else if(query.err==='forbidden'){ %>✗ Anda tidak berhak menghapus pengajuan ini.
+    <% } else { %>✗ Error: <%= query.err %><% } %>
+  </div>
+  <% } %>
 
   <div class="cp">
     <div style="overflow-x:auto">
@@ -33,19 +40,20 @@
             <% if(['super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'].includes(user.role)){ %>
             <th>Ubah Status</th>
             <% } %>
+            <th>Aksi</th>
           </tr>
         </thead>
         <tbody>
           <% rows.forEach((a,i)=>{ %>
           <tr>
             <td style="color:#94a3b8"><%= i+1 %></td>
-            <td><%= a.student_name||user.username %></td>
+            <td style="font-weight:600"><%= a.student_name||user.username %></td>
             <td style="color:#64748b"><%= a.company_name||a.proposed_company_name||'—' %></td>
             <td><span class="sb sb-<%= a.status %>"><%= a.status.replace(/_/g,' ') %></span></td>
             <td style="color:#94a3b8;font-size:.72rem"><%= formatDate(a.created_at) %></td>
             <% if(['super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'].includes(user.role)){ %>
             <td>
-              <form class="d-flex gap-2 align-items-center" method="post" action="/applications/<%= a.id %>/status" style="display:flex;gap:6px;align-items:center">
+              <form method="post" action="/applications/<%= a.id %>/status" style="display:flex;gap:6px;align-items:center">
                 <select name="status" class="fi" style="width:160px;padding:6px 10px;font-size:.75rem">
                   <% ['menunggu_verifikasi','perlu_revisi','disetujui','ditolak'].forEach(s=>{ %>
                   <option value="<%= s %>" <%= a.status===s?'selected':'' %>><%= s.replace(/_/g,' ') %></option>
@@ -55,12 +63,20 @@
               </form>
             </td>
             <% } %>
+            <td>
+              <div class="act-btns">
+                <% const canDel = ['super_admin','admin_pkl'].includes(user.role) ||
+                  (user.role==='siswa' && a.status!=='disetujui'); %>
+                <% if(canDel){ %>
+                <button class="ab ab-del" onclick="delApp(<%= a.id %>)">Hapus</button>
+                <% } %>
+              </div>
+            </td>
           </tr>
           <% }) %>
           <% if(!rows.length){ %>
-          <tr><td colspan="6" style="text-align:center;padding:48px;color:#94a3b8">
-            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" fill="currentColor" style="opacity:.25;display:block;margin:0 auto 10px" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0-4a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
-            Belum ada data pengajuan.
+          <tr><td colspan="7" style="text-align:center;padding:48px;color:#94a3b8">
+            <div style="font-size:2rem;margin-bottom:8px">📄</div>Belum ada data pengajuan.
           </td></tr>
           <% } %>
         </tbody>
@@ -68,5 +84,13 @@
     </div>
   </div>
 </div>
+
+<script>
+function delApp(id) {
+  if(!confirm('Hapus pengajuan PKL ini?\nTindakan ini tidak dapat dibatalkan.')) return;
+  document.getElementById('fDel').action = '/applications/'+id+'/delete';
+  document.getElementById('fDel').submit();
+}
+</script>
 
 <%- include('../partials/footer-app') %>
