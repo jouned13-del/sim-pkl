@@ -20,16 +20,19 @@
 .topbar .nav-link:hover { background:#f1f5f9 !important; color:var(--navy) !important; }
 .topbar .btn-primary { background:#0ea5e9; border-color:#0ea5e9; }
 
-/* ===== HERO SLIDE CARDS ===== */
-.hc-slider { position:relative; overflow:hidden; height:320px; }
+/* ===== HERO HORIZONTAL CONVEYOR ===== */
+.hc-slider { overflow:hidden; width:100%; }
 .hc-track {
-  display:flex; flex-direction:column; gap:12px;
-  position:absolute; width:100%;
+  display:flex; flex-direction:row; gap:14px;
+  width:max-content;
+  animation: scrollH 28s linear infinite;
+  will-change:transform;
 }
-.hc-item { opacity:1; transform:none; flex-shrink:0; }
-@keyframes scrollCards {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(-50%); }
+.hc-track:hover { animation-play-state: paused; }
+.hc { min-width:220px; max-width:220px; flex-shrink:0; }
+@keyframes scrollH {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 .hero-light {
   background: #fff;
@@ -107,12 +110,13 @@
 }
 .hc {
   background:#fff;border:1.5px solid #e0f2fe;border-radius:16px;
-  padding:20px 22px;
-  display:flex;align-items:center;gap:16px;
+  padding:16px 18px;
+  display:flex;align-items:center;gap:14px;
   box-shadow:0 2px 16px rgba(14,165,233,.08);
   transition:transform .2s,box-shadow .2s;
+  height:80px;
 }
-.hc:hover { transform:translateX(-4px);box-shadow:0 8px 28px rgba(14,165,233,.15); }
+.hc:hover { transform:translateY(-3px);box-shadow:0 8px 28px rgba(14,165,233,.18); }
 .hc-icon {
   width:48px;height:48px;border-radius:12px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
@@ -295,11 +299,10 @@
         </div>
       </div>
 
-      <!-- RIGHT — card bergerak naik terus menerus (CSS animation) -->
-      <div class="col-lg-6 d-none d-lg-flex justify-content-center align-items-center">
-        <div style="max-width:380px;width:100%;height:330px;overflow:hidden;position:relative">
-          <!-- Track bergerak -->
-          <div style="display:flex;flex-direction:column;gap:12px;animation:scrollCards 15s linear infinite;will-change:transform">
+      <!-- RIGHT — horizontal conveyor belt -->
+      <div class="col-lg-6 d-none d-lg-flex flex-column justify-content-center" style="overflow:hidden;padding:0;">
+        <div class="hc-slider">
+          <div class="hc-track">
             <!-- Set 1 -->
             <div class="hc"><div class="hc-icon" style="background:#e0f2fe"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855l-.452.18a.5.5 0 0 0-.082.887l.41.26 4.995 3.178 3.178 4.995.26.41a.5.5 0 0 0 .886-.083z"/></svg></div><div class="hc-body"><strong>Pengajuan PKL Online</strong><span>Ajukan dan pantau status persetujuan</span></div><span class="hc-badge hc-badge-new">Aktif</span></div>
             <div class="hc"><div class="hc-icon" style="background:#fef3c7"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#f59e0b" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/></svg></div><div class="hc-body"><strong>Jurnal Harian Digital</strong><span>Catat kegiatan PKL dari mana saja</span></div><span class="hc-badge hc-badge-hot">Populer</span></div>
@@ -307,7 +310,7 @@
             <div class="hc"><div class="hc-icon" style="background:#dcfce7"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#16a34a" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39 63 63 0 0 0-2.837-.856z"/></svg></div><div class="hc-body"><strong>Sertifikat Digital</strong><span>QR code untuk validasi keaslian</span></div><span class="hc-badge hc-badge-new">Gratis</span></div>
             <div class="hc"><div class="hc-icon" style="background:#fdf2f8"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#ec4899" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1z"/></svg></div><div class="hc-body"><strong>Penilaian Terintegrasi</strong><span>Dari industri, guru, dan refleksi siswa</span></div><span class="hc-badge hc-badge-hot">Otomatis</span></div>
             <div class="hc"><div class="hc-icon" style="background:#f0fdfa"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#0d9488" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg></div><div class="hc-body"><strong>Data DU/DI Terpusat</strong><span>120+ perusahaan mitra sekolah</span></div><span class="hc-badge hc-badge-new">Lengkap</span></div>
-            <!-- Set 2 (duplikat untuk seamless) -->
+            <!-- Set 2 duplikat seamless -->
             <div class="hc"><div class="hc-icon" style="background:#e0f2fe"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855l-.452.18a.5.5 0 0 0-.082.887l.41.26 4.995 3.178 3.178 4.995.26.41a.5.5 0 0 0 .886-.083z"/></svg></div><div class="hc-body"><strong>Pengajuan PKL Online</strong><span>Ajukan dan pantau status persetujuan</span></div><span class="hc-badge hc-badge-new">Aktif</span></div>
             <div class="hc"><div class="hc-icon" style="background:#fef3c7"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#f59e0b" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/></svg></div><div class="hc-body"><strong>Jurnal Harian Digital</strong><span>Catat kegiatan PKL dari mana saja</span></div><span class="hc-badge hc-badge-hot">Populer</span></div>
             <div class="hc"><div class="hc-icon" style="background:#ede9fe"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#8b5cf6" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></div><div class="hc-body"><strong>Monitoring Pembimbing</strong><span>Laporan kunjungan industri terstruktur</span></div><span class="hc-badge hc-badge-fast">Real-time</span></div>
