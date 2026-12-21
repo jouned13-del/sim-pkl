@@ -492,19 +492,21 @@
           <span style="width:8px;height:8px;border-radius:50%;background:#0ea5e9;display:inline-block"></span>
           Status Pengajuan PKL
         </div>
-        <div style="display:flex;align-items:center;gap:20px">
-          <canvas id="pubDonut" width="130" height="130" style="flex-shrink:0"></canvas>
-          <div id="pubLegend" style="display:flex;flex-direction:column;gap:7px;flex:1"></div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
+          <canvas id="pubDonut" width="200" height="200"></canvas>
+          <div id="pubLegend" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"></div>
         </div>
       </div>
 
       <!-- Bar per jurusan — label di dalam/atas balok -->
       <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px">
-        <div style="font-size:.85rem;font-weight:700;color:#0f172a;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+        <div style="font-size:.85rem;font-weight:700;color:#0f172a;margin-bottom:4px;display:flex;align-items:center;gap:8px">
           <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block"></span>
-          Siswa per Program Keahlian
+          Data Per Jurusan
         </div>
-        <canvas id="pubBar" height="120"></canvas>
+        <div style="font-size:.7rem;color:#94a3b8;margin-bottom:12px">Total Siswa: <%= pubStats ? pubStats.students : 0 %></div>
+        <canvas id="pubBar" height="150"></canvas>
+        <div id="barLegend" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center"></div>
       </div>
 
     </div>
@@ -557,48 +559,115 @@ document.querySelectorAll('.pub-count').forEach(el=>{
   s.onload=function(){
     if(statusRaw.length){
       const dCtx=document.getElementById('pubDonut').getContext('2d');
-      new Chart(dCtx,{type:'doughnut',data:{
-        labels:statusRaw.map(x=>x.label),
-        datasets:[{data:statusRaw.map(x=>x.val),backgroundColor:statusRaw.map(x=>dColors[x.label]||'#94a3b8'),borderWidth:0,hoverOffset:4}]
-      },options:{cutout:'65%',plugins:{legend:{display:false}}}});
+      new Chart(dCtx,{
+        type:'doughnut',
+        data:{
+          labels:statusRaw.map(x=>x.label),
+          datasets:[{
+            data:statusRaw.map(x=>x.val),
+            backgroundColor:statusRaw.map(x=>dColors[x.label]||'#94a3b8'),
+            borderWidth:3,
+            borderColor:'#fff',
+            hoverOffset:4
+          }]
+        },
+        options:{
+          cutout:'68%',
+          plugins:{
+            legend:{display:false},
+            tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw} (${Math.round(ctx.raw/statusRaw.reduce((a,b)=>a+b.val,0)*100)}%)`}},
+          }
+        },
+        plugins:[{
+          id:'centerText',
+          afterDraw(chart){
+            const {ctx,chartArea:{top,bottom,left,right}}=chart;
+            const cx=(left+right)/2, cy=(top+bottom)/2;
+            const total=statusRaw.reduce((a,b)=>a+b.val,0);
+            if(!total)return;
+            const biggest=statusRaw.reduce((a,b)=>a.val>b.val?a:b);
+            const pct=Math.round(biggest.val/total*100);
+            ctx.save();
+            ctx.textAlign='center';
+            ctx.textBaseline='middle';
+            ctx.font='bold 22px Plus Jakarta Sans,sans-serif';
+            ctx.fillStyle=dColors[biggest.label]||'#0ea5e9';
+            ctx.fillText(pct+'%',cx,cy-8);
+            ctx.font='11px Plus Jakarta Sans,sans-serif';
+            ctx.fillStyle='#94a3b8';
+            ctx.fillText(biggest.label,cx,cy+12);
+            ctx.restore();
+          }
+        }]
+      });
       const leg=document.getElementById('pubLegend');
       statusRaw.forEach(x=>{
         const c=dColors[x.label]||'#94a3b8';
+        const total=statusRaw.reduce((a,b)=>a+b.val,0);
+        const pct=total?Math.round(x.val/total*100):0;
         leg.innerHTML+=`<div style="display:flex;align-items:center;gap:7px;font-size:.75rem;color:#374151">
-          <span style="width:9px;height:9px;border-radius:50%;background:${c};flex-shrink:0"></span>
-          <span style="font-weight:600">${x.val}</span> ${x.label}
+          <span style="width:10px;height:10px;border-radius:50%;background:${c};flex-shrink:0"></span>
+          <span style="font-weight:600">${x.val}</span> ${x.label} <span style="color:#94a3b8">(${pct}%)</span>
         </div>`;
       });
     } else {
-      document.getElementById('pubDonut').parentElement.innerHTML='<div style="color:#94a3b8;font-size:.8rem;text-align:center;padding:24px">Belum ada pengajuan.</div>';
+      document.getElementById('pubDonut').parentElement.innerHTML='<div style="text-align:center;padding:40px;color:#94a3b8;font-size:.8rem">Belum ada pengajuan.</div>';
     }
     if(deptRaw.length){
       const bCtx=document.getElementById('pubBar').getContext('2d');
-      // Perpendek nama jurusan
-      const shortName = n => n.length>12 ? n.split(' ').map(w=>w[0]).join('').toUpperCase() + ' ' + n.split(' ').slice(-1)[0] : n;
-      new Chart(bCtx,{type:'bar',data:{
-        labels:deptRaw.map(x=>shortName(x.dept)),
-        datasets:[{
-          label:'Siswa',
-          data:deptRaw.map(x=>x.cnt),
-          backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),
-          borderRadius:8,
-          borderSkipped:false,
-        }]
-      },options:{
-        plugins:{
-          legend:{display:false},
-          datalabels:{
-            anchor:'end', align:'start', color:'#fff',
-            font:{weight:'bold',size:11},
-            formatter:v=>v
+      new Chart(bCtx,{
+        type:'bar',
+        data:{
+          labels:deptRaw.map((_,i)=>''),  // kosong — nama di legend bawah
+          datasets:[{
+            label:'Siswa',
+            data:deptRaw.map(x=>x.cnt),
+            backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),
+            borderRadius:6,
+            borderSkipped:false,
+          }]
+        },
+        options:{
+          plugins:{
+            legend:{display:false},
+            tooltip:{callbacks:{
+              title:(items)=>deptRaw[items[0].dataIndex]?.dept||'',
+              label:ctx=>' '+ctx.raw+' siswa'
+            }},
+            datalabels:{display:false}
+          },
+          scales:{
+            y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},
+            x:{ticks:{display:false},grid:{display:false}}
           }
         },
-        scales:{
-          y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'},display:false},
-          x:{ticks:{font:{size:10},color:'#374151'},grid:{display:false}}
-        }
-      }});
+        plugins:[{
+          id:'topLabel',
+          afterDraw(chart){
+            const {ctx}=chart;
+            chart.data.datasets.forEach((ds,di)=>{
+              chart.getDatasetMeta(di).data.forEach((bar,i)=>{
+                const val=ds.data[i];
+                ctx.save();
+                ctx.textAlign='center';
+                ctx.textBaseline='bottom';
+                ctx.font='bold 11px Plus Jakarta Sans,sans-serif';
+                ctx.fillStyle='#374151';
+                ctx.fillText(val,bar.x,bar.y-3);
+                ctx.restore();
+              });
+            });
+          }
+        }]
+      });
+      // Legend nama lengkap di bawah
+      const barLeg=document.getElementById('barLegend');
+      deptRaw.forEach((d,i)=>{
+        barLeg.innerHTML+=`<div style="display:flex;align-items:center;gap:5px;font-size:.68rem;color:#374151">
+          <span style="width:10px;height:10px;border-radius:3px;background:${bColors[i%bColors.length]};flex-shrink:0;display:inline-block"></span>
+          ${d.dept}
+        </div>`;
+      });
     }
   };
   document.head.appendChild(s);
