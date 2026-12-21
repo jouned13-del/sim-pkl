@@ -27,7 +27,8 @@
   position:relative; overflow:hidden;
   border-bottom: 1px solid var(--border);
 }
-.hero-light .row { margin-bottom:0 !important; }
+.hero-light .container { padding-bottom:0; }
+.hero-light .row { margin-bottom:0 !important; align-items:center; }
 .hero-light .col-lg-6:first-child { padding-bottom:36px; }.hero-light::before {
   content:'';position:absolute;top:0;right:0;
   width:55%;height:100%;
@@ -93,25 +94,20 @@
 
 /* hero right — info cards stack */
 .hero-cards {
-  display:flex;flex-direction:column;gap:7px;
+  display:flex;flex-direction:column;gap:8px;
   position:relative;z-index:1;
-  padding:0 0 0 20px;
-  height:100%;
-  justify-content:center;
+  padding:0 0 36px 20px;
 }
 .hc {
   background:#fff;
   border-radius:14px;
-  padding:10px 14px;
-  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;
+  display:flex;align-items:center;gap:14px;
   box-shadow:0 1px 3px rgba(0,0,0,.06), 0 4px 20px rgba(14,165,233,.07);
   border-left:3px solid #e2e8f0;
-  transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  transition:transform .2s ease, box-shadow .2s ease;
 }
-.hc:hover {
-  transform:translateX(4px);
-  box-shadow:0 4px 24px rgba(14,165,233,.14);
-}
+.hc:hover { transform:translateX(4px); box-shadow:0 4px 24px rgba(14,165,233,.14); }
 .hc:nth-child(1){border-left-color:#0ea5e9;}
 .hc:nth-child(2){border-left-color:#f59e0b;}
 .hc:nth-child(3){border-left-color:#8b5cf6;}
@@ -119,15 +115,15 @@
 .hc:nth-child(5){border-left-color:#ec4899;}
 .hc:nth-child(6){border-left-color:#0d9488;}
 .hc-icon {
-  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  width:40px;height:40px;border-radius:10px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
 }
 .hc-body { flex:1; min-width:0; }
-.hc-body strong { display:block;font-size:.82rem;font-weight:700;color:var(--navy); }
-.hc-body span   { font-size:.73rem;color:var(--muted); }
+.hc-body strong { display:block;font-size:.87rem;font-weight:700;color:var(--navy); }
+.hc-body span   { font-size:.76rem;color:var(--muted); }
 .hc-badge {
   margin-left:auto;flex-shrink:0;
-  font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px;
+  font-size:.67rem;font-weight:700;padding:2px 9px;border-radius:100px;
 }
 .hc-badge-new  { background:#dcfce7;color:#15803d; }
 .hc-badge-hot  { background:#fef3c7;color:#b45309; }
@@ -269,7 +265,7 @@
 ══════════════════════════════ -->
 <div class="hero-light">
   <div class="container">
-    <div class="row align-items-stretch g-3 pb-0">
+    <div class="row align-items-center g-3 pb-0" style="overflow:hidden">
 
       <!-- LEFT -->
       <div class="col-lg-6" style="position:relative;z-index:1">
