@@ -149,11 +149,11 @@
 .sbar-label{font-size:.78rem;color:var(--muted);margin-top:6px;font-weight:500}
 
 /* ── TICKER ── */
-.ticker-wrap{background:#fff;border-bottom:1px solid var(--border);padding:10px 0;overflow:hidden}
-.ticker-track{display:flex;gap:40px;animation:ticker 28s linear infinite;width:max-content}
+.ticker-wrap{background:#0ea5e9;border-bottom:1px solid var(--border);padding:10px 0;overflow:hidden}
+.ticker-track{display:flex;gap:40px;animation:ticker 28s linear infinite;width:max-content;white-space:nowrap}
 .ticker-track:hover{animation-play-state:paused}
-.ticker-item{display:flex;align-items:center;gap:8px;white-space:nowrap;color:var(--muted);font-size:.82rem;font-weight:600}
-.ticker-dot{width:5px;height:5px;border-radius:50%;background:var(--p1);flex-shrink:0}
+.ticker-item{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#fff;font-size:.82rem;font-weight:600}
+.ticker-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.6);flex-shrink:0}
 @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* ── SECTION ── */
