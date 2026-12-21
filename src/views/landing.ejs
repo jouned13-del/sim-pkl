@@ -21,23 +21,16 @@
 .topbar .btn-primary { background:#0ea5e9; border-color:#0ea5e9; }
 
 /* ===== HERO SLIDE CARDS ===== */
-@keyframes slideUp {
-  0%   { transform: translateY(0); }
-  100% { transform: translateY(-50%); }
+.hc-slider { position:relative; overflow:hidden; }
+.hc-item {
+  transition: all .5s cubic-bezier(.4,0,.2,1);
+  opacity:.45; transform:scale(.92); transform-origin:right center;
+  pointer-events:none;
 }
-#heroCardsTrack { will-change: transform; }
-#heroCardsTrack:hover { animation-play-state: paused; }
-
-/* fade top/bottom */
-.col-lg-6 > div[style*="overflow:hidden"]::before,
-.col-lg-6 > div[style*="overflow:hidden"]::after {
-  content:'';position:absolute;left:0;right:0;height:60px;z-index:2;pointer-events:none;
-}
-.col-lg-6 > div[style*="overflow:hidden"]::before {
-  top:0;background:linear-gradient(to bottom, var(--hero-bg,#f0f4ff),transparent);
-}
-.col-lg-6 > div[style*="overflow:hidden"]::after {
-  bottom:0;background:linear-gradient(to top, var(--hero-bg,#f0f4ff),transparent);
+.hc-item.active {
+  opacity:1; transform:scale(1);
+  pointer-events:auto;
+  box-shadow: 0 8px 32px rgba(14,165,233,.12);
 }
 .hero-light {
   background: #fff;
@@ -303,35 +296,47 @@
         </div>
       </div>
 
-      <!-- RIGHT — sliding cards -->
-      <div class="col-lg-6 d-none d-lg-flex justify-content-center">
-        <div style="max-width:380px;width:100%;height:340px;overflow:hidden;position:relative">
-          <div id="heroCardsTrack" style="display:flex;flex-direction:column;gap:14px;position:absolute;width:100%;animation:slideUp 12s linear infinite">
-            <!-- Cards duplikat untuk seamless loop -->
-            <% const heroCards = [
-              {icon:'#0ea5e9',bg:'#e0f2fe',title:'Pengajuan PKL Online',sub:'Ajukan dan pantau status persetujuan',badge:'Aktif',badgeClass:'hc-badge-new',svg:'M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z'},
-              {icon:'#f59e0b',bg:'#fef3c7',title:'Jurnal Harian Digital',sub:'Catat kegiatan PKL dari mana saja',badge:'Populer',badgeClass:'hc-badge-hot',svg:'M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5'},
-              {icon:'#8b5cf6',bg:'#ede9fe',title:'Monitoring Pembimbing',sub:'Laporan kunjungan industri terstruktur',badge:'Real-time',badgeClass:'hc-badge-fast',svg:'M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6'},
-              {icon:'#16a34a',bg:'#dcfce7',title:'Sertifikat Digital',sub:'QR code untuk validasi keaslian',badge:'Gratis',badgeClass:'hc-badge-new',svg:'M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524z'},
-              {icon:'#0d9488',bg:'#f0fdfa',title:'Data DU/DI Terpusat',sub:'120+ perusahaan mitra sekolah',badge:'Lengkap',badgeClass:'hc-badge-new',svg:'M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6'},
-              {icon:'#ec4899',bg:'#fdf2f8',title:'Penilaian Terintegrasi',sub:'Dari industri, guru, dan refleksi siswa',badge:'Otomatis',badgeClass:'hc-badge-hot',svg:'M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1'},
-            ]; %>
-            <% for(let r=0;r<2;r++){ heroCards.forEach(c=>{ %>
-            <div class="hc" style="flex-shrink:0">
-              <div class="hc-icon" style="background:<%= c.bg %>">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="<%= c.icon %>" viewBox="0 0 16 16"><path d="<%= c.svg %>"/></svg>
-              </div>
-              <div class="hc-body">
-                <strong><%= c.title %></strong>
-                <span><%= c.sub %></span>
-              </div>
-              <span class="hc-badge <%= c.badgeClass %>"><%= c.badge %></span>
-            </div>
-            <% }) } %>
+      <!-- RIGHT — highlight card bergantian -->
+      <div class="col-lg-6 d-none d-lg-flex justify-content-center align-items-center">
+        <div class="hc-slider" style="max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px">
+          <div class="hc hc-item" data-idx="0">
+            <div class="hc-icon" style="background:#fdf2f8"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#ec4899" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1z"/></svg></div>
+            <div class="hc-body"><strong>Penilaian Terintegrasi</strong><span>Dari industri, guru, dan refleksi siswa</span></div>
+            <span class="hc-badge hc-badge-hot">Otomatis</span>
+          </div>
+          <div class="hc hc-item active" data-idx="1">
+            <div class="hc-icon" style="background:#e0f2fe"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26 4.995 3.178 3.178 4.995.26.41a.5.5 0 0 0 .886-.083z"/></svg></div>
+            <div class="hc-body"><strong>Pengajuan PKL Online</strong><span>Ajukan dan pantau status persetujuan</span></div>
+            <span class="hc-badge hc-badge-new">Aktif</span>
+          </div>
+          <div class="hc hc-item" data-idx="2">
+            <div class="hc-icon" style="background:#fef3c7"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#f59e0b" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/></svg></div>
+            <div class="hc-body"><strong>Jurnal Harian Digital</strong><span>Catat kegiatan PKL dari mana saja</span></div>
+            <span class="hc-badge hc-badge-hot">Populer</span>
+          </div>
+          <div class="hc hc-item" data-idx="3">
+            <div class="hc-icon" style="background:#ede9fe"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#8b5cf6" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg></div>
+            <div class="hc-body"><strong>Monitoring Pembimbing</strong><span>Laporan kunjungan industri terstruktur</span></div>
+            <span class="hc-badge hc-badge-fast">Real-time</span>
+          </div>
+          <div class="hc hc-item" data-idx="4">
+            <div class="hc-icon" style="background:#dcfce7"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#16a34a" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39 63 63 0 0 0-2.837-.856z"/></svg></div>
+            <div class="hc-body"><strong>Sertifikat Digital</strong><span>QR code untuk validasi keaslian</span></div>
+            <span class="hc-badge hc-badge-new">Gratis</span>
           </div>
         </div>
       </div>
 
+      <script>
+      (function(){
+        const items = document.querySelectorAll('.hc-item');
+        let cur = 1;
+        setInterval(()=>{
+          items.forEach(el=>el.classList.remove('active'));
+          cur = (cur+1) % items.length;
+          items[cur].classList.add('active');
+        }, 2000);
+      })();
     </div>
   </div>
 </div>
