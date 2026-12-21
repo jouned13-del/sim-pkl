@@ -615,15 +615,16 @@ document.querySelectorAll('.pub-count').forEach(el=>{
     }
     if(deptRaw.length){
       const bCtx=document.getElementById('pubBar').getContext('2d');
+      const total=deptRaw.reduce((a,b)=>a+b.cnt,0);
       new Chart(bCtx,{
         type:'bar',
         data:{
-          labels:deptRaw.map((_,i)=>''),  // kosong — nama di legend bawah
+          labels:deptRaw.map((_,i)=>''), // kosong, nama di legend bawah
           datasets:[{
             label:'Siswa',
             data:deptRaw.map(x=>x.cnt),
             backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),
-            borderRadius:6,
+            borderRadius:4,
             borderSkipped:false,
           }]
         },
@@ -634,12 +635,17 @@ document.querySelectorAll('.pub-count').forEach(el=>{
               title:(items)=>deptRaw[items[0].dataIndex]?.dept||'',
               label:ctx=>' '+ctx.raw+' siswa'
             }},
-            datalabels:{display:false}
           },
           scales:{
-            y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'}},
-            x:{ticks:{display:false},grid:{display:false}}
-          }
+            y:{
+              beginAtZero:true,
+              ticks:{font:{size:10},color:'#94a3b8'},
+              grid:{color:'#f1f5f9'},
+              border:{display:false}
+            },
+            x:{ticks:{display:false},grid:{display:false},border:{display:false}}
+          },
+          layout:{padding:{top:20}}
         },
         plugins:[{
           id:'topLabel',
@@ -660,11 +666,16 @@ document.querySelectorAll('.pub-count').forEach(el=>{
           }
         }]
       });
-      // Legend nama lengkap di bawah
+      // "Total Siswa: X" di bawah chart
+      const totalEl=document.createElement('div');
+      totalEl.style.cssText='text-align:center;font-size:.75rem;color:#64748b;margin-top:6px;margin-bottom:8px';
+      totalEl.textContent='Total Siswa : '+total;
+      document.getElementById('pubBar').after(totalEl);
+      // Legend nama lengkap jurusan
       const barLeg=document.getElementById('barLegend');
       deptRaw.forEach((d,i)=>{
-        barLeg.innerHTML+=`<div style="display:flex;align-items:center;gap:5px;font-size:.68rem;color:#374151">
-          <span style="width:10px;height:10px;border-radius:3px;background:${bColors[i%bColors.length]};flex-shrink:0;display:inline-block"></span>
+        barLeg.innerHTML+=`<div style="display:inline-flex;align-items:center;gap:5px;font-size:.68rem;color:#374151;white-space:nowrap">
+          <span style="width:11px;height:11px;border-radius:2px;background:${bColors[i%bColors.length]};flex-shrink:0;display:inline-block"></span>
           ${d.dept}
         </div>`;
       });
