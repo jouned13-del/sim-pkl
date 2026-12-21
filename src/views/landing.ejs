@@ -93,7 +93,7 @@
 
 /* hero right — info cards stack */
 .hero-cards {
-  display:flex;flex-direction:column;gap:10px;
+  display:flex;flex-direction:column;gap:7px;
   position:relative;z-index:1;
   padding:0 0 0 20px;
   height:100%;
@@ -102,8 +102,8 @@
 .hc {
   background:#fff;
   border-radius:14px;
-  padding:16px 20px;
-  display:flex;align-items:center;gap:16px;
+  padding:10px 14px;
+  display:flex;align-items:center;gap:12px;
   box-shadow:0 1px 3px rgba(0,0,0,.06), 0 4px 20px rgba(14,165,233,.07);
   border-left:3px solid #e2e8f0;
   transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
@@ -117,16 +117,17 @@
 .hc:nth-child(3){border-left-color:#8b5cf6;}
 .hc:nth-child(4){border-left-color:#16a34a;}
 .hc:nth-child(5){border-left-color:#ec4899;}
+.hc:nth-child(6){border-left-color:#0d9488;}
 .hc-icon {
-  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
 }
 .hc-body { flex:1; min-width:0; }
-.hc-body strong { display:block;font-size:.92rem;font-weight:700;color:var(--navy); }
-.hc-body span   { font-size:.79rem;color:var(--muted); }
+.hc-body strong { display:block;font-size:.82rem;font-weight:700;color:var(--navy); }
+.hc-body span   { font-size:.73rem;color:var(--muted); }
 .hc-badge {
   margin-left:auto;flex-shrink:0;
-  font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:100px;
+  font-size:.65rem;font-weight:700;padding:2px 8px;border-radius:100px;
 }
 .hc-badge-new  { background:#dcfce7;color:#15803d; }
 .hc-badge-hot  { background:#fef3c7;color:#b45309; }
@@ -344,13 +345,23 @@
           </div>
           <div class="hc">
             <div class="hc-icon" style="background:#fdf2f8">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="#ec4899" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1z"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#ec4899" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1z"/></svg>
             </div>
             <div class="hc-body">
               <strong>Penilaian Terintegrasi</strong>
               <span>Dari industri, guru, dan refleksi siswa</span>
             </div>
             <span class="hc-badge hc-badge-hot">Otomatis</span>
+          </div>
+          <div class="hc">
+            <div class="hc-icon" style="background:#f0fdfa">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="#0d9488" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+            </div>
+            <div class="hc-body">
+              <strong>Data DU/DI Terpusat</strong>
+              <span>120+ perusahaan mitra sekolah</span>
+            </div>
+            <span class="hc-badge hc-badge-new">Lengkap</span>
           </div>
         </div>
       </div>
