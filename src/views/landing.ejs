@@ -420,57 +420,91 @@
       <p class="sec-sub mx-auto mt-2">Data langsung dari sistem — diperbarui setiap saat.</p>
     </div>
 
-    <!-- 6 stat cards -->
+    <!-- 6 stat cards — redesign modern -->
     <% if(pubStats){ %>
-    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:40px" class="reveal">
-      <div style="background:#f0f9ff;border:1.5px solid #bae6fd;border-radius:16px;padding:22px 16px;text-align:center">
-        <div style="font-size:2rem;font-weight:800;color:#0ea5e9;line-height:1" class="pub-count" data-t="<%= pubStats.students %>">0</div>
-        <div style="font-size:.72rem;color:#0369a1;font-weight:600;margin-top:6px">Total Siswa PKL</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:36px" class="reveal">
+
+      <!-- Card 1: Total Siswa — featured large -->
+      <div style="background:linear-gradient(135deg,#0ea5e9,#2563eb);border-radius:20px;padding:24px 28px;color:#fff;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:8px">Total Siswa PKL</div>
+        <div style="font-size:2.8rem;font-weight:800;line-height:1" class="pub-count" data-t="<%= pubStats.students %>">0</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.65);margin-top:6px">Terdaftar dalam sistem</div>
       </div>
-      <div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:16px;padding:22px 16px;text-align:center">
-        <div style="font-size:2rem;font-weight:800;color:#16a34a;line-height:1" class="pub-count" data-t="<%= pubStats.approved %>">0</div>
-        <div style="font-size:.72rem;color:#15803d;font-weight:600;margin-top:6px">Sudah Mengajukan</div>
+
+      <!-- Card 2: Sudah Mengajukan -->
+      <div style="background:linear-gradient(135deg,#22c55e,#16a34a);border-radius:20px;padding:24px 28px;color:#fff;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:8px">Sudah Mengajukan</div>
+        <div style="font-size:2.8rem;font-weight:800;line-height:1" class="pub-count" data-t="<%= pubStats.approved %>">0</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.65);margin-top:6px">Pengajuan disetujui</div>
       </div>
-      <div style="background:#fefce8;border:1.5px solid #fde68a;border-radius:16px;padding:22px 16px;text-align:center">
-        <div style="font-size:2rem;font-weight:800;color:#ca8a04;line-height:1" class="pub-count" data-t="<%= pubStats.apps - pubStats.approved %>">0</div>
-        <div style="font-size:.72rem;color:#a16207;font-weight:600;margin-top:6px">Proses Verifikasi</div>
+
+      <!-- Card 3: Proses Verifikasi -->
+      <div style="background:linear-gradient(135deg,#f59e0b,#d97706);border-radius:20px;padding:24px 28px;color:#fff;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-20px;right:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.1)"></div>
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:8px">Proses Verifikasi</div>
+        <div style="font-size:2.8rem;font-weight:800;line-height:1" class="pub-count" data-t="<%= pubStats.apps - pubStats.approved %>">0</div>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.65);margin-top:6px">Menunggu persetujuan</div>
       </div>
-      <div style="background:#fdf4ff;border:1.5px solid #e9d5ff;border-radius:16px;padding:22px 16px;text-align:center">
-        <div style="font-size:2rem;font-weight:800;color:#9333ea;line-height:1" class="pub-count" data-t="<%= pubStats.companies %>">0</div>
-        <div style="font-size:.72rem;color:#7e22ce;font-weight:600;margin-top:6px">Dunia Industri</div>
+
+      <!-- Card 4: DU/DI -->
+      <div style="background:#fff;border:1.5px solid #e9d5ff;border-radius:20px;padding:20px 24px;display:flex;align-items:center;gap:16px">
+        <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#9333ea,#7c3aed);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="white" viewBox="0 0 16 16"><path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10m0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6"/></svg>
+        </div>
+        <div>
+          <div style="font-size:1.9rem;font-weight:800;color:#9333ea;line-height:1" class="pub-count" data-t="<%= pubStats.companies %>">0</div>
+          <div style="font-size:.72rem;color:#7e22ce;font-weight:600;margin-top:3px">Dunia Industri</div>
+        </div>
       </div>
-      <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:16px;padding:22px 16px;text-align:center">
-        <div style="font-size:2rem;font-weight:800;color:#ea580c;line-height:1" class="pub-count" data-t="<%= pubStats.certs %>">0</div>
-        <div style="font-size:.72rem;color:#c2410c;font-weight:600;margin-top:6px">Sertifikat Terbit</div>
+
+      <!-- Card 5: Sertifikat -->
+      <div style="background:#fff;border:1.5px solid #fed7aa;border-radius:20px;padding:20px 24px;display:flex;align-items:center;gap:16px">
+        <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ea580c,#c2410c);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="white" viewBox="0 0 16 16"><path d="M5.338 1.59a61 61 0 0 0-2.837.856.48.48 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533a1 1 0 0 0 .201 0q.114-.034.294-.118c.24-.113.547-.29.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39 63 63 0 0 0-2.837-.856C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524z"/><path d="M10.854 5.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 7.793l2.646-2.647a.5.5 0 0 1 .708 0"/></svg>
+        </div>
+        <div>
+          <div style="font-size:1.9rem;font-weight:800;color:#ea580c;line-height:1" class="pub-count" data-t="<%= pubStats.certs %>">0</div>
+          <div style="font-size:.72rem;color:#c2410c;font-weight:600;margin-top:3px">Sertifikat Diterbitkan</div>
+        </div>
       </div>
-      <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:16px;padding:22px 16px;text-align:center">
-        <div style="font-size:2rem;font-weight:800;color:#2563eb;line-height:1" class="pub-count" data-t="<%= pubStats.depts %>">0</div>
-        <div style="font-size:.72rem;color:#1d4ed8;font-weight:600;margin-top:6px">Program Keahlian</div>
+
+      <!-- Card 6: Program Keahlian -->
+      <div style="background:#fff;border:1.5px solid #bfdbfe;border-radius:20px;padding:20px 24px;display:flex;align-items:center;gap:16px">
+        <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="white" viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5zm8 0A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5zm-8 8A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5zm8 0A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5z"/></svg>
+        </div>
+        <div>
+          <div style="font-size:1.9rem;font-weight:800;color:#2563eb;line-height:1" class="pub-count" data-t="<%= pubStats.depts %>">0</div>
+          <div style="font-size:.72rem;color:#1d4ed8;font-weight:600;margin-top:3px">Program Keahlian</div>
+        </div>
       </div>
+
     </div>
 
     <!-- Chart row -->
-    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:20px" class="reveal d2">
+    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:20px" class="reveal d2">
 
-      <!-- Donut status pengajuan -->
+      <!-- Donut status pengajuan — lebih kecil proporsional -->
       <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px">
         <div style="font-size:.85rem;font-weight:700;color:#0f172a;margin-bottom:16px;display:flex;align-items:center;gap:8px">
           <span style="width:8px;height:8px;border-radius:50%;background:#0ea5e9;display:inline-block"></span>
           Status Pengajuan PKL
         </div>
-        <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
-          <canvas id="pubDonut" width="160" height="160" style="flex-shrink:0"></canvas>
-          <div id="pubLegend" style="display:flex;flex-direction:column;gap:8px;flex:1"></div>
+        <div style="display:flex;align-items:center;gap:20px">
+          <canvas id="pubDonut" width="130" height="130" style="flex-shrink:0"></canvas>
+          <div id="pubLegend" style="display:flex;flex-direction:column;gap:7px;flex:1"></div>
         </div>
       </div>
 
-      <!-- Bar per jurusan -->
+      <!-- Bar per jurusan — label di dalam/atas balok -->
       <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px">
         <div style="font-size:.85rem;font-weight:700;color:#0f172a;margin-bottom:16px;display:flex;align-items:center;gap:8px">
           <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block"></span>
-          Data Siswa per Program Keahlian
+          Siswa per Program Keahlian
         </div>
-        <canvas id="pubBar" height="130"></canvas>
+        <canvas id="pubBar" height="120"></canvas>
       </div>
 
     </div>
@@ -540,10 +574,31 @@ document.querySelectorAll('.pub-count').forEach(el=>{
     }
     if(deptRaw.length){
       const bCtx=document.getElementById('pubBar').getContext('2d');
+      // Perpendek nama jurusan
+      const shortName = n => n.length>12 ? n.split(' ').map(w=>w[0]).join('').toUpperCase() + ' ' + n.split(' ').slice(-1)[0] : n;
       new Chart(bCtx,{type:'bar',data:{
-        labels:deptRaw.map(x=>x.dept.length>14?x.dept.substr(0,14)+'…':x.dept),
-        datasets:[{label:'Siswa',data:deptRaw.map(x=>x.cnt),backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),borderRadius:6,borderSkipped:false}]
-      },options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1,font:{size:10}},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+        labels:deptRaw.map(x=>shortName(x.dept)),
+        datasets:[{
+          label:'Siswa',
+          data:deptRaw.map(x=>x.cnt),
+          backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),
+          borderRadius:8,
+          borderSkipped:false,
+        }]
+      },options:{
+        plugins:{
+          legend:{display:false},
+          datalabels:{
+            anchor:'end', align:'start', color:'#fff',
+            font:{weight:'bold',size:11},
+            formatter:v=>v
+          }
+        },
+        scales:{
+          y:{beginAtZero:true,ticks:{font:{size:10}},grid:{color:'#f1f5f9'},display:false},
+          x:{ticks:{font:{size:10},color:'#374151'},grid:{display:false}}
+        }
+      }});
     }
   };
   document.head.appendChild(s);
