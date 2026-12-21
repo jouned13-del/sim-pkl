@@ -28,8 +28,8 @@
   border-bottom: 1px solid var(--border);
 }
 .hero-light .container { padding-bottom:0; }
-.hero-light .row { margin-bottom:0 !important; align-items:center; }
-.hero-light .col-lg-6:first-child { padding-bottom:36px; }.hero-light::before {
+.hero-light .row { margin-bottom:0 !important; align-items:stretch; }
+.hero-light .col-lg-6:first-child { display:flex; flex-direction:column; justify-content:center; padding-bottom:36px; }.hero-light::before {
   content:'';position:absolute;top:0;right:0;
   width:55%;height:100%;
   background: linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 60%,#bae6fd 100%);
@@ -96,7 +96,7 @@
 .hero-cards {
   display:flex;flex-direction:column;gap:8px;
   position:relative;z-index:1;
-  padding:0 0 36px 20px;
+  padding:36px 0 36px 20px;
 }
 .hc {
   background:#fff;
