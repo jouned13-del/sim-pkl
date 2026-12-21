@@ -378,10 +378,10 @@
 <div class="stat-light">
   <div class="container">
     <div class="sbar-row">
-      <div class="sbar-item"><div class="sbar-num count-anim" data-t="120">0+</div><div class="sbar-label">Mitra DU/DI</div></div>
-      <div class="sbar-item"><div class="sbar-num count-anim" data-t="800">0+</div><div class="sbar-label">Siswa Aktif PKL</div></div>
-      <div class="sbar-item"><div class="sbar-num count-anim" data-t="950">0+</div><div class="sbar-label">Sertifikat Diterbitkan</div></div>
-      <div class="sbar-item"><div class="sbar-num count-anim" data-t="8">0</div><div class="sbar-label">Program Keahlian</div></div>
+      <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.companies : 120 %>">0+</div><div class="sbar-label">Mitra DU/DI</div></div>
+      <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.students : 0 %>">0+</div><div class="sbar-label">Siswa Aktif PKL</div></div>
+      <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.certs : 0 %>">0+</div><div class="sbar-label">Sertifikat Diterbitkan</div></div>
+      <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.depts : 0 %>"><%= pubStats ? pubStats.depts : 0 %></div><div class="sbar-label">Program Keahlian</div></div>
     </div>
   </div>
 </div>
