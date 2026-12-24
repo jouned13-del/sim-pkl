@@ -25,17 +25,14 @@
 
   <!-- TAB NAVIGATION -->
   <% const activeTab = query.tab || 'umum'; %>
-  <div style="display:flex;gap:4px;border-bottom:2px solid #e2e8f0;margin-bottom:24px">
-    <a href="/settings?tab=umum" style="padding:10px 20px;font-size:.85rem;font-weight:600;text-decoration:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent;margin-bottom:-2px;
-      <%= activeTab==='umum' ? 'background:#f0f9ff;color:#0ea5e9;border-bottom-color:#0ea5e9' : 'color:#64748b' %>">
+  <div style="display:flex;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:24px;overflow-x:auto">
+    <a href="/settings?tab=umum" style="padding:10px 24px;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;color:<%= activeTab==='umum' ? '#0ea5e9' : '#64748b' %>;border-bottom-color:<%= activeTab==='umum' ? '#0ea5e9' : 'transparent' %>;background:<%= activeTab==='umum' ? '#f0f9ff' : 'transparent' %>">
       ⚙️ Umum
     </a>
-    <a href="/settings?tab=navbar" style="padding:10px 20px;font-size:.85rem;font-weight:600;text-decoration:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent;margin-bottom:-2px;
-      <%= activeTab==='navbar' ? 'background:#f0f9ff;color:#0ea5e9;border-bottom-color:#0ea5e9' : 'color:#64748b' %>">
+    <a href="/settings?tab=navbar" style="padding:10px 24px;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;color:<%= activeTab==='navbar' ? '#0ea5e9' : '#64748b' %>;border-bottom-color:<%= activeTab==='navbar' ? '#0ea5e9' : 'transparent' %>;background:<%= activeTab==='navbar' ? '#f0f9ff' : 'transparent' %>">
       🔗 Menu Navbar
     </a>
-    <a href="/settings?tab=landing" style="padding:10px 20px;font-size:.85rem;font-weight:600;text-decoration:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent;margin-bottom:-2px;
-      <%= activeTab==='landing' ? 'background:#f0f9ff;color:#0ea5e9;border-bottom-color:#0ea5e9' : 'color:#64748b' %>">
+    <a href="/settings?tab=landing" style="padding:10px 24px;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;color:<%= activeTab==='landing' ? '#0ea5e9' : '#64748b' %>;border-bottom-color:<%= activeTab==='landing' ? '#0ea5e9' : 'transparent' %>;background:<%= activeTab==='landing' ? '#f0f9ff' : 'transparent' %>">
       🏠 CMS Landing
     </a>
   </div>
@@ -207,13 +204,13 @@
 
   <!-- ===== TAB: MENU NAVBAR ===== -->
   <% if(activeTab === 'navbar') { %>
-  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:20px;align-items:start">
+  <div style="display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start">
 
     <!-- Form tambah menu -->
-    <div class="cp">
+    <div class="cp" style="position:sticky;top:20px">
       <div class="cp-head"><span class="cp-title">Tambah Menu Baru</span></div>
       <div style="padding:20px">
-        <form method="post" action="/admin/nav?redirect=/settings?tab=navbar">
+        <form method="post" action="/admin/nav?redirect=/settings%3Ftab%3Dnavbar">
           <div class="f-row">
             <label class="fl">Label</label>
             <input class="fi" name="label" required placeholder="Contoh: Beranda">
@@ -225,7 +222,7 @@
           <div class="f-row">
             <label class="fl">Parent (sub-menu dari)</label>
             <select class="fi" name="parent_id">
-              <option value="">— Tidak ada (menu utama) —</option>
+              <option value="">— Menu Utama —</option>
               <% (navMenus||[]).filter(m=>!m.parent_id).forEach(m=>{ %>
                 <option value="<%= m.id %>"><%= m.label %></option>
               <% }) %>
@@ -256,42 +253,53 @@
            const childMenus = allNavMenus.filter(m=>m.parent_id);
         %>
         <% if(!allNavMenus.length){ %>
-          <p style="color:#94a3b8;text-align:center">Belum ada menu.</p>
+          <p style="color:#94a3b8;text-align:center;padding:20px 0">Belum ada menu.</p>
         <% } %>
         <% rootMenus.forEach(menu=>{ %>
-        <div style="border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;overflow:hidden">
-          <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc">
-            <span style="font-size:.8rem;font-weight:700;flex:1"><%= menu.label %></span>
-            <span style="font-size:.72rem;color:#64748b;background:#e2e8f0;padding:2px 8px;border-radius:6px"><%= menu.url %></span>
-            <span style="font-size:.7rem;padding:2px 8px;border-radius:6px;<%= menu.is_active ? 'background:#dcfce7;color:#15803d' : 'background:#fee2e2;color:#dc2626' %>">
+        <div style="border:1px solid #e2e8f0;border-radius:12px;margin-bottom:12px;overflow:hidden">
+          <!-- Header menu utama -->
+          <div style="background:#f8fafc;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:.85rem;font-weight:700;color:#0f172a;flex:1;min-width:100px"><%= menu.label %></span>
+            <span style="font-size:.72rem;color:#64748b;background:#e2e8f0;padding:2px 8px;border-radius:6px;font-family:monospace"><%= menu.url %></span>
+            <span style="font-size:.7rem;padding:2px 8px;border-radius:6px;font-weight:600;<%= menu.is_active ? 'background:#dcfce7;color:#15803d' : 'background:#fee2e2;color:#dc2626' %>">
               <%= menu.is_active ? 'Aktif' : 'Nonaktif' %>
             </span>
-            <form method="post" action="/admin/nav/<%= menu.id %>/toggle?redirect=/settings?tab=navbar" style="display:inline">
-              <button type="submit" style="background:none;border:1px solid #e2e8f0;border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer">
+            <form method="post" action="/admin/nav/<%= menu.id %>/toggle?redirect=/settings%3Ftab%3Dnavbar" style="display:inline">
+              <button type="submit" style="border:1px solid #cbd5e1;border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;background:#fff;color:#475569">
                 <%= menu.is_active ? 'Nonaktifkan' : 'Aktifkan' %>
               </button>
             </form>
-            <form method="post" action="/admin/nav/<%= menu.id %>/delete?redirect=/settings?tab=navbar" style="display:inline"
+            <form method="post" action="/admin/nav/<%= menu.id %>/delete?redirect=/settings%3Ftab%3Dnavbar" style="display:inline"
               onsubmit="return confirm('Hapus menu <%= menu.label %>?')">
-              <button type="submit" style="background:none;border:1px solid #fca5a5;border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer;color:#dc2626">Hapus</button>
+              <button type="submit" style="border:1px solid #fca5a5;border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;background:#fff;color:#dc2626">Hapus</button>
             </form>
           </div>
           <!-- Edit inline -->
-          <form method="post" action="/admin/nav/<%= menu.id %>/update?redirect=/settings?tab=navbar" style="padding:10px 14px;border-top:1px solid #f1f5f9;display:flex;gap:8px;flex-wrap:wrap">
-            <input style="flex:1;min-width:100px;border:1px solid #e2e8f0;border-radius:6px;padding:5px 10px;font-size:.8rem" name="label" value="<%= menu.label %>" placeholder="Label">
-            <input style="flex:1;min-width:100px;border:1px solid #e2e8f0;border-radius:6px;padding:5px 10px;font-size:.8rem" name="url" value="<%= menu.url %>" placeholder="URL">
-            <input style="width:60px;border:1px solid #e2e8f0;border-radius:6px;padding:5px 8px;font-size:.8rem" name="sort_order" type="number" value="<%= menu.sort_order %>">
-            <button type="submit" style="background:#0ea5e9;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:.78rem;cursor:pointer">Simpan</button>
+          <form method="post" action="/admin/nav/<%= menu.id %>/update?redirect=/settings%3Ftab%3Dnavbar"
+            style="padding:12px 16px;border-top:1px solid #f1f5f9;display:grid;grid-template-columns:1fr 1fr 80px auto;gap:8px;align-items:end">
+            <div>
+              <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:4px">Label</label>
+              <input style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:.82rem" name="label" value="<%= menu.label %>">
+            </div>
+            <div>
+              <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:4px">URL</label>
+              <input style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:.82rem" name="url" value="<%= menu.url %>">
+            </div>
+            <div>
+              <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:4px">Urutan</label>
+              <input style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-size:.82rem" name="sort_order" type="number" value="<%= menu.sort_order %>">
+            </div>
+            <button type="submit" style="background:#0ea5e9;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap">Simpan</button>
           </form>
           <!-- Sub menu -->
           <% childMenus.filter(c=>c.parent_id===menu.id).forEach(child=>{ %>
-          <div style="margin-left:20px;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;padding:8px 14px">
-            <span style="color:#94a3b8;font-size:.7rem">↳</span>
-            <span style="font-size:.78rem;flex:1"><%= child.label %></span>
-            <span style="font-size:.72rem;color:#64748b"><%= child.url %></span>
-            <form method="post" action="/admin/nav/<%= child.id %>/delete?redirect=/settings?tab=navbar" style="display:inline"
-              onsubmit="return confirm('Hapus?')">
-              <button type="submit" style="background:none;border:1px solid #fca5a5;border-radius:6px;padding:2px 8px;font-size:.7rem;cursor:pointer;color:#dc2626">Hapus</button>
+          <div style="border-top:1px dashed #f1f5f9;padding:8px 16px 8px 36px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fafafa">
+            <span style="color:#94a3b8;font-size:.8rem">↳</span>
+            <span style="font-size:.8rem;color:#475569;flex:1"><%= child.label %></span>
+            <span style="font-size:.72rem;color:#94a3b8;font-family:monospace"><%= child.url %></span>
+            <form method="post" action="/admin/nav/<%= child.id %>/delete?redirect=/settings%3Ftab%3Dnavbar" style="display:inline"
+              onsubmit="return confirm('Hapus sub-menu <%= child.label %>?')">
+              <button type="submit" style="border:1px solid #fca5a5;border-radius:6px;padding:2px 10px;font-size:.72rem;cursor:pointer;background:#fff;color:#dc2626">Hapus</button>
             </form>
           </div>
           <% }) %>
@@ -352,7 +360,6 @@
         </div>
         <% }) %>
       </div>
-    </div>
 
     <!-- CTA -->
     <div class="cp" style="margin-bottom:20px">
