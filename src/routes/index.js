@@ -142,7 +142,7 @@ r.post('/assessment',         auth.requireAuth,
 r.post('/assessment/final',   auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), asc.calcFinal);
 
-// SSO Absensi — redirect dengan token
+// SSO Absensi — redirect dengan token langsung ke frontend presensiku
 r.get('/absensi-sso', auth.requireAuth, async (req, res, next) => {
   try {
     const user   = req.session.user;
@@ -155,14 +155,17 @@ r.get('/absensi-sso', auth.requireAuth, async (req, res, next) => {
       try {
         const [s] = await db.query('SELECT nisn FROM students WHERE user_id=?', [user.id]);
         if (s && s.nisn) absensiUsername = s.nisn;
-      } catch (_) { /* pakai username jika gagal ambil NISN */ }
+      } catch (_) {}
     }
 
     const payload = { id: user.id, username: absensiUsername, role: user.role, ts: Date.now() };
     const token   = Buffer.from(JSON.stringify(payload)).toString('base64');
     const sig     = crypto.createHmac('sha256', secret).update(token).digest('hex');
     const absensiUrl = process.env.ABSENSI_URL || 'https://absen.smkn1kras.sch.id';
-    res.redirect(`${absensiUrl}/api/sso/login?token=${token}&sig=${sig}&from=sim-pkl`);
+
+    // Redirect langsung ke halaman SSO frontend, bukan ke API backend
+    // Frontend /sso akan hit API /api/sso/validate untuk dapat JWT
+    res.redirect(`${absensiUrl}/sso?token=${token}&sig=${sig}&from=sim-pkl`);
   } catch (e) { next(e); }
 });
 
