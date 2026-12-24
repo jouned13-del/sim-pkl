@@ -671,8 +671,10 @@ document.querySelectorAll('.pub-count').forEach(el=>{
             label:'Siswa',
             data:deptRaw.map(x=>x.cnt),
             backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),
-            borderRadius:4,
+            borderRadius:6,
             borderSkipped:false,
+            maxBarThickness:60,
+            barThickness:'flex',
           }]
         },
         options:{
