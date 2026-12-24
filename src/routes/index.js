@@ -151,7 +151,7 @@ r.get('/absensi-sso', auth.requireAuth, async (req, res) => {
     const token    = Buffer.from(JSON.stringify(payload)).toString('base64');
     const sig      = crypto.createHmac('sha256', secret).update(token).digest('hex');
     const absensiUrl = process.env.ABSENSI_URL || 'https://absensi.smkn1kras.sch.id';
-    res.redirect(`${absensiUrl}/sso/login?token=${token}&sig=${sig}&from=sim-pkl`);
+    res.redirect(`${absensiUrl}/api/sso/login?token=${token}&sig=${sig}&from=sim-pkl`);
   } catch (e) { next(e); }
 });
 
