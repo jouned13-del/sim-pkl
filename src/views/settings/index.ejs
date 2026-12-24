@@ -1,4 +1,3 @@
-<%- include('../partials/header-app') %>
 
 <!-- Form hapus logo — di LUAR semua form lain, hidden -->
 <form method="post" action="/settings/logo/logo/delete" id="fDelLogo" style="display:none"></form>
@@ -14,11 +13,35 @@
 <div class="app-body">
   <div class="page-hdr">
     <h1>Pengaturan Aplikasi</h1>
-    <p>Ubah nama aplikasi, logo, warna, dan informasi sekolah.</p>
+    <p>Kelola nama, logo, menu navbar, dan konten landing page.</p>
   </div>
 
+  <!-- Alert notifikasi -->
   <% if(query.ok==='general'){ %><div class="alert-ok" style="margin-bottom:16px">✓ Pengaturan berhasil disimpan & diterapkan.</div><% } %>
-  <% if(query.ok==='logo'){    %><div class="alert-ok" style="margin-bottom:16px">✓ Logo berhasil diperbarui.</div><% } %>  <% if(query.ok==='deleted'){ %><div class="alert-ok" style="margin-bottom:16px">✓ Logo berhasil dihapus.</div><% } %>
+  <% if(query.ok==='logo'){    %><div class="alert-ok" style="margin-bottom:16px">✓ Logo berhasil diperbarui.</div><% } %>
+  <% if(query.ok==='deleted'){ %><div class="alert-ok" style="margin-bottom:16px">✓ Logo berhasil dihapus.</div><% } %>
+  <% if(query.ok==='nav'){     %><div class="alert-ok" style="margin-bottom:16px">✓ Menu navbar berhasil disimpan.</div><% } %>
+  <% if(query.ok==='landing'){ %><div class="alert-ok" style="margin-bottom:16px">✓ Konten landing page berhasil disimpan.</div><% } %>
+
+  <!-- TAB NAVIGATION -->
+  <% const activeTab = query.tab || 'umum'; %>
+  <div style="display:flex;gap:4px;border-bottom:2px solid #e2e8f0;margin-bottom:24px">
+    <a href="/settings?tab=umum" style="padding:10px 20px;font-size:.85rem;font-weight:600;text-decoration:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent;margin-bottom:-2px;
+      <%= activeTab==='umum' ? 'background:#f0f9ff;color:#0ea5e9;border-bottom-color:#0ea5e9' : 'color:#64748b' %>">
+      ⚙️ Umum
+    </a>
+    <a href="/settings?tab=navbar" style="padding:10px 20px;font-size:.85rem;font-weight:600;text-decoration:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent;margin-bottom:-2px;
+      <%= activeTab==='navbar' ? 'background:#f0f9ff;color:#0ea5e9;border-bottom-color:#0ea5e9' : 'color:#64748b' %>">
+      🔗 Menu Navbar
+    </a>
+    <a href="/settings?tab=landing" style="padding:10px 20px;font-size:.85rem;font-weight:600;text-decoration:none;border-radius:8px 8px 0 0;border-bottom:2px solid transparent;margin-bottom:-2px;
+      <%= activeTab==='landing' ? 'background:#f0f9ff;color:#0ea5e9;border-bottom-color:#0ea5e9' : 'color:#64748b' %>">
+      🏠 CMS Landing
+    </a>
+  </div>
+
+  <!-- ===== TAB: UMUM ===== -->
+  <% if(activeTab === 'umum') { %>
 
   <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px">
     <span style="font-size:.82rem;color:#92400e">
@@ -40,11 +63,7 @@
       <div class="cp">
         <div class="cp-head"><span class="cp-title">Logo & Ikon Aplikasi</span></div>
         <div style="padding:20px">
-
-          <!-- Preview -->
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
-
-            <!-- Logo utama -->
             <div style="text-align:center">
               <div style="font-size:.7rem;font-weight:600;color:#94a3b8;text-transform:uppercase;margin-bottom:8px">Logo Utama</div>
               <div style="height:100px;border:2px dashed #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f8fafc;margin-bottom:10px;overflow:hidden">
@@ -56,13 +75,9 @@
               </div>
               <% if(s.logo_path){ %>
                 <button type="button" class="ab ab-del" style="font-size:.72rem;padding:5px 14px"
-                  onclick="if(confirm('Hapus logo?')) document.getElementById('fDelLogo').submit()">
-                  🗑 Hapus Logo
-                </button>
+                  onclick="if(confirm('Hapus logo?')) document.getElementById('fDelLogo').submit()">🗑 Hapus Logo</button>
               <% } %>
             </div>
-
-            <!-- Favicon -->
             <div style="text-align:center">
               <div style="font-size:.7rem;font-weight:600;color:#94a3b8;text-transform:uppercase;margin-bottom:8px">Favicon / Ikon</div>
               <div style="height:100px;border:2px dashed #e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#f8fafc;margin-bottom:10px;overflow:hidden">
@@ -74,29 +89,21 @@
               </div>
               <% if(s.logo_favicon){ %>
                 <button type="button" class="ab ab-del" style="font-size:.72rem;padding:5px 14px"
-                  onclick="if(confirm('Hapus favicon?')) document.getElementById('fDelFav').submit()">
-                  🗑 Hapus Favicon
-                </button>
+                  onclick="if(confirm('Hapus favicon?')) document.getElementById('fDelFav').submit()">🗑 Hapus Favicon</button>
               <% } %>
             </div>
-
-          </div><!-- /preview grid -->
-
-          <!-- Form upload -->
+          </div>
           <form method="post" action="/settings/logo" enctype="multipart/form-data">
             <div class="f-row">
               <label class="fl">Upload Logo Baru <span style="color:#94a3b8;font-weight:400">(PNG/JPG/SVG, maks 2MB)</span></label>
-              <input type="file" name="logo" accept="image/*" class="fi" style="padding:7px"
-                onchange="previewImg(this,'logoPreview')">
+              <input type="file" name="logo" accept="image/*" class="fi" style="padding:7px" onchange="previewImg(this,'logoPreview')">
             </div>
             <div class="f-row" style="margin-bottom:20px">
               <label class="fl">Upload Favicon <span style="color:#94a3b8;font-weight:400">(PNG/ICO, maks 2MB)</span></label>
-              <input type="file" name="favicon" accept="image/*" class="fi" style="padding:7px"
-                onchange="previewImg(this,'faviconPreview')">
+              <input type="file" name="favicon" accept="image/*" class="fi" style="padding:7px" onchange="previewImg(this,'faviconPreview')">
             </div>
             <button type="submit" class="btn-sky" style="width:100%">Simpan Logo</button>
           </form>
-
         </div>
       </div>
 
@@ -104,7 +111,7 @@
       <div class="cp">
         <div class="cp-head"><span class="cp-title">Warna Tema</span></div>
         <div style="padding:20px">
-          <form method="post" action="/settings/general" id="colorForm">
+          <form method="post" action="/settings/general?tab=umum" id="colorForm">
             <input type="hidden" name="app_name"        value="<%= s.app_name %>">
             <input type="hidden" name="app_short"       value="<%= s.app_short %>">
             <input type="hidden" name="school_name"     value="<%= s.school_name %>">
@@ -123,12 +130,9 @@
                 <input type="text" id="colorHex" value="<%= s.app_color||'#0ea5e9' %>"
                   class="fi" style="width:120px;font-family:monospace" name="_ignore"
                   oninput="document.querySelector('#colorForm input[type=color]').value=this.value">
-                <span style="font-size:.75rem;color:#94a3b8">Warna tombol & aksen</span>
               </div>
             </div>
-            <div style="margin-top:16px">
-              <button type="submit" class="btn-sky" style="width:100%">Simpan Warna</button>
-            </div>
+            <button type="submit" class="btn-sky" style="width:100%;margin-top:16px">Simpan Warna</button>
           </form>
         </div>
       </div>
@@ -139,8 +143,6 @@
     <div class="cp">
       <div class="cp-head"><span class="cp-title">Nama Aplikasi & Info Sekolah</span></div>
       <div style="padding:20px">
-
-        <!-- Preview live -->
         <div style="background:linear-gradient(135deg,#0f172a,#1e3a6e);border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
           <% if(s.logo_path){ %>
             <img src="<%= s.logo_path %>" style="height:36px;object-fit:contain;flex-shrink:0">
@@ -152,25 +154,19 @@
             <div id="prevFull" style="font-size:.7rem;color:#94a3b8"><%= s.app_name||'SIM-PKL SMKN 1 KRAS' %></div>
           </div>
         </div>
-
-        <form method="post" action="/settings/general">
+        <form method="post" action="/settings/general?tab=umum">
           <input type="hidden" name="app_color" value="<%= s.app_color||'#0ea5e9' %>">
-
           <div class="f-row">
-            <label class="fl">Nama Singkat <span style="color:#94a3b8;font-weight:400">(tampil di navbar)</span></label>
+            <label class="fl">Nama Singkat</label>
             <input class="fi" name="app_short" value="<%= s.app_short||'SIM-PKL' %>" required maxlength="30"
               oninput="document.getElementById('prevShort').childNodes[0].textContent=this.value+' '">
           </div>
           <div class="f-row">
-            <label class="fl">Nama Lengkap <span style="color:#94a3b8;font-weight:400">(tampil di title browser)</span></label>
+            <label class="fl">Nama Lengkap</label>
             <input class="fi" name="app_name" value="<%= s.app_name||'SIM-PKL SMKN 1 KRAS' %>" required maxlength="100"
               oninput="document.getElementById('prevFull').textContent=this.value">
           </div>
-
-          <div style="border-top:1px solid #f1f5f9;margin:14px 0 12px;font-size:.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;padding-top:14px">
-            Info Sekolah
-          </div>
-
+          <div style="border-top:1px solid #f1f5f9;margin:14px 0 12px;font-size:.72rem;font-weight:700;color:#94a3b8;text-transform:uppercase;padding-top:14px">Info Sekolah</div>
           <div class="f-row">
             <label class="fl">Nama Sekolah</label>
             <input class="fi" name="school_name" value="<%= s.school_name||'' %>" maxlength="150">
@@ -182,7 +178,7 @@
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
             <div class="f-row" style="margin-bottom:0">
               <label class="fl">Telepon</label>
-              <input class="fi" name="school_phone" value="<%= s.school_phone||'' %>" placeholder="(0354) xxxxxx">
+              <input class="fi" name="school_phone" value="<%= s.school_phone||'' %>">
             </div>
             <div class="f-row" style="margin-bottom:0">
               <label class="fl">Email</label>
@@ -191,24 +187,197 @@
           </div>
           <div class="f-row" style="margin-top:12px">
             <label class="fl">Website</label>
-            <input class="fi" name="school_website" value="<%= s.school_website||'' %>" placeholder="https://smkn1kras.sch.id">
+            <input class="fi" name="school_website" value="<%= s.school_website||'' %>">
           </div>
           <div class="f-row">
             <label class="fl">No. WhatsApp</label>
-            <input class="fi" name="whatsapp_number" value="<%= s.whatsapp_number||'' %>" placeholder="6281234567890">
+            <input class="fi" name="whatsapp_number" value="<%= s.whatsapp_number||'' %>">
           </div>
           <div class="f-row" style="margin-bottom:20px">
             <label class="fl">Teks Footer</label>
             <input class="fi" name="footer_text" value="<%= s.footer_text||'' %>" maxlength="150">
           </div>
-
           <button type="submit" class="btn-sky" style="width:100%">Simpan Semua Pengaturan</button>
         </form>
       </div>
     </div>
 
   </div>
-</div>
+  <% } %>
+
+  <!-- ===== TAB: MENU NAVBAR ===== -->
+  <% if(activeTab === 'navbar') { %>
+  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:20px;align-items:start">
+
+    <!-- Form tambah menu -->
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Tambah Menu Baru</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/admin/nav?redirect=/settings?tab=navbar">
+          <div class="f-row">
+            <label class="fl">Label</label>
+            <input class="fi" name="label" required placeholder="Contoh: Beranda">
+          </div>
+          <div class="f-row">
+            <label class="fl">URL</label>
+            <input class="fi" name="url" placeholder="/" value="/">
+          </div>
+          <div class="f-row">
+            <label class="fl">Parent (sub-menu dari)</label>
+            <select class="fi" name="parent_id">
+              <option value="">— Tidak ada (menu utama) —</option>
+              <% (navMenus||[]).filter(m=>!m.parent_id).forEach(m=>{ %>
+                <option value="<%= m.id %>"><%= m.label %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="f-row">
+            <label class="fl">Urutan</label>
+            <input class="fi" name="sort_order" type="number" value="0" min="0">
+          </div>
+          <div class="f-row" style="margin-bottom:20px">
+            <label class="fl">Target</label>
+            <select class="fi" name="target">
+              <option value="_self">Halaman ini (_self)</option>
+              <option value="_blank">Tab baru (_blank)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-sky" style="width:100%">+ Tambah Menu</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Daftar menu -->
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Daftar Menu Navbar</span></div>
+      <div style="padding:20px">
+        <% const allNavMenus = navMenus||[];
+           const rootMenus = allNavMenus.filter(m=>!m.parent_id);
+           const childMenus = allNavMenus.filter(m=>m.parent_id);
+        %>
+        <% if(!allNavMenus.length){ %>
+          <p style="color:#94a3b8;text-align:center">Belum ada menu.</p>
+        <% } %>
+        <% rootMenus.forEach(menu=>{ %>
+        <div style="border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;overflow:hidden">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f8fafc">
+            <span style="font-size:.8rem;font-weight:700;flex:1"><%= menu.label %></span>
+            <span style="font-size:.72rem;color:#64748b;background:#e2e8f0;padding:2px 8px;border-radius:6px"><%= menu.url %></span>
+            <span style="font-size:.7rem;padding:2px 8px;border-radius:6px;<%= menu.is_active ? 'background:#dcfce7;color:#15803d' : 'background:#fee2e2;color:#dc2626' %>">
+              <%= menu.is_active ? 'Aktif' : 'Nonaktif' %>
+            </span>
+            <form method="post" action="/admin/nav/<%= menu.id %>/toggle?redirect=/settings?tab=navbar" style="display:inline">
+              <button type="submit" style="background:none;border:1px solid #e2e8f0;border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer">
+                <%= menu.is_active ? 'Nonaktifkan' : 'Aktifkan' %>
+              </button>
+            </form>
+            <form method="post" action="/admin/nav/<%= menu.id %>/delete?redirect=/settings?tab=navbar" style="display:inline"
+              onsubmit="return confirm('Hapus menu <%= menu.label %>?')">
+              <button type="submit" style="background:none;border:1px solid #fca5a5;border-radius:6px;padding:3px 8px;font-size:.7rem;cursor:pointer;color:#dc2626">Hapus</button>
+            </form>
+          </div>
+          <!-- Edit inline -->
+          <form method="post" action="/admin/nav/<%= menu.id %>/update?redirect=/settings?tab=navbar" style="padding:10px 14px;border-top:1px solid #f1f5f9;display:flex;gap:8px;flex-wrap:wrap">
+            <input style="flex:1;min-width:100px;border:1px solid #e2e8f0;border-radius:6px;padding:5px 10px;font-size:.8rem" name="label" value="<%= menu.label %>" placeholder="Label">
+            <input style="flex:1;min-width:100px;border:1px solid #e2e8f0;border-radius:6px;padding:5px 10px;font-size:.8rem" name="url" value="<%= menu.url %>" placeholder="URL">
+            <input style="width:60px;border:1px solid #e2e8f0;border-radius:6px;padding:5px 8px;font-size:.8rem" name="sort_order" type="number" value="<%= menu.sort_order %>">
+            <button type="submit" style="background:#0ea5e9;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:.78rem;cursor:pointer">Simpan</button>
+          </form>
+          <!-- Sub menu -->
+          <% childMenus.filter(c=>c.parent_id===menu.id).forEach(child=>{ %>
+          <div style="margin-left:20px;border-top:1px solid #f1f5f9;display:flex;align-items:center;gap:8px;padding:8px 14px">
+            <span style="color:#94a3b8;font-size:.7rem">↳</span>
+            <span style="font-size:.78rem;flex:1"><%= child.label %></span>
+            <span style="font-size:.72rem;color:#64748b"><%= child.url %></span>
+            <form method="post" action="/admin/nav/<%= child.id %>/delete?redirect=/settings?tab=navbar" style="display:inline"
+              onsubmit="return confirm('Hapus?')">
+              <button type="submit" style="background:none;border:1px solid #fca5a5;border-radius:6px;padding:2px 8px;font-size:.7rem;cursor:pointer;color:#dc2626">Hapus</button>
+            </form>
+          </div>
+          <% }) %>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+
+  </div>
+  <% } %>
+
+  <!-- ===== TAB: CMS LANDING ===== -->
+  <% if(activeTab === 'landing') { %>
+  <form method="POST" action="/settings/landing?tab=landing">
+
+    <!-- ALUR PROSES HEADER -->
+    <div class="cp" style="margin-bottom:16px">
+      <div class="cp-head"><span class="cp-title">Section Alur Proses — Header Kiri</span></div>
+      <div style="padding:20px">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:12px">
+          <div class="f-row" style="margin-bottom:0">
+            <label class="fl">Label kecil</label>
+            <input class="fi" name="alur_label" value="<%= landingAlur.label %>">
+          </div>
+          <div class="f-row" style="margin-bottom:0">
+            <label class="fl">Judul besar</label>
+            <input class="fi" name="alur_title" value="<%= landingAlur.title %>">
+          </div>
+        </div>
+        <div class="f-row" style="margin-bottom:0">
+          <label class="fl">Deskripsi</label>
+          <textarea class="fi" name="alur_subtitle" rows="2"><%= landingAlur.subtitle %></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- LANGKAH-LANGKAH -->
+    <div class="cp" style="margin-bottom:16px">
+      <div class="cp-head" style="display:flex;justify-content:space-between;align-items:center">
+        <span class="cp-title">Langkah-Langkah Alur Proses</span>
+        <button type="button" id="addStep" style="background:#0ea5e9;color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:.78rem;font-weight:600;cursor:pointer">+ Tambah</button>
+      </div>
+      <div style="padding:20px" id="stepsWrap">
+        <% (landingSteps||[]).forEach((step, i) => { %>
+        <div class="step-item" style="border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;position:relative">
+          <span style="background:#4f46e5;color:#fff;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:8px"><%= String(i+1).padStart(2,'0') %></span>
+          <button type="button" onclick="this.closest('.step-item').remove();renumberSteps()" style="position:absolute;top:8px;right:8px;background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:2px 8px;font-size:.75rem;cursor:pointer">✕</button>
+          <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px">
+            <div>
+              <label style="font-size:.75rem;color:#64748b;display:block;margin-bottom:4px">Judul</label>
+              <input class="fi" style="margin-bottom:0" name="step_title" value="<%= step.title %>" required>
+            </div>
+            <div>
+              <label style="font-size:.75rem;color:#64748b;display:block;margin-bottom:4px">Deskripsi</label>
+              <input class="fi" style="margin-bottom:0" name="step_desc" value="<%= step.desc %>">
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cp" style="margin-bottom:20px">
+      <div class="cp-head"><span class="cp-title">Section CTA Bawah</span></div>
+      <div style="padding:20px">
+        <div class="f-row">
+          <label class="fl">Judul CTA</label>
+          <input class="fi" name="cta_title" value="<%= landingCta.title %>">
+        </div>
+        <div class="f-row">
+          <label class="fl">Subtitle / Deskripsi</label>
+          <textarea class="fi" name="cta_subtitle" rows="2"><%= landingCta.subtitle %></textarea>
+        </div>
+        <div class="f-row" style="margin-bottom:0">
+          <label class="fl">Teks Tombol</label>
+          <input class="fi" name="cta_btn" value="<%= landingCta.btnText %>">
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-sky" style="padding:10px 32px">Simpan Konten Landing</button>
+  </form>
+  <% } %>
+
+</div><!-- /app-body -->
 
 <script>
 function previewImg(input, targetId) {
@@ -216,9 +385,8 @@ function previewImg(input, targetId) {
   const reader = new FileReader();
   reader.onload = e => {
     const el = document.getElementById(targetId);
-    if (el?.tagName === 'IMG') {
-      el.src = e.target.result;
-    } else if (el) {
+    if (el?.tagName === 'IMG') { el.src = e.target.result; }
+    else if (el) {
       const img = document.createElement('img');
       img.src = e.target.result;
       img.style.cssText = 'max-height:88px;max-width:100%;object-fit:contain';
@@ -227,6 +395,38 @@ function previewImg(input, targetId) {
     }
   };
   reader.readAsDataURL(input.files[0]);
+}
+
+function renumberSteps() {
+  document.querySelectorAll('#stepsWrap .step-item').forEach((el, i) => {
+    const badge = el.querySelector('span[style*="background:#4f46e5"]');
+    if (badge) badge.textContent = String(i+1).padStart(2,'0');
+  });
+}
+
+const addBtn = document.getElementById('addStep');
+if (addBtn) {
+  addBtn.addEventListener('click', () => {
+    const wrap = document.getElementById('stepsWrap');
+    const count = wrap.querySelectorAll('.step-item').length + 1;
+    const div = document.createElement('div');
+    div.className = 'step-item';
+    div.style.cssText = 'border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin-bottom:10px;position:relative';
+    div.innerHTML = `
+      <span style="background:#4f46e5;color:#fff;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:6px;margin-right:8px">${String(count).padStart(2,'0')}</span>
+      <button type="button" onclick="this.closest('.step-item').remove();renumberSteps()" style="position:absolute;top:8px;right:8px;background:#fee2e2;color:#dc2626;border:none;border-radius:6px;padding:2px 8px;font-size:.75rem;cursor:pointer">✕</button>
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:10px">
+        <div>
+          <label style="font-size:.75rem;color:#64748b;display:block;margin-bottom:4px">Judul</label>
+          <input class="fi" style="margin-bottom:0" name="step_title" required>
+        </div>
+        <div>
+          <label style="font-size:.75rem;color:#64748b;display:block;margin-bottom:4px">Deskripsi</label>
+          <input class="fi" style="margin-bottom:0" name="step_desc">
+        </div>
+      </div>`;
+    wrap.appendChild(div);
+  });
 }
 </script>
 

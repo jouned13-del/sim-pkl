@@ -66,7 +66,8 @@ exports.create = async (req, res, next) => {
       [label, url||'#', icon||'', Number(sort_order)||0, parent_id?Number(parent_id):null, target||'_self']
     );
     invalidateCache();
-    res.redirect('/admin/nav?ok=added');
+    const back = req.query.redirect || '/admin/nav?ok=added';
+    res.redirect(back + (back.includes('?') ? '&ok=nav' : '?ok=nav'));
   } catch(e) { next(e); }
 };
 
@@ -79,7 +80,8 @@ exports.update = async (req, res, next) => {
       [label, url||'#', icon||'', Number(sort_order)||0, parent_id?Number(parent_id):null, target||'_self', id]
     );
     invalidateCache();
-    res.redirect('/admin/nav?ok=updated');
+    const back = req.query.redirect || '/admin/nav?ok=updated';
+    res.redirect(back + (back.includes('?') ? '&ok=nav' : '?ok=nav'));
   } catch(e) { next(e); }
 };
 
@@ -87,7 +89,8 @@ exports.toggle = async (req, res, next) => {
   try {
     await db.query('UPDATE nav_menus SET is_active=IF(is_active=1,0,1) WHERE id=?', [Number(req.params.id)]);
     invalidateCache();
-    res.redirect('/admin/nav');
+    const back = req.query.redirect || '/admin/nav';
+    res.redirect(back);
   } catch(e) { next(e); }
 };
 
@@ -95,7 +98,8 @@ exports.destroy = async (req, res, next) => {
   try {
     await db.query('DELETE FROM nav_menus WHERE id=?', [Number(req.params.id)]);
     invalidateCache();
-    res.redirect('/admin/nav?ok=deleted');
+    const back = req.query.redirect || '/admin/nav?ok=deleted';
+    res.redirect(back);
   } catch(e) { next(e); }
 };
 

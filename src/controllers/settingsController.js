@@ -84,7 +84,31 @@ exports.settingsMiddleware = (app) => async (req, res, next) => {
 exports.show = async (req, res, next) => {
   try {
     const s = await getSettings();
-    res.render('settings/index', { title: 'Pengaturan Aplikasi', s, query: req.query });
+    // Load nav menus
+    const navMenus = await db.query('SELECT * FROM nav_menus ORDER BY sort_order,id');
+    // Load landing CMS
+    let landingSteps = [
+      { title: 'Buat Akun & Lengkapi Profil',  desc: 'Daftar dengan NIS/NISN dan lengkapi data diri serta program keahlian.' },
+      { title: 'Ajukan Tempat PKL',             desc: 'Pilih perusahaan mitra atau usulkan tempat baru lengkap dengan alasan.' },
+      { title: 'Verifikasi Bertahap',           desc: 'Kaprodi → Wakasek → Kepala Sekolah. Status terlacak realtime.' },
+      { title: 'Pelaksanaan & Jurnal',          desc: 'Catat jurnal setiap hari. Pembimbing memvalidasi, guru memonitor dari dashboard.' },
+      { title: 'Penilaian & Sertifikat',        desc: 'Nilai dihitung otomatis. Sertifikat digital langsung dapat diunduh.' },
+    ];
+    if (s.landing_steps) { try { landingSteps = JSON.parse(s.landing_steps); } catch(e) {} }
+    const landingAlur = {
+      label:    s.landing_alur_label    || 'Alur Proses',
+      title:    s.landing_alur_title    || 'Bagaimana cara kerjanya?',
+      subtitle: s.landing_alur_subtitle || 'Proses PKL yang sebelumnya manual kini selesai dalam hitungan klik — transparan dari awal hingga akhir.',
+    };
+    const landingCta = {
+      title:    s.landing_cta_title    || 'Siap memulai PKL digitalmu?',
+      subtitle: s.landing_cta_subtitle || 'Belum punya akun? Hubungi admin atau Tata Usaha SMKN 1 Kras untuk mendapatkan akses.',
+      btnText:  s.landing_cta_btn      || 'Login Sekarang',
+    };
+    res.render('settings/index', {
+      title: 'Pengaturan Aplikasi', s, query: req.query,
+      navMenus, landingSteps, landingAlur, landingCta
+    });
   } catch (e) { next(e); }
 };
 
@@ -224,6 +248,6 @@ exports.landingSave = async (req, res, next) => {
     await setSetting('landing_cta_btn',      req.body.cta_btn      || '');
 
     _cache = null; _cacheTime = 0;
-    res.redirect('/settings/landing?ok=1');
+    res.redirect('/settings?tab=landing&ok=landing');
   } catch (e) { next(e); }
 };
