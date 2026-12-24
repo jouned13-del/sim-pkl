@@ -1,5 +1,8 @@
 require('dotenv').config();
 const db = require('../config/database');
+const BACK_DL   = '/settings?tab=downloads';
+const BACK_GD   = '/settings?tab=guides';
+const BACK_INFO = '/settings?tab=info';
 
 // ── DOWNLOADS ──
 exports.downloadsList = async (req, res, next) => {
@@ -13,7 +16,7 @@ exports.downloadsCreate = async (req, res, next) => {
     const { title, description, file_url, category, sort_order } = req.body;
     await db.query('INSERT INTO downloads(title,description,file_url,category,sort_order) VALUES(?,?,?,?,?)',
       [title, description||'', file_url||'', category||'umum', Number(sort_order)||0]);
-    res.redirect('/admin/downloads?ok=1');
+    res.redirect(BACK_DL + '&ok=added');
   } catch(e) { next(e); }
 };
 exports.downloadsUpdate = async (req, res, next) => {
@@ -21,19 +24,19 @@ exports.downloadsUpdate = async (req, res, next) => {
     const { title, description, file_url, category, sort_order } = req.body;
     await db.query('UPDATE downloads SET title=?,description=?,file_url=?,category=?,sort_order=? WHERE id=?',
       [title, description||'', file_url||'', category||'umum', Number(sort_order)||0, Number(req.params.id)]);
-    res.redirect('/admin/downloads?ok=updated');
+    res.redirect(BACK_DL + '&ok=updated');
   } catch(e) { next(e); }
 };
 exports.downloadsToggle = async (req, res, next) => {
   try {
     await db.query('UPDATE downloads SET is_active=IF(is_active=1,0,1) WHERE id=?', [Number(req.params.id)]);
-    res.redirect('/admin/downloads');
+    res.redirect(BACK_DL);
   } catch(e) { next(e); }
 };
 exports.downloadsDelete = async (req, res, next) => {
   try {
     await db.query('DELETE FROM downloads WHERE id=?', [Number(req.params.id)]);
-    res.redirect('/admin/downloads?ok=deleted');
+    res.redirect(BACK_DL + '&ok=deleted');
   } catch(e) { next(e); }
 };
 
@@ -49,7 +52,7 @@ exports.guidesCreate = async (req, res, next) => {
     const { title, description, url, guide_type, sort_order } = req.body;
     await db.query('INSERT INTO guides(title,description,url,guide_type,sort_order) VALUES(?,?,?,?,?)',
       [title, description||'', url||'', guide_type||'link', Number(sort_order)||0]);
-    res.redirect('/admin/guides?ok=1');
+    res.redirect(BACK_GD + '&ok=added');
   } catch(e) { next(e); }
 };
 exports.guidesUpdate = async (req, res, next) => {
@@ -57,19 +60,19 @@ exports.guidesUpdate = async (req, res, next) => {
     const { title, description, url, guide_type, sort_order } = req.body;
     await db.query('UPDATE guides SET title=?,description=?,url=?,guide_type=?,sort_order=? WHERE id=?',
       [title, description||'', url||'', guide_type||'link', Number(sort_order)||0, Number(req.params.id)]);
-    res.redirect('/admin/guides?ok=updated');
+    res.redirect(BACK_GD + '&ok=updated');
   } catch(e) { next(e); }
 };
 exports.guidesToggle = async (req, res, next) => {
   try {
     await db.query('UPDATE guides SET is_active=IF(is_active=1,0,1) WHERE id=?', [Number(req.params.id)]);
-    res.redirect('/admin/guides');
+    res.redirect(BACK_GD);
   } catch(e) { next(e); }
 };
 exports.guidesDelete = async (req, res, next) => {
   try {
     await db.query('DELETE FROM guides WHERE id=?', [Number(req.params.id)]);
-    res.redirect('/admin/guides?ok=deleted');
+    res.redirect(BACK_GD + '&ok=deleted');
   } catch(e) { next(e); }
 };
 
@@ -89,6 +92,6 @@ exports.infoSave = async (req, res, next) => {
     } else {
       await db.query('INSERT INTO info_pages(title,content) VALUES(?,?)', [title, content]);
     }
-    res.redirect('/admin/info?ok=1');
+    res.redirect(BACK_INFO + '&ok=saved');
   } catch(e) { next(e); }
 };

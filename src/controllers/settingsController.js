@@ -84,9 +84,9 @@ exports.settingsMiddleware = (app) => async (req, res, next) => {
 exports.show = async (req, res, next) => {
   try {
     const s = await getSettings();
-    // Load nav menus
+    // Nav menus
     const navMenus = await db.query('SELECT * FROM nav_menus ORDER BY sort_order,id');
-    // Load landing CMS
+    // Landing CMS
     let landingSteps = [
       { title: 'Buat Akun & Lengkapi Profil',  desc: 'Daftar dengan NIS/NISN dan lengkapi data diri serta program keahlian.' },
       { title: 'Ajukan Tempat PKL',             desc: 'Pilih perusahaan mitra atau usulkan tempat baru lengkap dengan alasan.' },
@@ -105,9 +105,24 @@ exports.show = async (req, res, next) => {
       subtitle: s.landing_cta_subtitle || 'Belum punya akun? Hubungi admin atau Tata Usaha SMKN 1 Kras untuk mendapatkan akses.',
       btnText:  s.landing_cta_btn      || 'Login Sekarang',
     };
+    // Downloads, Guides, Info, Sync
+    const downloads = await db.query('SELECT * FROM downloads ORDER BY sort_order,created_at DESC');
+    const guides    = await db.query('SELECT * FROM guides ORDER BY sort_order,created_at DESC');
+    const [infoPage] = await db.query('SELECT * FROM info_pages LIMIT 1');
+    // Sync logs
+    let syncLogs = [], syncStats = {};
+    try {
+      syncLogs = await db.query('SELECT * FROM sync_logs ORDER BY created_at DESC LIMIT 20');
+      const [sCount]     = await db.query('SELECT COUNT(*) total FROM students');
+      const [gCount]     = await db.query('SELECT COUNT(*) total FROM teachers');
+      const [sWithClass] = await db.query('SELECT COUNT(*) total FROM students WHERE class_id IS NOT NULL');
+      syncStats = { sCount: Number(sCount.total), gCount: Number(gCount.total), sWithClass: Number(sWithClass.total) };
+    } catch(e) {}
     res.render('settings/index', {
       title: 'Pengaturan Aplikasi', s, query: req.query,
-      navMenus, landingSteps, landingAlur, landingCta
+      navMenus, landingSteps, landingAlur, landingCta,
+      downloads, guides, infoPage: infoPage||null,
+      syncLogs, syncStats,
     });
   } catch (e) { next(e); }
 };

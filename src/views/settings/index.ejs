@@ -27,15 +27,17 @@
   <!-- TAB NAVIGATION -->
   <% const activeTab = query.tab || 'umum'; %>
   <div style="display:flex;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:24px;overflow-x:auto">
-    <a href="/settings?tab=umum" style="padding:10px 24px;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;color:<%= activeTab==='umum' ? '#0ea5e9' : '#64748b' %>;border-bottom-color:<%= activeTab==='umum' ? '#0ea5e9' : 'transparent' %>;background:<%= activeTab==='umum' ? '#f0f9ff' : 'transparent' %>">
-      ⚙️ Umum
-    </a>
-    <a href="/settings?tab=navbar" style="padding:10px 24px;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;color:<%= activeTab==='navbar' ? '#0ea5e9' : '#64748b' %>;border-bottom-color:<%= activeTab==='navbar' ? '#0ea5e9' : 'transparent' %>;background:<%= activeTab==='navbar' ? '#f0f9ff' : 'transparent' %>">
-      🔗 Menu Navbar
-    </a>
-    <a href="/settings?tab=landing" style="padding:10px 24px;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px;color:<%= activeTab==='landing' ? '#0ea5e9' : '#64748b' %>;border-bottom-color:<%= activeTab==='landing' ? '#0ea5e9' : 'transparent' %>;background:<%= activeTab==='landing' ? '#f0f9ff' : 'transparent' %>">
-      🏠 CMS Landing
-    </a>
+    <% [
+      {id:'umum',     icon:'⚙️', label:'Umum'},
+      {id:'navbar',   icon:'🔗', label:'Menu Navbar'},
+      {id:'landing',  icon:'🏠', label:'CMS Landing'},
+      {id:'downloads',icon:'📥', label:'Unduh File'},
+      {id:'guides',   icon:'📖', label:'Panduan'},
+      {id:'info',     icon:'ℹ️', label:'Info'},
+      {id:'sync',     icon:'🔄', label:'Sinkronisasi'},
+    ].forEach(t => { %>
+    <a href="/settings?tab=<%= t.id %>" style="padding:10px 16px;font-size:.82rem;font-weight:600;text-decoration:none;white-space:nowrap;border-bottom:3px solid <%= activeTab===t.id ? '#0ea5e9' : 'transparent' %>;margin-bottom:-2px;color:<%= activeTab===t.id ? '#0ea5e9' : '#64748b' %>;background:<%= activeTab===t.id ? '#f0f9ff' : 'transparent' %>"><%= t.icon %> <%= t.label %></a>
+    <% }) %>
   </div>
 
   <!-- ===== TAB: UMUM ===== -->
@@ -386,6 +388,166 @@
   <% } %>
 
 </div><!-- /app-body -->
+
+<!-- ===== TAB: UNDUH FILE ===== -->
+<% if(activeTab === 'downloads') { %>
+<div class="app-body" style="padding-top:0">
+<div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
+  <div class="cp" style="position:sticky;top:20px">
+    <div class="cp-head"><span class="cp-title">Tambah File Baru</span></div>
+    <div style="padding:20px">
+      <form method="post" action="/admin/downloads">
+        <div class="f-row"><label class="fl">Judul</label><input class="fi" name="title" required placeholder="Nama file/dokumen"></div>
+        <div class="f-row"><label class="fl">Deskripsi</label><input class="fi" name="description" placeholder="Opsional"></div>
+        <div class="f-row"><label class="fl">URL File</label><input class="fi" name="file_url" placeholder="https://..."></div>
+        <div class="f-row"><label class="fl">Kategori</label>
+          <select class="fi" name="category">
+            <option value="umum">Umum</option><option value="formulir">Formulir</option>
+            <option value="panduan">Panduan</option><option value="sertifikat">Sertifikat</option>
+          </select>
+        </div>
+        <div class="f-row" style="margin-bottom:20px"><label class="fl">Urutan</label><input class="fi" name="sort_order" type="number" value="0"></div>
+        <button type="submit" class="btn-sky" style="width:100%">+ Tambah File</button>
+      </form>
+    </div>
+  </div>
+  <div class="cp">
+    <div class="cp-head"><span class="cp-title">Daftar File (<%= (downloads||[]).length %>)</span></div>
+    <div style="padding:20px">
+      <% if(!(downloads||[]).length){ %><p style="color:#94a3b8;text-align:center;padding:20px 0">Belum ada file.</p><% } %>
+      <% (downloads||[]).forEach(f=>{ %>
+      <div style="border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;overflow:hidden">
+        <div style="background:#f8fafc;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:.85rem;font-weight:700;flex:1"><%= f.title %></span>
+          <span style="font-size:.7rem;background:<%= f.is_active ? '#dcfce7' : '#fee2e2' %>;color:<%= f.is_active ? '#15803d' : '#dc2626' %>;padding:2px 8px;border-radius:6px"><%= f.is_active ? 'Aktif' : 'Nonaktif' %></span>
+          <form method="post" action="/admin/downloads/<%= f.id %>/toggle" style="display:inline"><button type="submit" style="border:1px solid #cbd5e1;border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;background:#fff"><%= f.is_active ? 'Nonaktifkan' : 'Aktifkan' %></button></form>
+          <form method="post" action="/admin/downloads/<%= f.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus?')"><button type="submit" style="border:1px solid #fca5a5;border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;background:#fff;color:#dc2626">Hapus</button></form>
+        </div>
+        <form method="post" action="/admin/downloads/<%= f.id %>/update" style="padding:10px 14px;border-top:1px solid #f1f5f9;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+          <div><label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">Judul</label><input style="width:100%;border:1px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:.8rem" name="title" value="<%= f.title %>"><input type="hidden" name="description" value="<%= f.description||'' %>"><input type="hidden" name="file_url" value="<%= f.file_url||'' %>"><input type="hidden" name="category" value="<%= f.category||'umum' %>"><input type="hidden" name="sort_order" value="<%= f.sort_order||0 %>"></div>
+          <div><label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">URL</label><input style="width:100%;border:1px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:.8rem" name="file_url_edit" value="<%= f.file_url||'' %>" oninput="this.previousElementSibling&&(this.form.querySelector('[name=file_url]').value=this.value)"></div>
+          <button type="submit" style="background:#0ea5e9;color:#fff;border:none;border-radius:7px;padding:7px 16px;font-size:.8rem;cursor:pointer">Simpan</button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+</div>
+<% } %>
+
+<!-- ===== TAB: PANDUAN ===== -->
+<% if(activeTab === 'guides') { %>
+<div class="app-body" style="padding-top:0">
+<div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
+  <div class="cp" style="position:sticky;top:20px">
+    <div class="cp-head"><span class="cp-title">Tambah Panduan Baru</span></div>
+    <div style="padding:20px">
+      <form method="post" action="/admin/guides">
+        <div class="f-row"><label class="fl">Judul</label><input class="fi" name="title" required placeholder="Judul panduan"></div>
+        <div class="f-row"><label class="fl">Deskripsi</label><input class="fi" name="description" placeholder="Opsional"></div>
+        <div class="f-row"><label class="fl">URL</label><input class="fi" name="url" placeholder="https://..."></div>
+        <div class="f-row"><label class="fl">Tipe</label>
+          <select class="fi" name="guide_type">
+            <option value="link">Link</option><option value="video">Video</option><option value="pdf">PDF</option>
+          </select>
+        </div>
+        <div class="f-row" style="margin-bottom:20px"><label class="fl">Urutan</label><input class="fi" name="sort_order" type="number" value="0"></div>
+        <button type="submit" class="btn-sky" style="width:100%">+ Tambah Panduan</button>
+      </form>
+    </div>
+  </div>
+  <div class="cp">
+    <div class="cp-head"><span class="cp-title">Daftar Panduan (<%= (guides||[]).length %>)</span></div>
+    <div style="padding:20px">
+      <% if(!(guides||[]).length){ %><p style="color:#94a3b8;text-align:center;padding:20px 0">Belum ada panduan.</p><% } %>
+      <% (guides||[]).forEach(g=>{ %>
+      <div style="border:1px solid #e2e8f0;border-radius:10px;margin-bottom:10px;overflow:hidden">
+        <div style="background:#f8fafc;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:.85rem;font-weight:700;flex:1"><%= g.title %></span>
+          <span style="font-size:.7rem;background:<%= g.is_active ? '#dcfce7' : '#fee2e2' %>;color:<%= g.is_active ? '#15803d' : '#dc2626' %>;padding:2px 8px;border-radius:6px"><%= g.is_active ? 'Aktif' : 'Nonaktif' %></span>
+          <form method="post" action="/admin/guides/<%= g.id %>/toggle" style="display:inline"><button type="submit" style="border:1px solid #cbd5e1;border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;background:#fff"><%= g.is_active ? 'Nonaktifkan' : 'Aktifkan' %></button></form>
+          <form method="post" action="/admin/guides/<%= g.id %>/delete" style="display:inline" onsubmit="return confirm('Hapus?')"><button type="submit" style="border:1px solid #fca5a5;border-radius:6px;padding:3px 10px;font-size:.72rem;cursor:pointer;background:#fff;color:#dc2626">Hapus</button></form>
+        </div>
+        <form method="post" action="/admin/guides/<%= g.id %>/update" style="padding:10px 14px;border-top:1px solid #f1f5f9;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+          <div><label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">Judul</label><input style="width:100%;border:1px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:.8rem" name="title" value="<%= g.title %>"><input type="hidden" name="description" value="<%= g.description||'' %>"><input type="hidden" name="guide_type" value="<%= g.guide_type||'link' %>"><input type="hidden" name="sort_order" value="<%= g.sort_order||0 %>"></div>
+          <div><label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">URL</label><input style="width:100%;border:1px solid #e2e8f0;border-radius:7px;padding:6px 10px;font-size:.8rem" name="url" value="<%= g.url||'' %>"></div>
+          <button type="submit" style="background:#0ea5e9;color:#fff;border:none;border-radius:7px;padding:7px 16px;font-size:.8rem;cursor:pointer">Simpan</button>
+        </form>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+</div>
+<% } %>
+
+<!-- ===== TAB: INFO ===== -->
+<% if(activeTab === 'info') { %>
+<div class="app-body" style="padding-top:0">
+<div class="cp" style="max-width:800px">
+  <div class="cp-head"><span class="cp-title">Halaman Info Publik</span></div>
+  <div style="padding:20px">
+    <form method="post" action="/admin/info">
+      <div class="f-row"><label class="fl">Judul Halaman</label><input class="fi" name="title" value="<%= infoPage ? infoPage.title : '' %>" placeholder="Informasi Sekolah"></div>
+      <div class="f-row" style="margin-bottom:20px">
+        <label class="fl">Konten <span style="color:#94a3b8;font-weight:400">(HTML diizinkan)</span></label>
+        <textarea class="fi" name="content" rows="12" style="font-family:monospace;font-size:.82rem"><%= infoPage ? infoPage.content : '' %></textarea>
+      </div>
+      <button type="submit" class="btn-sky">Simpan Info</button>
+    </form>
+  </div>
+</div>
+</div>
+<% } %>
+
+<!-- ===== TAB: SINKRONISASI ===== -->
+<% if(activeTab === 'sync') { %>
+<div class="app-body" style="padding-top:0">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+  <div class="cp">
+    <div class="cp-head"><span class="cp-title">Status Sinkronisasi SDMS</span></div>
+    <div style="padding:20px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px">
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:1.6rem;font-weight:800;color:#0ea5e9"><%= syncStats.sCount||0 %></div>
+          <div style="font-size:.72rem;color:#64748b;margin-top:4px">Total Siswa</div>
+        </div>
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:1.6rem;font-weight:800;color:#16a34a"><%= syncStats.gCount||0 %></div>
+          <div style="font-size:.72rem;color:#64748b;margin-top:4px">Total Guru</div>
+        </div>
+        <div style="background:#fdf4ff;border:1px solid #e9d5ff;border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:1.6rem;font-weight:800;color:#9333ea"><%= syncStats.sWithClass||0 %></div>
+          <div style="font-size:.72rem;color:#64748b;margin-top:4px">Ada Kelas</div>
+        </div>
+      </div>
+      <form method="post" action="/sync/pull" style="margin-bottom:12px">
+        <button type="submit" class="btn-sky" style="width:100%">🔄 Tarik Data dari SDMS Sekarang</button>
+      </form>
+      <form method="post" action="/sync/register">
+        <button type="submit" style="width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px;font-size:.82rem;color:#64748b;cursor:pointer">📡 Daftar Ulang Webhook SDMS</button>
+      </form>
+    </div>
+  </div>
+  <div class="cp">
+    <div class="cp-head"><span class="cp-title">Log Sinkronisasi Terakhir</span></div>
+    <div style="padding:20px;max-height:400px;overflow-y:auto">
+      <% if(!(syncLogs||[]).length){ %><p style="color:#94a3b8;text-align:center;padding:20px 0">Belum ada log.</p><% } %>
+      <% (syncLogs||[]).forEach(log=>{ %>
+      <div style="border-left:3px solid <%= log.status==='success' ? '#16a34a' : '#dc2626' %>;padding:8px 12px;margin-bottom:8px;background:#f8fafc;border-radius:0 8px 8px 0">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <span style="font-size:.75rem;font-weight:700;color:<%= log.status==='success' ? '#16a34a' : '#dc2626' %>"><%= log.status==='success' ? '✓ Berhasil' : '✗ Gagal' %></span>
+          <span style="font-size:.7rem;color:#94a3b8"><%= new Date(log.created_at).toLocaleString('id-ID') %></span>
+        </div>
+        <% if(log.message){ %><div style="font-size:.75rem;color:#475569"><%= log.message %></div><% } %>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+</div>
+<% } %>
 
 <script>
 function previewImg(input, targetId) {
