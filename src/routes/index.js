@@ -1,5 +1,6 @@
 const r = require('express').Router();
 const auth = require('../middleware/auth');
+const db   = require('../config/database');
 const ac   = require('../controllers/authController');
 const dc   = require('../controllers/dashboardController');
 const app  = require('../controllers/applicationController');
@@ -145,7 +146,6 @@ r.post('/assessment/final',   auth.requireAuth,
 r.get('/absensi-sso', auth.requireAuth, async (req, res, next) => {
   try {
     const user   = req.session.user;
-    const db     = require('../config/database');
     const crypto = require('crypto');
     const secret = process.env.ABSENSI_SSO_SECRET || 'pkl_absensi_sso_secret_2026';
 
