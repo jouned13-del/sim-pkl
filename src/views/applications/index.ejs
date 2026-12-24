@@ -16,8 +16,13 @@
 
 <div class="app-body">
   <div class="page-hdr">
+    <% if(user.role === 'siswa'){ %>
+    <h1>Pengajuan PKL Saya</h1>
+    <p>Status pengajuan tempat PKL Anda.</p>
+    <% } else { %>
     <h1>Pengajuan PKL</h1>
-    <p>Daftar pengajuan tempat PKL dan status prosesnya.</p>
+    <p>Daftar seluruh pengajuan tempat PKL siswa — total <strong><%= rows.length %></strong> pengajuan<% if(query.status||query.search||query.date){ %> (difilter)<% } %>.</p>
+    <% } %>
   </div>
 
   <%# ── Alert flash ── %>
@@ -30,7 +35,8 @@
   </div>
   <% } %>
 
-  <%# ── Filter form ── %>
+  <%# ── Filter form — hanya untuk admin/staff ── %>
+  <% if(['super_admin','admin_pkl','kaprodi','wakasek','kepala_sekolah','guru_pembimbing'].includes(user.role)){ %>
   <div class="cp" style="margin-bottom:16px">
     <div class="cp-head"><span class="cp-title">Filter &amp; Cari</span></div>
     <div style="padding:14px 18px">
@@ -44,12 +50,10 @@
             <% }) %>
           </select>
         </div>
-        <% if(['super_admin','admin_pkl','kaprodi','wakasek','kepala_sekolah','guru_pembimbing'].includes(user.role)){ %>
         <div>
-          <label class="fl" style="margin-bottom:4px">Cari</label>
-          <input type="text" name="search" class="fi" value="<%= query.search||'' %>" placeholder="Nama siswa / perusahaan" style="width:220px;padding:7px 10px;font-size:.8rem">
+          <label class="fl" style="margin-bottom:4px">Cari Siswa / Perusahaan</label>
+          <input type="text" name="search" class="fi" value="<%= query.search||'' %>" placeholder="Nama siswa atau perusahaan..." style="width:240px;padding:7px 10px;font-size:.8rem">
         </div>
-        <% } %>
         <div>
           <label class="fl" style="margin-bottom:4px">Tanggal</label>
           <input type="date" name="date" class="fi" value="<%= query.date||'' %>" style="width:160px;padding:7px 10px;font-size:.8rem">
@@ -59,6 +63,7 @@
       </form>
     </div>
   </div>
+  <% } %>
 
   <%# ── Table ── %>
   <div class="cp">
