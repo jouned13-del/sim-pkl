@@ -9,8 +9,10 @@ exports.list = async (req, res, next) => {
 
     if (role === 'siswa') {
       assessments = await db.query(`
-        SELECT a.*, u.username assessor_name,
-               sp.id placement_id, c.name company_name
+        SELECT a.id, a.assessment_type, a.final_score, a.predicate, a.created_at,
+               a.placement_id, a.assessor_user_id,
+               u.username assessor_name,
+               c.name company_name
         FROM assessments a
         JOIN student_placements sp ON sp.id = a.placement_id
         JOIN companies c ON c.id = sp.company_id
@@ -27,7 +29,9 @@ exports.list = async (req, res, next) => {
         WHERE sp.teacher_user_id = ? AND sp.status='aktif'
       `, [userId]);
       assessments = await db.query(`
-        SELECT a.*, s.full_name student_name, c.name company_name, u.username assessor_name
+        SELECT a.id, a.assessment_type, a.final_score, a.predicate, a.created_at,
+               a.placement_id, a.assessor_user_id,
+               s.full_name student_name, c.name company_name, u.username assessor_name
         FROM assessments a
         JOIN student_placements sp ON sp.id = a.placement_id
         JOIN students s ON s.user_id = sp.student_user_id
@@ -45,7 +49,9 @@ exports.list = async (req, res, next) => {
         ORDER BY sp.status DESC LIMIT 200
       `);
       assessments = await db.query(`
-        SELECT a.*, s.full_name student_name, c.name company_name, u.username assessor_name
+        SELECT a.id, a.assessment_type, a.final_score, a.predicate, a.created_at,
+               a.placement_id, a.assessor_user_id,
+               s.full_name student_name, c.name company_name, u.username assessor_name
         FROM assessments a
         JOIN student_placements sp ON sp.id = a.placement_id
         JOIN students s ON s.user_id = sp.student_user_id
