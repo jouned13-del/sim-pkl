@@ -262,10 +262,13 @@
   .sbar-row{grid-template-columns:1fr 1fr}
   .sbar-item{border-right:none;border-bottom:1px solid var(--border)}
   .sbar-item:nth-child(2n){border-right:none}
+  .stat-cards-grid { grid-template-columns: 1fr 1fr !important; }
+  .stat-chart-grid { grid-template-columns: 1fr !important; }
 }
 @media(max-width:480px){
   .hero-h1{font-size:1.9rem}
   .sbar-row{grid-template-columns:1fr 1fr}
+  .stat-cards-grid { grid-template-columns: 1fr !important; }
 }
 </style>
 
@@ -462,7 +465,7 @@
 
     <!-- 6 stat cards — redesign modern -->
     <% if(pubStats){ %>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:36px" class="reveal">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:36px" class="reveal stat-cards-grid">
 
       <!-- Card 1: Total Siswa — featured large -->
       <div style="background:linear-gradient(135deg,#0ea5e9,#2563eb);border-radius:20px;padding:24px 28px;color:#fff;position:relative;overflow:hidden">
@@ -524,7 +527,7 @@
     </div>
 
     <!-- Chart row -->
-    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:20px" class="reveal d2">
+    <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:20px" class="reveal d2 stat-chart-grid">
 
       <!-- Donut status pengajuan — lebih kecil proporsional -->
       <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px">
