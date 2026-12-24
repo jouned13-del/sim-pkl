@@ -1,0 +1,132 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <a href="/assessment">Penilaian PKL</a><span class="sep">/</span>
+    <span class="cur">Buat Penilaian</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Buat Penilaian PKL</h1>
+    <p>Input nilai dari industri atau sekolah. Predikat dihitung otomatis.</p>
+  </div>
+
+  <div style="max-width:720px">
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Data Penilaian</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/assessment" id="assessForm">
+
+          <div class="f-row">
+            <label class="fl">Siswa / Placement</label>
+            <select name="placement_id" class="fi" required>
+              <option value="">— Pilih siswa —</option>
+              <% placements.forEach(p=>{ %>
+              <option value="<%= p.id %>" <%= placementId==p.id ? 'selected' : '' %>>
+                <%= p.student_name %> — <%= p.company_name %>
+              </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="f-row">
+            <label class="fl">Jenis Penilaian</label>
+            <select name="assessment_type" class="fi" required>
+              <option value="industri">🏭 Penilaian dari Industri / DU-DI</option>
+              <option value="sekolah">🏫 Penilaian dari Sekolah / Guru</option>
+            </select>
+          </div>
+
+          <!-- Komponen nilai -->
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:16px">
+            <div style="font-size:.8rem;font-weight:700;color:#0f172a;margin-bottom:12px">Komponen Penilaian</div>
+            <div id="criteriaWrap">
+              <div class="criteria-row" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center">
+                <input class="fi" style="margin:0" name="details[criterion][]" placeholder="Nama komponen (cth: Kedisiplinan)" required>
+                <input class="fi" style="margin:0" name="details[score][]" type="number" min="0" max="100" placeholder="Nilai" oninput="calcTotal()">
+                <input class="fi" style="margin:0" name="details[weight][]" type="number" min="0" max="100" placeholder="Bobot %" oninput="calcTotal()">
+                <button type="button" onclick="this.closest('.criteria-row').remove();calcTotal()" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:8px 12px;cursor:pointer">✕</button>
+              </div>
+              <div class="criteria-row" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center">
+                <input class="fi" style="margin:0" name="details[criterion][]" placeholder="Nama komponen" required>
+                <input class="fi" style="margin:0" name="details[score][]" type="number" min="0" max="100" placeholder="Nilai" oninput="calcTotal()">
+                <input class="fi" style="margin:0" name="details[weight][]" type="number" min="0" max="100" placeholder="Bobot %" oninput="calcTotal()">
+                <button type="button" onclick="this.closest('.criteria-row').remove();calcTotal()" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:8px 12px;cursor:pointer">✕</button>
+              </div>
+            </div>
+            <button type="button" id="addCriteria" style="background:#f0f9ff;color:#0ea5e9;border:1px solid #bae6fd;border-radius:8px;padding:7px 16px;font-size:.8rem;cursor:pointer;width:100%;margin-top:4px">+ Tambah Komponen</button>
+          </div>
+
+          <div class="f-row">
+            <label class="fl">Nilai Akhir
+              <span style="color:#94a3b8;font-weight:400"> — dihitung otomatis dari komponen, atau isi manual</span>
+            </label>
+            <div style="display:flex;gap:10px;align-items:center">
+              <input class="fi" style="width:120px;font-size:1.2rem;font-weight:800" name="final_score" id="finalScore"
+                type="number" min="0" max="100" step="0.1" placeholder="0–100" required>
+              <div id="predicatePreview" style="font-size:.9rem;font-weight:700;color:#94a3b8">—</div>
+            </div>
+          </div>
+
+          <input type="hidden" name="predicate" id="predicateHidden">
+
+          <div style="display:flex;gap:10px;margin-top:8px">
+            <button type="submit" class="btn-sky">💾 Simpan Penilaian</button>
+            <a href="/assessment" class="btn-ghost-sm">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('addCriteria').addEventListener('click', () => {
+  const wrap = document.getElementById('criteriaWrap');
+  const div = document.createElement('div');
+  div.className = 'criteria-row';
+  div.style.cssText = 'display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:center';
+  div.innerHTML = `
+    <input class="fi" style="margin:0" name="details[criterion][]" placeholder="Nama komponen">
+    <input class="fi" style="margin:0" name="details[score][]" type="number" min="0" max="100" placeholder="Nilai" oninput="calcTotal()">
+    <input class="fi" style="margin:0" name="details[weight][]" type="number" min="0" max="100" placeholder="Bobot %" oninput="calcTotal()">
+    <button type="button" onclick="this.closest('.criteria-row').remove();calcTotal()" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:8px 12px;cursor:pointer">✕</button>`;
+  wrap.appendChild(div);
+});
+
+function calcTotal() {
+  const rows = document.querySelectorAll('.criteria-row');
+  let totalWeight = 0, weightedSum = 0;
+  rows.forEach(row => {
+    const score  = parseFloat(row.querySelector('[name="details[score][]"]')?.value) || 0;
+    const weight = parseFloat(row.querySelector('[name="details[weight][]"]')?.value) || 0;
+    weightedSum += score * weight;
+    totalWeight += weight;
+  });
+  if (totalWeight > 0) {
+    const avg = Math.round((weightedSum / totalWeight) * 10) / 10;
+    document.getElementById('finalScore').value = avg;
+    updatePredicate(avg);
+  }
+}
+
+document.getElementById('finalScore').addEventListener('input', function() {
+  updatePredicate(parseFloat(this.value) || 0);
+});
+
+function updatePredicate(score) {
+  let pred, color;
+  if (score >= 90)      { pred = 'A — Sangat Baik'; color = '#16a34a'; }
+  else if (score >= 80) { pred = 'B — Baik';        color = '#0ea5e9'; }
+  else if (score >= 70) { pred = 'C — Cukup';       color = '#d97706'; }
+  else                  { pred = 'D — Kurang';       color = '#dc2626'; }
+  document.getElementById('predicatePreview').textContent = pred;
+  document.getElementById('predicatePreview').style.color = color;
+  document.getElementById('predicateHidden').value = pred;
+}
+</script>
+
+<%- include('../partials/footer-app') %>

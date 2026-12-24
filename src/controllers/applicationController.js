@@ -191,6 +191,44 @@ exports.updateStatus = async (req, res, next) => {
           'UPDATE pkl_applications SET company_id=?, proposed_company_name=NULL WHERE id=?',
           [newCompanyId, req.params.id]
         );
+
+        // ── Auto-create student_placement ──
+        const [period] = await c.query(
+          `SELECT id FROM pkl_periods WHERE is_active=1 ORDER BY id DESC LIMIT 1`
+        );
+        if (period) {
+          const periodId = Number(period.id);
+          const existingP = await c.query(
+            'SELECT id FROM student_placements WHERE student_user_id=? AND period_id=? LIMIT 1',
+            [old.student_user_id, periodId]
+          );
+          if (!existingP.length) {
+            await c.query(
+              `INSERT INTO student_placements(student_user_id,company_id,period_id,status) VALUES(?,?,?,'aktif')`,
+              [old.student_user_id, newCompanyId, periodId]
+            );
+          }
+        }
+      }
+
+      // ── Jika pilih dari daftar mitra (company_id sudah ada), tetap auto-create placement ──
+      if (status === 'disetujui' && old.company_id) {
+        const [period] = await c.query(
+          `SELECT id FROM pkl_periods WHERE is_active=1 ORDER BY id DESC LIMIT 1`
+        );
+        if (period) {
+          const periodId = Number(period.id);
+          const existingP = await c.query(
+            'SELECT id FROM student_placements WHERE student_user_id=? AND period_id=? LIMIT 1',
+            [old.student_user_id, periodId]
+          );
+          if (!existingP.length) {
+            await c.query(
+              `INSERT INTO student_placements(student_user_id,company_id,period_id,status) VALUES(?,?,?,'aktif')`,
+              [old.student_user_id, Number(old.company_id), periodId]
+            );
+          }
+        }
       }
     });
 

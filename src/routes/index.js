@@ -131,6 +131,30 @@ r.get('/monitoring/new',  auth.requireAuth,
 r.post('/monitoring',     auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), mon.create);
 
+// Assessment (Penilaian PKL)
+const asc = require('../controllers/assessmentController');
+r.get('/assessment',          auth.requireAuth, asc.list);
+r.get('/assessment/new',      auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), asc.createForm);
+r.post('/assessment',         auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), asc.create);
+r.post('/assessment/final',   auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), asc.calcFinal);
+
+// SSO Absensi — redirect dengan token
+r.get('/absensi-sso', auth.requireAuth, async (req, res) => {
+  try {
+    const user     = req.session.user;
+    const secret   = process.env.ABSENSI_SSO_SECRET || 'pkl_absensi_secret_2026';
+    const crypto   = require('crypto');
+    const payload  = { id: user.id, username: user.username, role: user.role, ts: Date.now() };
+    const token    = Buffer.from(JSON.stringify(payload)).toString('base64');
+    const sig      = crypto.createHmac('sha256', secret).update(token).digest('hex');
+    const absensiUrl = process.env.ABSENSI_URL || 'https://absensi.smkn1kras.sch.id';
+    res.redirect(`${absensiUrl}/sso/login?token=${token}&sig=${sig}&from=sim-pkl`);
+  } catch (e) { next(e); }
+});
+
 // Certificates
 r.get('/certificates',          auth.requireAuth, cert.list);
 r.post('/certificates/issue',   auth.requireAuth,

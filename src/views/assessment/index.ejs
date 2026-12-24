@@ -1,0 +1,126 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <span class="cur">Penilaian PKL</span>
+  </div>
+  <% if(['super_admin','admin_pkl','guru_pembimbing'].includes(user.role)){ %>
+  <div class="at-actions">
+    <a href="/assessment/new" class="btn-sky btn-sky-sm">+ Buat Penilaian</a>
+  </div>
+  <% } %>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Penilaian PKL</h1>
+    <p>Penilaian terintegrasi dari industri dan sekolah dengan bobot otomatis (industri 60% + sekolah 40%).</p>
+  </div>
+
+  <% if(query.ok==='1'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Penilaian berhasil disimpan.</div><% } %>
+  <% if(query.ok==='final'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Nilai akhir gabungan berhasil dihitung.</div><% } %>
+
+  <% if(user.role === 'siswa') { %>
+  <%# ── Tampilan siswa: ringkasan nilai ── %>
+  <% if(!assessments.length){ %>
+  <div class="cp" style="text-align:center;padding:48px">
+    <div style="font-size:2.5rem;margin-bottom:12px">📋</div>
+    <div style="color:#94a3b8">Belum ada penilaian. Nilai akan muncul setelah guru atau industri mengisi penilaian PKL Anda.</div>
+  </div>
+  <% } else { %>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+    <% assessments.forEach(a=>{ %>
+    <div class="cp" style="border-top:4px solid <%= a.assessment_type==='industri' ? '#0ea5e9' : a.assessment_type==='sekolah' ? '#8b5cf6' : '#16a34a' %>">
+      <div style="padding:20px">
+        <div style="font-size:.7rem;font-weight:700;text-transform:uppercase;color:#94a3b8;margin-bottom:8px">
+          Penilaian <%= a.assessment_type === 'industri' ? '🏭 Industri' : a.assessment_type === 'sekolah' ? '🏫 Sekolah' : '📊 Nilai Akhir' %>
+        </div>
+        <div style="font-size:3rem;font-weight:800;color:<%= a.assessment_type==='industri' ? '#0ea5e9' : a.assessment_type==='sekolah' ? '#8b5cf6' : '#16a34a' %>;line-height:1">
+          <%= parseFloat(a.final_score).toFixed(1) %>
+        </div>
+        <div style="font-size:.85rem;color:#0f172a;font-weight:600;margin-top:6px"><%= a.predicate %></div>
+        <div style="font-size:.75rem;color:#94a3b8;margin-top:4px"><%= a.company_name %></div>
+        <div style="font-size:.7rem;color:#cbd5e1;margin-top:2px">
+          Dinilai oleh: <%= a.assessor_name %> &bull; <%= new Date(a.created_at).toLocaleDateString('id-ID') %>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+
+  <% } else { %>
+  <%# ── Tampilan admin/guru: tabel ── %>
+
+  <% if(placements.length){ %>
+  <div class="cp" style="margin-bottom:16px">
+    <div class="cp-head"><span class="cp-title">Hitung Nilai Akhir Gabungan</span></div>
+    <div style="padding:14px 18px">
+      <form method="post" action="/assessment/final" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+        <div>
+          <label class="fl" style="margin-bottom:4px">Pilih Siswa / Placement</label>
+          <select name="placement_id" class="fi" style="width:280px;padding:7px 10px;font-size:.8rem" required>
+            <option value="">— Pilih siswa —</option>
+            <% placements.forEach(p=>{ %>
+            <option value="<%= p.id %>"><%= p.student_name %> — <%= p.company_name %></option>
+            <% }) %>
+          </select>
+        </div>
+        <button type="submit" class="btn-sky btn-sky-sm">Hitung Nilai Akhir (Industri 60% + Sekolah 40%)</button>
+      </form>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="cp">
+    <div style="overflow-x:auto">
+      <table class="at">
+        <thead>
+          <tr>
+            <th>#</th>
+            <% if(user.role !== 'siswa'){ %><th>Siswa</th><% } %>
+            <th>Perusahaan</th>
+            <th>Jenis Penilaian</th>
+            <th>Nilai</th>
+            <th>Predikat</th>
+            <th>Penilai</th>
+            <th>Tanggal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% assessments.forEach((a,i)=>{ %>
+          <tr>
+            <td style="color:#94a3b8"><%= i+1 %></td>
+            <% if(user.role !== 'siswa'){ %>
+            <td style="font-weight:600"><%= a.student_name %></td>
+            <% } %>
+            <td style="color:#64748b"><%= a.company_name %></td>
+            <td>
+              <span style="font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:100px;
+                background:<%= a.assessment_type==='industri' ? '#e0f2fe' : a.assessment_type==='sekolah' ? '#ede9fe' : '#dcfce7' %>;
+                color:<%= a.assessment_type==='industri' ? '#0369a1' : a.assessment_type==='sekolah' ? '#6d28d9' : '#15803d' %>">
+                <%= a.assessment_type === 'industri' ? '🏭 Industri' : a.assessment_type === 'sekolah' ? '🏫 Sekolah' : '📊 Gabungan' %>
+              </span>
+            </td>
+            <td style="font-size:1.1rem;font-weight:800;color:<%= parseFloat(a.final_score)>=80 ? '#16a34a' : parseFloat(a.final_score)>=70 ? '#d97706' : '#dc2626' %>">
+              <%= parseFloat(a.final_score).toFixed(1) %>
+            </td>
+            <td><span style="font-size:.8rem;color:#475569"><%= a.predicate %></span></td>
+            <td style="color:#64748b;font-size:.8rem"><%= a.assessor_name %></td>
+            <td style="color:#94a3b8;font-size:.72rem"><%= new Date(a.created_at).toLocaleDateString('id-ID') %></td>
+          </tr>
+          <% }) %>
+          <% if(!assessments.length){ %>
+          <tr><td colspan="8" style="text-align:center;padding:48px;color:#94a3b8">
+            <div style="font-size:2rem;margin-bottom:8px">📋</div>Belum ada data penilaian.
+          </td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer-app') %>
