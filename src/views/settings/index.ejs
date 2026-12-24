@@ -387,12 +387,9 @@
   </form>
   <% } %>
 
-</div><!-- /app-body -->
-
-<!-- ===== TAB: UNDUH FILE ===== -->
-<% if(activeTab === 'downloads') { %>
-<div class="app-body" style="padding-top:0">
-<div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
+  <!-- ===== TAB: UNDUH FILE ===== -->
+  <% if(activeTab === 'downloads') { %>
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
   <div class="cp" style="position:sticky;top:20px">
     <div class="cp-head"><span class="cp-title">Tambah File Baru</span></div>
     <div style="padding:20px">
@@ -432,14 +429,12 @@
       <% }) %>
     </div>
   </div>
-</div>
-</div>
-<% } %>
+  </div>
+  <% } %>
 
-<!-- ===== TAB: PANDUAN ===== -->
-<% if(activeTab === 'guides') { %>
-<div class="app-body" style="padding-top:0">
-<div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
+  <!-- ===== TAB: PANDUAN ===== -->
+  <% if(activeTab === 'guides') { %>
+  <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start">
   <div class="cp" style="position:sticky;top:20px">
     <div class="cp-head"><span class="cp-title">Tambah Panduan Baru</span></div>
     <div style="padding:20px">
@@ -478,14 +473,12 @@
       <% }) %>
     </div>
   </div>
-</div>
-</div>
-<% } %>
+  </div>
+  <% } %>
 
-<!-- ===== TAB: INFO ===== -->
-<% if(activeTab === 'info') { %>
-<div class="app-body" style="padding-top:0">
-<div class="cp" style="max-width:800px">
+  <!-- ===== TAB: INFO ===== -->
+  <% if(activeTab === 'info') { %>
+  <div class="cp" style="max-width:800px">
   <div class="cp-head"><span class="cp-title">Halaman Info Publik</span></div>
   <div style="padding:20px">
     <form method="post" action="/admin/info">
@@ -497,14 +490,12 @@
       <button type="submit" class="btn-sky">Simpan Info</button>
     </form>
   </div>
-</div>
-</div>
-<% } %>
+  </div>
+  <% } %>
 
-<!-- ===== TAB: SINKRONISASI ===== -->
-<% if(activeTab === 'sync') { %>
-<div class="app-body" style="padding-top:0">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+  <!-- ===== TAB: SINKRONISASI ===== -->
+  <% if(activeTab === 'sync') { %>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
   <div class="cp">
     <div class="cp-head"><span class="cp-title">Status Sinkronisasi SDMS</span></div>
     <div style="padding:20px">
@@ -545,9 +536,10 @@
       <% }) %>
     </div>
   </div>
-</div>
-</div>
-<% } %>
+  </div>
+  <% } %>
+
+</div><!-- /app-body -->
 
 <script>
 function previewImg(input, targetId) {
