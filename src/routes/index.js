@@ -145,15 +145,17 @@ r.post('/assessment/final',   auth.requireAuth,
 r.get('/absensi-sso', auth.requireAuth, async (req, res, next) => {
   try {
     const user   = req.session.user;
-    const db     = require('./config/database');
+    const db     = require('../config/database');
     const crypto = require('crypto');
     const secret = process.env.ABSENSI_SSO_SECRET || 'pkl_absensi_sso_secret_2026';
 
     // Ambil NISN jika siswa, pakai username jika guru/admin
     let absensiUsername = user.username;
     if (user.role === 'siswa') {
-      const [s] = await db.query('SELECT nisn FROM students WHERE user_id=?', [user.id]);
-      if (s && s.nisn) absensiUsername = s.nisn;
+      try {
+        const [s] = await db.query('SELECT nisn FROM students WHERE user_id=?', [user.id]);
+        if (s && s.nisn) absensiUsername = s.nisn;
+      } catch (_) { /* pakai username jika gagal ambil NISN */ }
     }
 
     const payload = { id: user.id, username: absensiUsername, role: user.role, ts: Date.now() };
