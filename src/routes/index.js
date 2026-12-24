@@ -98,6 +98,7 @@ r.post('/master/companies/:id/toggle',  auth.requireAuth, auth.requireRole('supe
 r.post('/master/companies/:id/delete',  auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.deleteCompany);
 
 // Master - Departments
+r.get('/master/departments',                auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.departments);
 r.post('/master/departments',               auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.createDepartment);
 r.post('/master/departments/:id/toggle',    auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.toggleDepartment);
 r.post('/master/departments/:id/update',    auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.updateDepartment);
