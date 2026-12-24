@@ -326,6 +326,12 @@
       <div class="as-user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= locals.studentFullName || (user ? user.username : '') %></div>
       <div class="as-user-role"><%= user ? user.role.replace(/_/g,' ') : '' %></div>
     </div>
+    <a href="/notifications" title="Notifikasi" style="position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;color:#94a3b8;text-decoration:none" onmouseover="this.style.color='#0ea5e9'" onmouseout="this.style.color='#94a3b8'">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M8 16a2 2 0 0 0 2-2H6a2 2 0 0 0 2 2m.995-14.901a1 1 0 1 0-1.99 0A5 5 0 0 0 3 6c0 1.098-.5 6-2 7h14c-1.5-1-2-5.902-2-7a5 5 0 0 0-3.005-4.901"/></svg>
+      <% if(typeof unreadNotifCount !== 'undefined' && unreadNotifCount > 0){ %>
+        <span style="position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;font-size:.5rem;font-weight:800;min-width:14px;height:14px;border-radius:100px;display:flex;align-items:center;justify-content:center;padding:0 3px;line-height:1"><%= unreadNotifCount > 99 ? '99+' : unreadNotifCount %></span>
+      <% } %>
+    </a>
     <form method="post" action="/logout">
       <button class="as-logout" title="Keluar">
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z"/><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>

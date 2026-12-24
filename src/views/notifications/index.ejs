@@ -1,0 +1,40 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a>
+    <span class="sep">/</span>
+    <span class="cur">Notifikasi</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Notifikasi</h1>
+    <p>Pemberitahuan terkait aktivitas PKL Anda.</p>
+  </div>
+
+  <div class="cp" style="max-width:720px">
+    <% if(notifs.length){ %>
+    <div class="act-list">
+      <% notifs.forEach(n => { %>
+      <div class="act-row" style="<%= !n.is_read ? 'background:#f8faff' : '' %>">
+        <div class="act-dot" style="background:<%= !n.is_read ? '#0ea5e9' : '#e2e8f0' %>"></div>
+        <div style="flex:1">
+          <div class="act-txt" style="font-weight:<%= !n.is_read ? '700' : '500' %>"><%= n.title %></div>
+          <div style="font-size:.8rem;color:#374151;margin-top:2px;line-height:1.5"><%= n.body %></div>
+          <div class="act-sub" style="margin-top:4px"><%= formatDate(n.created_at) %></div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% } else { %>
+    <div style="padding:48px;text-align:center;color:#94a3b8">
+      <div style="font-size:2rem;margin-bottom:8px">🔔</div>
+      Tidak ada notifikasi.
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer-app') %>

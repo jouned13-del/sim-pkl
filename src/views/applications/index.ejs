@@ -8,7 +8,9 @@
     <span class="cur">Pengajuan PKL</span>
   </div>
   <div class="at-actions">
+    <% if(user.role === 'siswa'){ %>
     <a href="/applications/new" class="btn-sky btn-sky-sm">+ Buat Pengajuan</a>
+    <% } %>
   </div>
 </div>
 
@@ -18,22 +20,54 @@
     <p>Daftar pengajuan tempat PKL dan status prosesnya.</p>
   </div>
 
-  <% if(query && query.ok==='deleted'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Pengajuan berhasil dihapus.</div><% } %>
+  <%# ── Alert flash ── %>
+  <% if(query && query.ok==='deleted'){ %><div class="alert-ok">✓ Pengajuan berhasil dihapus.</div><% } %>
   <% if(query && query.err){ %>
-  <div class="alert-err" style="margin-bottom:14px">
+  <div class="alert-err">
     <% if(query.err==='approved'){ %>✗ Pengajuan yang sudah disetujui tidak bisa dihapus.
     <% } else if(query.err==='forbidden'){ %>✗ Anda tidak berhak menghapus pengajuan ini.
     <% } else { %>✗ Error: <%= query.err %><% } %>
   </div>
   <% } %>
 
+  <%# ── Filter form ── %>
+  <div class="cp" style="margin-bottom:16px">
+    <div class="cp-head"><span class="cp-title">Filter &amp; Cari</span></div>
+    <div style="padding:14px 18px">
+      <form method="get" action="/applications" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <div>
+          <label class="fl" style="margin-bottom:4px">Status</label>
+          <select name="status" class="fi" style="width:180px;padding:7px 10px;font-size:.8rem">
+            <option value="">Semua Status</option>
+            <% filterStatuses.forEach(s => { %>
+            <option value="<%= s %>" <%= query.status===s ? 'selected' : '' %>><%= s.replace(/_/g,' ') %></option>
+            <% }) %>
+          </select>
+        </div>
+        <% if(['super_admin','admin_pkl','kaprodi','wakasek','kepala_sekolah','guru_pembimbing'].includes(user.role)){ %>
+        <div>
+          <label class="fl" style="margin-bottom:4px">Cari</label>
+          <input type="text" name="search" class="fi" value="<%= query.search||'' %>" placeholder="Nama siswa / perusahaan" style="width:220px;padding:7px 10px;font-size:.8rem">
+        </div>
+        <% } %>
+        <div>
+          <label class="fl" style="margin-bottom:4px">Tanggal</label>
+          <input type="date" name="date" class="fi" value="<%= query.date||'' %>" style="width:160px;padding:7px 10px;font-size:.8rem">
+        </div>
+        <button type="submit" class="btn-sky btn-sky-sm">Terapkan</button>
+        <a href="/applications" class="btn-ghost-sm">Reset</a>
+      </form>
+    </div>
+  </div>
+
+  <%# ── Table ── %>
   <div class="cp">
     <div style="overflow-x:auto">
       <table class="at">
         <thead>
           <tr>
             <th>#</th>
-            <th>Siswa</th>
+            <% if(user.role !== 'siswa'){ %><th>Siswa</th><% } %>
             <th>Perusahaan / Usulan</th>
             <th>Status</th>
             <th>Tanggal</th>
@@ -44,29 +78,46 @@
           </tr>
         </thead>
         <tbody>
-          <% rows.forEach((a,i)=>{ %>
+          <% rows.forEach((a, i) => { %>
           <tr>
             <td style="color:#94a3b8"><%= i+1 %></td>
-            <td style="font-weight:600"><%= a.student_name||user.username %></td>
-            <td style="color:#64748b"><%= a.company_name||a.proposed_company_name||'—' %></td>
+            <% if(user.role !== 'siswa'){ %>
+            <td style="font-weight:600"><%= a.student_name || user.username %></td>
+            <% } %>
+            <td style="color:#64748b"><%= a.company_name || a.proposed_company_name || '—' %></td>
             <td><span class="sb sb-<%= a.status %>"><%= a.status.replace(/_/g,' ') %></span></td>
             <td style="color:#94a3b8;font-size:.72rem"><%= formatDate(a.created_at) %></td>
             <% if(['super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'].includes(user.role)){ %>
             <td>
-              <form method="post" action="/applications/<%= a.id %>/status" style="display:flex;gap:6px;align-items:center">
-                <select name="status" class="fi" style="width:160px;padding:6px 10px;font-size:.75rem">
-                  <% ['menunggu_verifikasi','perlu_revisi','disetujui','ditolak'].forEach(s=>{ %>
-                  <option value="<%= s %>" <%= a.status===s?'selected':'' %>><%= s.replace(/_/g,' ') %></option>
+              <%
+                const roleTransitions = {
+                  kaprodi:        ['menunggu_verifikasi','perlu_revisi','ditolak'],
+                  wakasek:        ['menunggu_verifikasi','perlu_revisi','ditolak'],
+                  kepala_sekolah: ['disetujui','ditolak','perlu_revisi'],
+                  super_admin:    ['disetujui','ditolak','perlu_revisi'],
+                  admin_pkl:      ['disetujui','ditolak','perlu_revisi'],
+                };
+                const myTransitions = roleTransitions[user.role] || [];
+              %>
+              <form method="post" action="/applications/<%= a.id %>/status" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+                <select name="status" class="fi" style="width:170px;padding:6px 10px;font-size:.75rem">
+                  <% myTransitions.forEach(s => { %>
+                  <option value="<%= s %>" <%= a.status===s ? 'selected' : '' %>><%= s.replace(/_/g,' ') %></option>
                   <% }) %>
                 </select>
+                <input type="text" name="note" placeholder="Catatan (opsional)" class="fi" style="width:160px;padding:6px 10px;font-size:.75rem">
                 <button class="btn-sky btn-sky-sm">Simpan</button>
               </form>
             </td>
             <% } %>
             <td>
               <div class="act-btns">
+                <a href="/applications/<%= a.id %>" class="ab" style="background:#eff6ff;border-color:#bfdbfe;color:#2563eb">Detail</a>
+                <% if(user.role==='siswa' && a.status==='perlu_revisi'){ %>
+                <a href="/applications/<%= a.id %>/edit" class="ab ab-role">Edit</a>
+                <% } %>
                 <% const canDel = ['super_admin','admin_pkl'].includes(user.role) ||
-                  (user.role==='siswa' && a.status!=='disetujui'); %>
+                   (user.role==='siswa' && a.status!=='disetujui'); %>
                 <% if(canDel){ %>
                 <button class="ab ab-del" onclick="delApp(<%= a.id %>)">Hapus</button>
                 <% } %>
@@ -75,7 +126,7 @@
           </tr>
           <% }) %>
           <% if(!rows.length){ %>
-          <tr><td colspan="7" style="text-align:center;padding:48px;color:#94a3b8">
+          <tr><td colspan="8" style="text-align:center;padding:48px;color:#94a3b8">
             <div style="font-size:2rem;margin-bottom:8px">📄</div>Belum ada data pengajuan.
           </td></tr>
           <% } %>

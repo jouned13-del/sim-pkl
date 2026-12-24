@@ -1,0 +1,72 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a>
+    <span class="sep">/</span>
+    <a href="/applications">Pengajuan PKL</a>
+    <span class="sep">/</span>
+    <span class="cur">Edit Pengajuan</span>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Edit Pengajuan PKL</h1>
+    <p>Perbaiki data sesuai catatan revisi, lalu kirim ulang.</p>
+  </div>
+
+  <div style="max-width:680px">
+    <div class="cp" style="margin-bottom:16px;padding:14px 18px;background:#fff7ed;border-color:#fdba74;border-radius:12px">
+      <div style="font-size:.82rem;color:#c2410c;line-height:1.6">
+        <strong>Perlu Revisi.</strong> Pengajuan ini diminta untuk diperbaiki. Setelah Anda simpan, status akan kembali ke <em>Diajukan</em> dan menunggu verifikasi ulang.
+      </div>
+    </div>
+
+    <div class="cp">
+      <div class="cp-head"><span class="cp-title">Data Perusahaan</span></div>
+      <div style="padding:20px">
+        <form method="post" action="/applications/<%= app.id %>/edit">
+          <div class="f-row">
+            <label class="fl">Perusahaan Mitra Sekolah <span style="color:#94a3b8;font-weight:400">(opsional)</span></label>
+            <select name="company_id" class="fi">
+              <option value="">— Pilih dari daftar mitra atau isi manual —</option>
+              <% companies.forEach(c => { %>
+              <option value="<%= c.id %>" <%= String(app.company_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="f-row">
+            <label class="fl">Nama Perusahaan <span style="color:#94a3b8;font-weight:400">(jika tidak ada di daftar)</span></label>
+            <input class="fi" name="company_name" maxlength="180"
+              value="<%= app.proposed_company_name || '' %>"
+              placeholder="Nama lengkap perusahaan">
+          </div>
+          <div class="f-row">
+            <label class="fl">Alamat Perusahaan</label>
+            <textarea class="fi" name="company_address" rows="2" placeholder="Jalan, kelurahan, kecamatan, kota/kabupaten" style="resize:vertical"><%= app.proposed_company_address || '' %></textarea>
+          </div>
+          <div class="f-row">
+            <label class="fl">Kontak / Penanggung Jawab</label>
+            <input class="fi" name="contact_person"
+              value="<%= app.contact_person || '' %>"
+              placeholder="Nama dan nomor telepon yang bisa dihubungi">
+          </div>
+          <div class="f-row" style="margin-bottom:24px">
+            <label class="fl">Alasan Memilih Perusahaan Ini</label>
+            <textarea class="fi" name="reason" rows="4" placeholder="Jelaskan kesesuaian dengan program keahlian Anda..." style="resize:vertical"><%= app.reason || '' %></textarea>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button type="submit" class="btn-sky">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/></svg>
+              Kirim Ulang Pengajuan
+            </button>
+            <a href="/applications" class="btn-ghost-sm">Batal</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer-app') %>

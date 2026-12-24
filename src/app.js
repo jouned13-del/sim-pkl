@@ -5,7 +5,7 @@ const session  = require('express-session');
 const helmet   = require('helmet');
 const rateLimit = require('express-rate-limit');
 const { pool } = require('./config/database');
-const { attachUser } = require('./middleware/auth');
+const { attachUser, attachNotifCount } = require('./middleware/auth');
 const errors   = require('./middleware/errors');
 const sc       = require('./controllers/settingsController');
 
@@ -48,6 +48,7 @@ const nc = require('./controllers/navController');
 app.use(nc.navMiddleware);
 
 app.use(attachUser);
+app.use(attachNotifCount);
 app.use(require('./routes'));
 app.use((req, res) => res.status(404).render('error', { title: 'Halaman tidak ditemukan', message: 'Halaman yang Anda cari tidak tersedia.' }));
 app.use(errors);

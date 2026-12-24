@@ -1,0 +1,168 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a>
+    <span class="sep">/</span>
+    <a href="/applications">Pengajuan PKL</a>
+    <span class="sep">/</span>
+    <span class="cur">Detail #<%= app.id %></span>
+  </div>
+  <div class="at-actions">
+    <a href="/applications" class="btn-ghost-sm">← Kembali</a>
+  </div>
+</div>
+
+<div class="app-body">
+  <div class="page-hdr">
+    <h1>Detail Pengajuan PKL</h1>
+    <p>Informasi lengkap pengajuan dan riwayat perubahan status.</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start">
+
+    <%# ── Kolom kiri: data pengajuan ── %>
+    <div>
+      <%# ── Info Siswa ── %>
+      <div class="cp" style="margin-bottom:16px">
+        <div class="cp-head"><span class="cp-title">Data Siswa</span></div>
+        <div style="padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Nama Lengkap</div>
+            <div style="font-size:.85rem;color:#0f172a;font-weight:600"><%= app.student_name || '—' %></div>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">NISN</div>
+            <div style="font-size:.85rem;color:#0f172a"><%= app.nisn || '—' %></div>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Telepon</div>
+            <div style="font-size:.85rem;color:#0f172a"><%= app.student_phone || '—' %></div>
+          </div>
+          <div>
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Tanggal Pengajuan</div>
+            <div style="font-size:.85rem;color:#0f172a"><%= formatDate(app.created_at) %></div>
+          </div>
+        </div>
+      </div>
+
+      <%# ── Info Perusahaan ── %>
+      <div class="cp" style="margin-bottom:16px">
+        <div class="cp-head"><span class="cp-title">Data Perusahaan</span></div>
+        <div style="padding:18px 20px">
+          <div style="margin-bottom:12px">
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Nama Perusahaan</div>
+            <div style="font-size:.88rem;color:#0f172a;font-weight:600"><%= app.company_name_resolved || '—' %></div>
+          </div>
+          <% if(app.company_address_master || app.proposed_company_address){ %>
+          <div style="margin-bottom:12px">
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Alamat</div>
+            <div style="font-size:.82rem;color:#374151;line-height:1.5"><%= app.company_address_master || app.proposed_company_address || '—' %></div>
+          </div>
+          <% } %>
+          <% if(app.company_phone_master || app.contact_person){ %>
+          <div style="margin-bottom:12px">
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Kontak</div>
+            <div style="font-size:.82rem;color:#374151"><%= app.company_phone_master || app.contact_person || '—' %></div>
+          </div>
+          <% } %>
+          <% if(app.reason){ %>
+          <div>
+            <div style="font-size:.7rem;color:#94a3b8;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Alasan Memilih</div>
+            <div style="font-size:.82rem;color:#374151;line-height:1.6"><%= app.reason %></div>
+          </div>
+          <% } %>
+        </div>
+      </div>
+
+      <%# ── Ubah status (hanya jika punya akses) ── %>
+      <% if(transitions && transitions.length){ %>
+      <div class="cp">
+        <div class="cp-head"><span class="cp-title">Ubah Status</span></div>
+        <div style="padding:18px 20px">
+          <form method="post" action="/applications/<%= app.id %>/status">
+            <div class="f-row">
+              <label class="fl">Status Baru</label>
+              <select name="status" class="fi">
+                <% transitions.forEach(s => { %>
+                <option value="<%= s %>"><%= s.replace(/_/g,' ') %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="f-row" style="margin-bottom:16px">
+              <label class="fl">Catatan <span style="color:#94a3b8;font-weight:400">(opsional)</span></label>
+              <textarea class="fi" name="note" rows="3" placeholder="Tambahkan keterangan untuk siswa..." style="resize:vertical"></textarea>
+            </div>
+            <button type="submit" class="btn-sky btn-sky-sm">Simpan Perubahan</button>
+          </form>
+        </div>
+      </div>
+      <% } %>
+
+      <%# ── Tombol edit untuk siswa ── %>
+      <% if(user.role==='siswa' && app.status==='perlu_revisi'){ %>
+      <div style="margin-top:16px">
+        <a href="/applications/<%= app.id %>/edit" class="btn-sky">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/></svg>
+          Edit &amp; Kirim Ulang
+        </a>
+      </div>
+      <% } %>
+    </div>
+
+    <%# ── Kolom kanan: status badge + history ── %>
+    <div>
+      <%# Status saat ini %>
+      <div class="cp" style="margin-bottom:16px">
+        <div class="cp-head"><span class="cp-title">Status Saat Ini</span></div>
+        <div style="padding:20px;text-align:center">
+          <span class="sb sb-<%= app.status %>" style="font-size:.85rem;padding:8px 20px"><%= app.status.replace(/_/g,' ') %></span>
+          <div style="font-size:.72rem;color:#94a3b8;margin-top:8px">Diperbarui: <%= formatDate(app.updated_at) %></div>
+        </div>
+      </div>
+
+      <%# Riwayat status %>
+      <div class="cp">
+        <div class="cp-head"><span class="cp-title">Riwayat Status</span></div>
+        <div class="act-list">
+          <% if(histories.length){ %>
+            <% histories.forEach((h, i) => {
+                const dotColors = {
+                  diajukan: '#3b82f6', menunggu_verifikasi: '#f59e0b',
+                  perlu_revisi: '#f97316', disetujui: '#22c55e',
+                  ditolak: '#ef4444', dibatalkan: '#94a3b8', draft: '#cbd5e1',
+                };
+                const dot = dotColors[h.to_status] || '#94a3b8';
+            %>
+            <div class="act-row">
+              <div class="act-dot" style="background:<%= dot %>"></div>
+              <div style="flex:1">
+                <div class="act-txt">
+                  <% if(h.from_status){ %>
+                  <span style="color:#94a3b8"><%= h.from_status.replace(/_/g,' ') %></span>
+                  <span style="color:#cbd5e1;margin:0 4px">→</span>
+                  <% } %>
+                  <strong><%= h.to_status.replace(/_/g,' ') %></strong>
+                </div>
+                <div class="act-sub">
+                  <%= h.changed_by_name %>
+                  <% if(h.changed_by_role_raw){ %><span style="color:#cbd5e1;margin:0 3px">·</span><%= h.changed_by_role_raw.replace(/_/g,' ') %><% } %>
+                  <span style="color:#cbd5e1;margin:0 3px">·</span><%= formatDate(h.created_at) %>
+                </div>
+                <% if(h.note){ %>
+                <div style="font-size:.75rem;color:#374151;margin-top:3px;padding:5px 8px;background:#f8fafc;border-radius:6px;border-left:3px solid #e2e8f0"><%= h.note %></div>
+                <% } %>
+              </div>
+            </div>
+            <% }) %>
+          <% } else { %>
+          <div style="padding:24px;text-align:center;color:#94a3b8;font-size:.8rem">Belum ada riwayat.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<%- include('../partials/footer-app') %>

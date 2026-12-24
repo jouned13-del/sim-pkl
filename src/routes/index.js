@@ -83,12 +83,15 @@ r.post('/logout', auth.requireAuth, ac.logout);
 r.get('/dashboard', auth.requireAuth, dc.index);
 
 // Applications
-r.get('/applications',          auth.requireAuth, app.list);
-r.get('/applications/new',      auth.requireAuth, app.createForm);
-r.post('/applications',         auth.requireAuth, app.create);
-r.post('/applications/:id/status', auth.requireAuth,
+r.get('/applications',                  auth.requireAuth, app.list);
+r.get('/applications/new',              auth.requireAuth, app.createForm);
+r.post('/applications',                 auth.requireAuth, app.create);
+r.get('/applications/:id',              auth.requireAuth, app.show);
+r.get('/applications/:id/edit',         auth.requireAuth, auth.requireRole('siswa'), app.editForm);
+r.post('/applications/:id/edit',        auth.requireAuth, auth.requireRole('siswa'), app.editSave);
+r.post('/applications/:id/status',      auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','kepala_sekolah','wakasek','kaprodi'), app.updateStatus);
-r.post('/applications/:id/delete', auth.requireAuth, app.destroy);
+r.post('/applications/:id/delete',      auth.requireAuth, app.destroy);
 
 // Master - Companies
 r.get('/master/companies',              auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), mc.companies);
@@ -184,6 +187,20 @@ r.post('/admin/nav/:id/delete',  auth.requireAuth, auth.requireRole('super_admin
 r.post('/admin/nav/reorder',     auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), nc.reorder);
 
 r.get('/health', async (q,s) => s.json({status:'ok',app:'SIM-PKL',time:new Date().toISOString()}));
+
+// Notifications
+r.get('/notifications', auth.requireAuth, async (req, res, next) => {
+  try {
+    const db = require('../config/database');
+    const notifs = await db.query(
+      'SELECT * FROM notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 100',
+      [req.session.user.id]
+    );
+    // mark all as read
+    await db.query('UPDATE notifications SET is_read=1 WHERE user_id=? AND is_read=0', [req.session.user.id]);
+    res.render('notifications/index', { title: 'Notifikasi', notifs });
+  } catch (e) { next(e); }
+});
 
 // Settings
 const sc = require('../controllers/settingsController');
