@@ -10,6 +10,14 @@ const mon  = require('../controllers/monitoringController');
 const cert = require('../controllers/certificateController');
 
 // Public
+const DEFAULT_STEPS = [
+  { title: 'Buat Akun & Lengkapi Profil',  desc: 'Daftar dengan NIS/NISN dan lengkapi data diri serta program keahlian.' },
+  { title: 'Ajukan Tempat PKL',             desc: 'Pilih perusahaan mitra atau usulkan tempat baru lengkap dengan alasan.' },
+  { title: 'Verifikasi Bertahap',           desc: 'Kaprodi → Wakasek → Kepala Sekolah. Status terlacak realtime.' },
+  { title: 'Pelaksanaan & Jurnal',          desc: 'Catat jurnal setiap hari. Pembimbing memvalidasi, guru memonitor dari dashboard.' },
+  { title: 'Penilaian & Sertifikat',        desc: 'Nilai dihitung otomatis. Sertifikat digital langsung dapat diunduh.' },
+];
+
 r.get('/', async (req, res, next) => {
   try {
     const db = require('../config/database');
@@ -27,6 +35,26 @@ r.get('/', async (req, res, next) => {
       LEFT JOIN students s ON s.class_id=c.id
       WHERE d.is_active=1 GROUP BY d.id,d.name ORDER BY cnt DESC LIMIT 6
     `);
+
+    // Landing CMS dari system_settings
+    const settingsRows = await db.query('SELECT setting_key, setting_value FROM system_settings WHERE setting_key LIKE ?', ['landing_%']);
+    const ls = {};
+    settingsRows.forEach(r => { ls[r.setting_key] = r.setting_value || ''; });
+
+    let landingSteps = DEFAULT_STEPS;
+    if (ls.landing_steps) { try { landingSteps = JSON.parse(ls.landing_steps); } catch(e) {} }
+
+    const landingAlur = {
+      label:    ls.landing_alur_label    || 'Alur Proses',
+      title:    ls.landing_alur_title    || 'Bagaimana cara kerjanya?',
+      subtitle: ls.landing_alur_subtitle || 'Proses PKL yang sebelumnya manual kini selesai dalam hitungan klik — transparan dari awal hingga akhir.',
+    };
+    const landingCta = {
+      title:    ls.landing_cta_title    || 'Siap memulai PKL digitalmu?',
+      subtitle: ls.landing_cta_subtitle || 'Belum punya akun? Hubungi admin atau Tata Usaha SMKN 1 Kras untuk mendapatkan akses.',
+      btnText:  ls.landing_cta_btn      || 'Login Sekarang',
+    };
+
     res.render('landing', {
       title: 'Beranda',
       pubStats: {
@@ -39,9 +67,12 @@ r.get('/', async (req, res, next) => {
       },
       statusData,
       deptData,
+      landingSteps,
+      landingAlur,
+      landingCta,
     });
   } catch (e) {
-    res.render('landing', { title: 'Beranda', pubStats: null, statusData: [], deptData: [] });
+    res.render('landing', { title: 'Beranda', pubStats: null, statusData: [], deptData: [], landingSteps: DEFAULT_STEPS, landingAlur: {}, landingCta: {} });
   }
 });
 r.get('/login', ac.form);
@@ -161,6 +192,8 @@ r.post('/settings/reload',               auth.requireAuth, auth.requireRole('sup
 r.post('/settings/logo',                 auth.requireAuth, auth.requireRole('super_admin'),
   sc.upload.fields([{name:'logo',maxCount:1},{name:'favicon',maxCount:1}]), sc.saveLogo);
 r.post('/settings/logo/:type/delete',    auth.requireAuth, auth.requireRole('super_admin'), sc.deleteLogo);
+r.get('/settings/landing',               auth.requireAuth, auth.requireRole('super_admin'), sc.landingShow);
+r.post('/settings/landing',              auth.requireAuth, auth.requireRole('super_admin'), sc.landingSave);
 
 // Public pages
 const pub = require('../controllers/publicController');

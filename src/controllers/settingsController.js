@@ -168,3 +168,62 @@ exports.loadToLocals = async (app) => {
     console.error('[settings] loadToLocals error:', e.message);
   }
 };
+
+// ── Landing Page CMS ──
+
+// Default alur proses
+const DEFAULT_STEPS = [
+  { title: 'Buat Akun & Lengkapi Profil',  desc: 'Daftar dengan NIS/NISN dan lengkapi data diri serta program keahlian.' },
+  { title: 'Ajukan Tempat PKL',             desc: 'Pilih perusahaan mitra atau usulkan tempat baru lengkap dengan alasan.' },
+  { title: 'Verifikasi Bertahap',           desc: 'Kaprodi → Wakasek → Kepala Sekolah. Status terlacak realtime.' },
+  { title: 'Pelaksanaan & Jurnal',          desc: 'Catat jurnal setiap hari. Pembimbing memvalidasi, guru memonitor dari dashboard.' },
+  { title: 'Penilaian & Sertifikat',        desc: 'Nilai dihitung otomatis. Sertifikat digital langsung dapat diunduh.' },
+];
+
+exports.landingShow = async (req, res, next) => {
+  try {
+    const s = await getSettings();
+    // alur proses: tersimpan sebagai JSON di system_settings
+    let steps = DEFAULT_STEPS;
+    if (s.landing_steps) {
+      try { steps = JSON.parse(s.landing_steps); } catch(e) {}
+    }
+    // CTA
+    const cta = {
+      title:   s.landing_cta_title   || 'Siap memulai PKL digitalmu?',
+      subtitle:s.landing_cta_subtitle|| 'Belum punya akun? Hubungi admin atau Tata Usaha SMKN 1 Kras untuk mendapatkan akses.',
+      btnText: s.landing_cta_btn     || 'Login Sekarang',
+    };
+    // Alur header
+    const alur = {
+      label:   s.landing_alur_label   || 'Alur Proses',
+      title:   s.landing_alur_title   || 'Bagaimana cara kerjanya?',
+      subtitle:s.landing_alur_subtitle|| 'Proses PKL yang sebelumnya manual kini selesai dalam hitungan klik — transparan dari awal hingga akhir.',
+    };
+    res.render('settings/landing', { title: 'CMS Landing Page', steps, cta, alur, query: req.query });
+  } catch (e) { next(e); }
+};
+
+exports.landingSave = async (req, res, next) => {
+  try {
+    // Simpan alur header
+    await setSetting('landing_alur_label',    req.body.alur_label    || '');
+    await setSetting('landing_alur_title',    req.body.alur_title    || '');
+    await setSetting('landing_alur_subtitle', req.body.alur_subtitle || '');
+
+    // Simpan steps sebagai JSON
+    const titles = [].concat(req.body.step_title || []);
+    const descs  = [].concat(req.body.step_desc  || []);
+    const steps  = titles.map((t, i) => ({ title: t, desc: descs[i] || '' }))
+                         .filter(s => s.title.trim());
+    await setSetting('landing_steps', JSON.stringify(steps));
+
+    // Simpan CTA
+    await setSetting('landing_cta_title',    req.body.cta_title    || '');
+    await setSetting('landing_cta_subtitle', req.body.cta_subtitle || '');
+    await setSetting('landing_cta_btn',      req.body.cta_btn      || '');
+
+    _cache = null; _cacheTime = 0;
+    res.redirect('/settings/landing?ok=1');
+  } catch (e) { next(e); }
+};

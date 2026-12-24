@@ -1,0 +1,134 @@
+<%- include('../partials/header-app') %>
+<div class="page-content">
+  <div class="container-fluid">
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <div>
+        <h4 class="mb-0 fw-bold">CMS Landing Page</h4>
+        <small class="text-muted">Edit konten Alur Proses dan CTA bagian bawah</small>
+      </div>
+      <a href="/settings" class="btn btn-sm btn-outline-secondary">← Kembali ke Pengaturan</a>
+    </div>
+
+    <% if(query.ok){ %>
+      <div class="alert alert-success alert-dismissible fade show">
+        Konten berhasil disimpan.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    <% } %>
+
+    <form method="POST" action="/settings/landing">
+
+      <!-- ALUR PROSES HEADER -->
+      <div class="card mb-4">
+        <div class="card-header fw-semibold">Section Alur Proses — Header Kiri</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Label kecil</label>
+              <input type="text" name="alur_label" class="form-control" value="<%= alur.label %>">
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Judul besar</label>
+              <input type="text" name="alur_title" class="form-control" value="<%= alur.title %>">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Deskripsi</label>
+              <textarea name="alur_subtitle" class="form-control" rows="2"><%= alur.subtitle %></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LANGKAH-LANGKAH -->
+      <div class="card mb-4">
+        <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+          Langkah-Langkah Alur Proses
+          <button type="button" class="btn btn-sm btn-primary" id="addStep">+ Tambah Langkah</button>
+        </div>
+        <div class="card-body" id="stepsWrap">
+          <% steps.forEach((step, i) => { %>
+          <div class="step-item border rounded p-3 mb-3 position-relative">
+            <span class="badge bg-primary me-2"><%= String(i+1).padStart(2,'0') %></span>
+            <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 remove-step">✕</button>
+            <div class="row g-2 mt-1">
+              <div class="col-md-5">
+                <label class="form-label small">Judul</label>
+                <input type="text" name="step_title" class="form-control form-control-sm" value="<%= step.title %>" required>
+              </div>
+              <div class="col-md-7">
+                <label class="form-label small">Deskripsi</label>
+                <input type="text" name="step_desc" class="form-control form-control-sm" value="<%= step.desc %>">
+              </div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="card mb-4">
+        <div class="card-header fw-semibold">Section CTA Bawah</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Judul CTA</label>
+              <input type="text" name="cta_title" class="form-control" value="<%= cta.title %>">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Subtitle / Deskripsi</label>
+              <textarea name="cta_subtitle" class="form-control" rows="2"><%= cta.subtitle %></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Teks Tombol</label>
+              <input type="text" name="cta_btn" class="form-control" value="<%= cta.btnText %>">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4">Simpan Perubahan</button>
+        <a href="/settings/landing" class="btn btn-outline-secondary">Reset</a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+// Tambah langkah baru
+document.getElementById('addStep').addEventListener('click', () => {
+  const wrap = document.getElementById('stepsWrap');
+  const count = wrap.querySelectorAll('.step-item').length + 1;
+  const div = document.createElement('div');
+  div.className = 'step-item border rounded p-3 mb-3 position-relative';
+  div.innerHTML = `
+    <span class="badge bg-primary me-2">${String(count).padStart(2,'0')}</span>
+    <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-2 remove-step">✕</button>
+    <div class="row g-2 mt-1">
+      <div class="col-md-5">
+        <label class="form-label small">Judul</label>
+        <input type="text" name="step_title" class="form-control form-control-sm" required>
+      </div>
+      <div class="col-md-7">
+        <label class="form-label small">Deskripsi</label>
+        <input type="text" name="step_desc" class="form-control form-control-sm">
+      </div>
+    </div>`;
+  wrap.appendChild(div);
+});
+
+// Hapus langkah
+document.getElementById('stepsWrap').addEventListener('click', e => {
+  if (e.target.classList.contains('remove-step')) {
+    e.target.closest('.step-item').remove();
+    // Renumber
+    document.querySelectorAll('.step-item').forEach((el, i) => {
+      el.querySelector('.badge').textContent = String(i+1).padStart(2,'0');
+    });
+  }
+});
+</script>
+
+<%- include('../partials/footer-app') %>
