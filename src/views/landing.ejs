@@ -536,19 +536,21 @@
           Status Pengajuan PKL
         </div>
         <div style="display:flex;flex-direction:column;align-items:center;gap:16px">
-          <canvas id="pubDonut" width="200" height="200"></canvas>
+          <canvas id="pubDonut" style="max-width:200px;width:100%"></canvas>
           <div id="pubLegend" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center"></div>
         </div>
       </div>
 
       <!-- Bar per jurusan — label di dalam/atas balok -->
-      <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px">
+      <div style="background:#fff;border:1.5px solid #e2e8f0;border-radius:20px;padding:24px;min-width:0">
         <div style="font-size:.85rem;font-weight:700;color:#0f172a;margin-bottom:4px;display:flex;align-items:center;gap:8px">
           <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block"></span>
           Data Per Jurusan
         </div>
         <div style="font-size:.7rem;color:#94a3b8;margin-bottom:12px">Total Siswa: <%= pubStats ? pubStats.students : 0 %></div>
-        <canvas id="pubBar" height="150"></canvas>
+        <div style="position:relative;width:100%;overflow:hidden">
+          <canvas id="pubBar" height="150" style="width:100% !important"></canvas>
+        </div>
         <div id="barLegend" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center"></div>
       </div>
 
@@ -616,6 +618,8 @@ document.querySelectorAll('.pub-count').forEach(el=>{
         },
         options:{
           cutout:'68%',
+          responsive:true,
+          maintainAspectRatio:true,
           plugins:{
             legend:{display:false},
             tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.raw} (${Math.round(ctx.raw/statusRaw.reduce((a,b)=>a+b.val,0)*100)}%)`}},
@@ -688,7 +692,9 @@ document.querySelectorAll('.pub-count').forEach(el=>{
             },
             x:{ticks:{display:false},grid:{display:false},border:{display:false}}
           },
-          layout:{padding:{top:20}}
+          layout:{padding:{top:20}},
+          responsive:true,
+          maintainAspectRatio:true,
         },
         plugins:[{
           id:'topLabel',
