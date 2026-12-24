@@ -673,8 +673,8 @@ document.querySelectorAll('.pub-count').forEach(el=>{
             backgroundColor:deptRaw.map((_,i)=>bColors[i%bColors.length]),
             borderRadius:6,
             borderSkipped:false,
-            maxBarThickness:60,
-            barThickness:'flex',
+            maxBarThickness:55,
+            barThickness:55,
           }]
         },
         options:{
@@ -692,7 +692,13 @@ document.querySelectorAll('.pub-count').forEach(el=>{
               grid:{color:'#f1f5f9'},
               border:{display:false}
             },
-            x:{ticks:{display:false},grid:{display:false},border:{display:false}}
+            x:{
+              ticks:{display:false},
+              grid:{display:false},
+              border:{display:false},
+              categoryPercentage:0.6,
+              barPercentage:0.7,
+            }
           },
           layout:{padding:{top:20}},
           responsive:true,
