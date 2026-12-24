@@ -142,15 +142,24 @@ r.post('/assessment/final',   auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), asc.calcFinal);
 
 // SSO Absensi — redirect dengan token
-r.get('/absensi-sso', auth.requireAuth, async (req, res) => {
+r.get('/absensi-sso', auth.requireAuth, async (req, res, next) => {
   try {
-    const user     = req.session.user;
-    const secret   = process.env.ABSENSI_SSO_SECRET || 'pkl_absensi_secret_2026';
-    const crypto   = require('crypto');
-    const payload  = { id: user.id, username: user.username, role: user.role, ts: Date.now() };
-    const token    = Buffer.from(JSON.stringify(payload)).toString('base64');
-    const sig      = crypto.createHmac('sha256', secret).update(token).digest('hex');
-    const absensiUrl = process.env.ABSENSI_URL || 'https://absensi.smkn1kras.sch.id';
+    const user   = req.session.user;
+    const db     = require('./config/database');
+    const crypto = require('crypto');
+    const secret = process.env.ABSENSI_SSO_SECRET || 'pkl_absensi_sso_secret_2026';
+
+    // Ambil NISN jika siswa, pakai username jika guru/admin
+    let absensiUsername = user.username;
+    if (user.role === 'siswa') {
+      const [s] = await db.query('SELECT nisn FROM students WHERE user_id=?', [user.id]);
+      if (s && s.nisn) absensiUsername = s.nisn;
+    }
+
+    const payload = { id: user.id, username: absensiUsername, role: user.role, ts: Date.now() };
+    const token   = Buffer.from(JSON.stringify(payload)).toString('base64');
+    const sig     = crypto.createHmac('sha256', secret).update(token).digest('hex');
+    const absensiUrl = process.env.ABSENSI_URL || 'https://absen.smkn1kras.sch.id';
     res.redirect(`${absensiUrl}/api/sso/login?token=${token}&sig=${sig}&from=sim-pkl`);
   } catch (e) { next(e); }
 });
