@@ -101,7 +101,7 @@ exports.list = async (req, res, next) => {
    ════════════════════════════════════════════ */
 exports.createForm = async (req, res, next) => {
   try {
-    const companies = await db.query('SELECT id, name FROM companies WHERE is_active=1 ORDER BY name');
+    const companies = await db.query('SELECT id, name, address, phone FROM companies WHERE is_active=1 ORDER BY name');
     res.render('applications/new', { title: 'Ajukan PKL', companies });
   } catch (e) { next(e); }
 };
@@ -145,7 +145,8 @@ exports.updateStatus = async (req, res, next) => {
 
     await db.transaction(async c => {
       const rows = await c.query(
-        `SELECT a.status, a.student_user_id,
+        `SELECT a.status, a.student_user_id, a.company_id,
+                a.proposed_company_name, a.proposed_company_address,
                 COALESCE(co.name, a.proposed_company_name) company_name
          FROM pkl_applications a
          LEFT JOIN companies co ON co.id = a.company_id
@@ -167,6 +168,30 @@ exports.updateStatus = async (req, res, next) => {
          VALUES(?,?,?,?,?)`,
         [req.params.id, old.status, status, req.session.user.id, note || null]
       );
+
+      // ── Auto-save DU/DI: jika disetujui dan perusahaan belum terdaftar ──
+      if (status === 'disetujui' && !old.company_id && old.proposed_company_name) {
+        // Cek apakah nama perusahaan sudah ada (case-insensitive)
+        const existing = await c.query(
+          'SELECT id FROM companies WHERE LOWER(name)=LOWER(?) LIMIT 1',
+          [old.proposed_company_name]
+        );
+        let newCompanyId;
+        if (existing.length) {
+          newCompanyId = Number(existing[0].id);
+        } else {
+          const ins = await c.query(
+            'INSERT INTO companies(name, address, is_active) VALUES(?,?,1)',
+            [old.proposed_company_name, old.proposed_company_address || '']
+          );
+          newCompanyId = Number(ins.insertId);
+        }
+        // Hubungkan pengajuan ke company yang baru/sudah ada
+        await c.query(
+          'UPDATE pkl_applications SET company_id=?, proposed_company_name=NULL WHERE id=?',
+          [newCompanyId, req.params.id]
+        );
+      }
     });
 
     await notifyStudent(studentUserId, companyName, status, role, note);
