@@ -12,8 +12,9 @@ exports.upload = upload;
 exports.list = async (req, res, next) => {
   try {
     const teachers = await db.query(`
-      SELECT t.*, u.username, u.email, u.is_active,
+      SELECT t.user_id, t.full_name, t.employee_number, t.phone,
              COALESCE(t.is_pkl_supervisor, 0) is_pkl_supervisor,
+             u.username, u.email, u.is_active,
              COUNT(DISTINCT sp.id) student_count
       FROM teachers t
       JOIN users u ON u.id = t.user_id

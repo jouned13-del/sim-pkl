@@ -21,9 +21,10 @@ exports.list = async (req, res, next) => {
   try {
     const { grade, pkl, search, dept } = req.query;
     let sql = `
-      SELECT s.*, u.username, u.email, u.is_active,
-             c.name class_name, c.grade, d.name dept_name,
-             COALESCE(s.is_pkl_eligible, 0) is_pkl_eligible
+      SELECT s.user_id, s.full_name, s.nisn, s.phone, s.address,
+             COALESCE(s.is_pkl_eligible, 0) is_pkl_eligible,
+             u.username, u.email, u.is_active,
+             c.name class_name, c.grade, d.name dept_name
       FROM students s
       JOIN users u ON u.id = s.user_id
       LEFT JOIN classes c ON c.id = s.class_id
