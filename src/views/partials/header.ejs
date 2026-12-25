@@ -94,7 +94,7 @@
             Masuk <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 16 16"><path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/></svg>
           </button>
           <!-- Custom dropdown — posisi fixed dari kanan -->
-          <div id="loginMenu" style="display:none;position:fixed;right:12px;top:auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:6px;min-width:170px;z-index:9999;border:1px solid #f1f5f9">
+          <div id="loginMenu" style="display:none;position:fixed;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:6px;min-width:170px;z-index:9999;border:1px solid #f1f5f9">
             <a href="/login" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;color:#374151;text-decoration:none;font-size:.85rem;font-weight:500" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background=''">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4"/></svg>
               Login Siswa
@@ -122,13 +122,14 @@ function toggleLoginMenu(e) {
   const menu = document.getElementById('loginMenu');
   const btn  = document.getElementById('loginBtn');
   if (menu.style.display === 'none') {
-    // Hitung posisi tombol
-    const rect = btn.getBoundingClientRect();
-    menu.style.top  = (rect.bottom + 6) + 'px';
-    // Pastikan tidak melebihi kanan layar
+    const rect  = btn.getBoundingClientRect();
     const menuW = 170;
-    const right = window.innerWidth - rect.right;
-    menu.style.right = Math.max(8, right) + 'px';
+    menu.style.top     = (rect.bottom + 6) + 'px';
+    menu.style.right   = '';
+    // Jika tombol dekat kanan layar, geser ke kiri agar muat
+    let left = rect.right - menuW;
+    if (left < 8) left = 8;
+    menu.style.left    = left + 'px';
     menu.style.display = 'block';
   } else {
     menu.style.display = 'none';
