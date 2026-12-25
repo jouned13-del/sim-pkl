@@ -31,15 +31,76 @@
     <% if(query.ok==='import'){ %>✓ Import selesai: <strong><%= query.added %></strong> ditambahkan, <strong><%= query.skipped %></strong> dilewati.
     <% } else if(query.ok==='bulk_deleted'){ %>✓ <strong><%= query.count %></strong> siswa berhasil dihapus.
     <% } else if(query.ok==='all_deleted'){ %>✓ Semua data siswa berhasil dihapus. Siap untuk sinkronisasi ulang.
+    <% } else if(query.ok==='pkl_set'){ %>✓ Status PKL diperbarui untuk <strong><%= query.count %></strong> siswa (<%= query.val==='1' ? 'diaktifkan' : 'dinonaktifkan' %>).
     <% } else { %>✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
     <% } %>
   </div>
   <% } %>
   <% if(query.err){ %>
   <div class="alert-err" style="margin-bottom:14px">
-    ✗ <%= query.err==='dup'?'Username/NISN sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nosel'?'Pilih minimal 1 siswa':'Error: '+query.err %>
+    ✗ <%= query.err==='dup'?'Username/NISN sudah digunakan':query.err==='required'?'Field wajib belum diisi':query.err==='nosel'?'Pilih minimal 1 siswa':query.err==='nograde'?'Pilih minimal 1 tingkat kelas':'Error: '+query.err %>
   </div>
   <% } %>
+
+  <!-- FILTER + MANAJEMEN PKL -->
+  <div class="cp" style="margin-bottom:14px">
+    <div class="cp-head"><span class="cp-title">Filter & Manajemen Status PKL</span></div>
+    <div style="padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
+      <!-- Filter form -->
+      <form method="get" action="/students" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div>
+          <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">Tingkat</label>
+          <select name="grade" class="fi" style="width:100px;padding:6px 10px;font-size:.8rem">
+            <option value="">Semua</option>
+            <% grades.forEach(g=>{ %><option value="<%= g %>" <%= query.grade==g?'selected':'' %>>Kelas <%= g==10?'X':g==11?'XI':'XII' %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">Status PKL</label>
+          <select name="pkl" class="fi" style="width:140px;padding:6px 10px;font-size:.8rem">
+            <option value="">Semua Siswa</option>
+            <option value="1" <%= query.pkl==='1'?'selected':'' %>>✓ PKL Aktif</option>
+            <option value="0" <%= query.pkl==='0'?'selected':'' %>>✗ Belum PKL</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">Program</label>
+          <select name="dept" class="fi" style="width:160px;padding:6px 10px;font-size:.8rem">
+            <option value="">Semua</option>
+            <% depts.forEach(d=>{ %><option value="<%= d.id %>" <%= query.dept==d.id?'selected':'' %>><%= d.name %></option><% }) %>
+          </select>
+        </div>
+        <button type="submit" class="btn-sky btn-sky-sm">Terapkan</button>
+        <a href="/students" class="btn-ghost-sm">Reset</a>
+      </form>
+
+      <!-- Divider -->
+      <div style="width:1px;height:40px;background:#e2e8f0;flex-shrink:0"></div>
+
+      <!-- Bulk set PKL -->
+      <form method="post" action="/students/bulk-set-pkl" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+        <div>
+          <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">Aktifkan PKL untuk Tingkat</label>
+          <div style="display:flex;gap:6px">
+            <label style="display:flex;align-items:center;gap:4px;font-size:.8rem;cursor:pointer">
+              <input type="checkbox" name="grades" value="10"> X
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:.8rem;cursor:pointer">
+              <input type="checkbox" name="grades" value="11" checked> XI
+            </label>
+            <label style="display:flex;align-items:center;gap:4px;font-size:.8rem;cursor:pointer">
+              <input type="checkbox" name="grades" value="12" checked> XII
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="submit" name="action" value="enable" class="btn-sky btn-sky-sm" style="font-size:.75rem">✓ Aktifkan PKL</button>
+          <button type="submit" name="action" value="disable" class="btn-sky btn-sky-sm" style="background:#ef4444;border-color:#ef4444;font-size:.75rem"
+            onclick="return confirm('Nonaktifkan status PKL untuk tingkat yang dipilih?')">✗ Nonaktifkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- SINKRONISASI PRESENSIKU -->
   <div class="cp" style="margin-bottom:14px;padding:14px 18px;background:#eff6ff;border-color:#bfdbfe">
@@ -84,7 +145,7 @@
                 style="width:15px;height:15px;cursor:pointer;accent-color:#0ea5e9">
             </th>
             <th>#</th><th>Nama Lengkap</th><th>NISN</th><th>Username</th>
-            <th>Kelas</th><th>Program Keahlian</th><th>No. HP</th><th>Status</th><th>Aksi</th>
+            <th>Kelas</th><th>Program Keahlian</th><th>No. HP</th><th>Status</th><th>PKL</th><th>Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -103,6 +164,16 @@
             <td style="color:#64748b"><%= s.dept_name||'—' %></td>
             <td style="color:#64748b"><%= s.phone||'—' %></td>
             <td><span class="<%= s.is_active?'s-on':'s-off' %>"><%= s.is_active?'Aktif':'Nonaktif' %></span></td>
+            <td>
+              <form method="post" action="/students/<%= s.id||s.user_id %>/toggle-pkl" style="display:inline">
+                <button type="submit" title="<%= s.is_pkl_eligible ? 'Klik untuk nonaktifkan PKL' : 'Klik untuk aktifkan PKL' %>"
+                  style="border:none;background:none;cursor:pointer;padding:2px 6px;border-radius:6px;font-size:.75rem;font-weight:700;
+                  background:<%= s.is_pkl_eligible ? '#dcfce7' : '#f1f5f9' %>;
+                  color:<%= s.is_pkl_eligible ? '#15803d' : '#94a3b8' %>">
+                  <%= s.is_pkl_eligible ? '✓ PKL' : '— Belum' %>
+                </button>
+              </form>
+            </td>
             <td>
               <div class="act-btns">
                 <button class="ab ab-role" onclick="openEdit(<%= JSON.stringify({id:s.id||s.user_id,full_name:s.full_name,nisn:s.nisn,email:s.email||'',phone:s.phone||'',address:s.address||''}) %>)">Edit</button>

@@ -19,21 +19,34 @@ exports.upload = upload;
 // ── LIST ──
 exports.list = async (req, res, next) => {
   try {
-    const students = await db.query(`
+    const { grade, pkl, search, dept } = req.query;
+    let sql = `
       SELECT s.*, u.username, u.email, u.is_active,
-             c.name class_name, d.name dept_name
+             c.name class_name, c.grade, d.name dept_name,
+             COALESCE(s.is_pkl_eligible, 0) is_pkl_eligible
       FROM students s
       JOIN users u ON u.id = s.user_id
       LEFT JOIN classes c ON c.id = s.class_id
       LEFT JOIN departments d ON d.id = c.department_id
-      ORDER BY c.grade, c.name, s.full_name
-    `);
-    const classes = await db.query(`
-      SELECT c.id, c.name, d.name dept FROM classes c
-      LEFT JOIN departments d ON d.id = c.department_id ORDER BY d.name, c.name
-    `);
+      WHERE 1=1`;
+    const params = [];
+    if (grade)  { sql += ' AND c.grade=?';              params.push(Number(grade)); }
+    if (pkl==='1') { sql += ' AND s.is_pkl_eligible=1'; }
+    if (pkl==='0') { sql += ' AND (s.is_pkl_eligible=0 OR s.is_pkl_eligible IS NULL)'; }
+    if (dept)   { sql += ' AND d.id=?';                 params.push(Number(dept)); }
+    if (search) { sql += ' AND (s.full_name LIKE ? OR s.nisn LIKE ? OR u.username LIKE ?)';
+                  params.push(`%${search}%`,`%${search}%`,`%${search}%`); }
+    sql += ' ORDER BY c.grade, c.name, s.full_name';
+
+    const students = await db.query(sql, params);
+    const classes  = await db.query(`SELECT c.id, c.name, c.grade, d.name dept FROM classes c LEFT JOIN departments d ON d.id=c.department_id ORDER BY c.grade, d.name, c.name`);
+    const depts    = await db.query(`SELECT id, name FROM departments WHERE is_active=1 ORDER BY name`);
+    const grades   = [10,11,12];
+
     res.render('students/index', {
-      title: 'Data Siswa', students: students.map(s=>({...s,id:Number(s.user_id||s.id)})), classes, query: req.query
+      title: 'Data Siswa',
+      students: students.map(s=>({...s, id:Number(s.user_id||s.id)})),
+      classes, depts, grades, query: req.query
     });
   } catch(e) { next(e); }
 };
@@ -273,5 +286,36 @@ exports.importExcel = async (req, res, next) => {
       }
     }
     res.redirect(`/students?ok=import&added=${added}&skipped=${skipped}`);
+  } catch(e) { next(e); }
+};
+
+// ── TOGGLE PKL ELIGIBLE (satu siswa) ──
+exports.togglePkl = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    await db.query(
+      'UPDATE students SET is_pkl_eligible=IF(COALESCE(is_pkl_eligible,0)=1,0,1) WHERE user_id=?',
+      [id]
+    );
+    res.redirect(req.headers.referer || '/students');
+  } catch(e) { next(e); }
+};
+
+// ── BULK SET PKL ELIGIBLE berdasarkan grade ──
+exports.bulkSetPkl = async (req, res, next) => {
+  try {
+    const { grades, action } = req.body; // grades = ['11','12'], action = 'enable'|'disable'
+    const gradeList = [].concat(grades||[]).map(Number).filter(g=>g>0);
+    if (!gradeList.length) return res.redirect('/students?err=nograde');
+    const val = action === 'disable' ? 0 : 1;
+    await db.query(
+      `UPDATE students s JOIN classes c ON c.id=s.class_id SET s.is_pkl_eligible=? WHERE c.grade IN (${gradeList.map(()=>'?').join(',')})`,
+      [val, ...gradeList]
+    );
+    const count = await db.query(
+      `SELECT COUNT(*) total FROM students s JOIN classes c ON c.id=s.class_id WHERE c.grade IN (${gradeList.map(()=>'?').join(',')})`,
+      gradeList
+    );
+    res.redirect(`/students?ok=pkl_set&count=${Number(count[0]?.total||0)}&val=${val}`);
   } catch(e) { next(e); }
 };

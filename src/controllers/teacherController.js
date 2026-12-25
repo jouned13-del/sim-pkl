@@ -13,6 +13,7 @@ exports.list = async (req, res, next) => {
   try {
     const teachers = await db.query(`
       SELECT t.*, u.username, u.email, u.is_active,
+             COALESCE(t.is_pkl_supervisor, 0) is_pkl_supervisor,
              COUNT(DISTINCT sp.id) student_count
       FROM teachers t
       JOIN users u ON u.id = t.user_id
@@ -205,5 +206,17 @@ exports.syncSDMS = async (req, res, next) => {
       } catch(e) { skipped++; }
     }
     res.redirect(`/teachers?ok=sync&added=${added}&updated=${updated}&skipped=${skipped}`);
+  } catch(e) { next(e); }
+};
+
+// ── TOGGLE PKL SUPERVISOR ──
+exports.togglePkl = async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    await db.query(
+      'UPDATE teachers SET is_pkl_supervisor=IF(COALESCE(is_pkl_supervisor,0)=1,0,1) WHERE user_id=?',
+      [id]
+    );
+    res.redirect(req.headers.referer || '/teachers');
   } catch(e) { next(e); }
 };

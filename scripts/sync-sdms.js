@@ -154,11 +154,13 @@ async function main() {
     const clId  = cl ? Number(cl.id) : null;
     const [ex]  = await db.query('SELECT user_id FROM students WHERE nisn=?', [key]);
     if (ex) {
-      await db.query('UPDATE students SET full_name=?,phone=?,address=?,class_id=? WHERE user_id=?',
-        [nama, phone, alamat, clId, Number(ex.user_id)]);
+      const pklEligible = cl && [11,12].includes(cl.grade) ? 1 : 0;
+      await db.query('UPDATE students SET full_name=?,phone=?,address=?,class_id=?,is_pkl_eligible=? WHERE user_id=?',
+        [nama, phone, alamat, clId, pklEligible, Number(ex.user_id)]);
       su++;
     } else {
       try {
+        const pklEligible = cl && [11,12].includes(cl.grade) ? 1 : 0;
         // Password = NISN siswa agar bisa login dengan NISN/NISN
         const sHash = await argon2.hash(key);
         await db.query('INSERT IGNORE INTO users(username,password_hash) VALUES(?,?)', [user, sHash]);
@@ -166,8 +168,8 @@ async function main() {
         if (!u) { ss++; continue; }
         const uid = Number(u.id);
         if (sRole) await db.query('INSERT IGNORE INTO user_roles(user_id,role_id) VALUES(?,?)', [uid, Number(sRole.id)]);
-        await db.query('INSERT IGNORE INTO students(user_id,full_name,nisn,class_id,phone,address) VALUES(?,?,?,?,?,?)',
-          [uid, nama, key, clId, phone, alamat]);
+        await db.query('INSERT IGNORE INTO students(user_id,full_name,nisn,class_id,phone,address,is_pkl_eligible) VALUES(?,?,?,?,?,?,?)',
+          [uid, nama, key, clId, phone, alamat, pklEligible]);
         sa++;
       } catch(e) { ss++; }
     }

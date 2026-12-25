@@ -72,7 +72,7 @@
                 style="width:15px;height:15px;cursor:pointer;accent-color:#0ea5e9">
             </th>
             <th>#</th><th>Nama Lengkap</th><th>NIP/No. Pegawai</th><th>Username</th>
-            <th>Email</th><th>No. HP</th><th>Siswa Bimbingan</th><th>Status</th><th>Aksi</th>
+            <th>Email</th><th>No. HP</th><th>Siswa Bimbingan</th><th>Status</th><th>Pembimbing PKL</th><th>Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -91,6 +91,16 @@
             <td style="color:#64748b"><%= t.phone||'—' %></td>
             <td style="text-align:center"><span style="background:#eff6ff;color:#2563eb;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:100px"><%= t.student_count %> siswa</span></td>
             <td><span class="<%= t.is_active?'s-on':'s-off' %>"><%= t.is_active?'Aktif':'Nonaktif' %></span></td>
+            <td>
+              <form method="post" action="/teachers/<%= t.id||t.user_id %>/toggle-pkl" style="display:inline">
+                <button type="submit" title="<%= t.is_pkl_supervisor ? 'Klik untuk lepas sebagai pembimbing PKL' : 'Klik untuk jadikan pembimbing PKL' %>"
+                  style="border:none;cursor:pointer;padding:3px 10px;border-radius:6px;font-size:.75rem;font-weight:700;
+                  background:<%= t.is_pkl_supervisor ? '#dcfce7' : '#f1f5f9' %>;
+                  color:<%= t.is_pkl_supervisor ? '#15803d' : '#94a3b8' %>">
+                  <%= t.is_pkl_supervisor ? '✓ Pembimbing' : '— Bukan' %>
+                </button>
+              </form>
+            </td>
             <td>
               <div class="act-btns">
                 <button class="ab ab-role" onclick="openEdit(<%= JSON.stringify({id:t.id||t.user_id,full_name:t.full_name,employee_number:t.employee_number||'',email:t.email||'',phone:t.phone||''}) %>)">Edit</button>
