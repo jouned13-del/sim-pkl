@@ -49,6 +49,7 @@ app.use(nc.navMiddleware);
 
 app.use(attachUser);
 app.use(attachNotifCount);
+app.use(require('./routes/sso'));
 app.use(require('./routes'));
 app.use((req, res) => res.status(404).render('error', { title: 'Halaman tidak ditemukan', message: 'Halaman yang Anda cari tidak tersedia.' }));
 app.use(errors);
