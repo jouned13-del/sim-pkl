@@ -270,10 +270,12 @@
       Jurnal Harian
     </a>
 
+    <% if(user && user.role !== 'siswa'){ %>
     <a href="/monitoring" class="as-link <%= title==='Monitoring' ? 'active' : '' %>">
       <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
       Monitoring
     </a>
+    <% } %>
 
     <a href="/assessment" class="as-link <%= title==='Penilaian PKL' ? 'active' : '' %>">
       <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="currentColor" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4zm-.707 1.5 3.914 3.914L12 5.5h-3zM4.5 9a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zm0 2a.5.5 0 0 1 0-1h4a.5.5 0 0 1 0 1z"/></svg>
