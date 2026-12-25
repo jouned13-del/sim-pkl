@@ -203,6 +203,19 @@ r.get('/monitoring/new',  auth.requireAuth,
 r.post('/monitoring',     auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), mon.create);
 
+// Assign guru pembimbing ke placement
+r.post('/monitoring/assign-teacher', auth.requireAuth,
+  auth.requireRole('super_admin','admin_pkl'), async (req, res, next) => {
+    try {
+      const { placement_id, teacher_user_id } = req.body;
+      await require('../config/database').query(
+        'UPDATE student_placements SET teacher_user_id=? WHERE id=?',
+        [teacher_user_id ? Number(teacher_user_id) : null, Number(placement_id)]
+      );
+      res.redirect('/monitoring?ok=assigned');
+    } catch(e) { next(e); }
+  });
+
 // Assessment (Penilaian PKL)
 const asc = require('../controllers/assessmentController');
 r.get('/assessment',          auth.requireAuth, asc.list);

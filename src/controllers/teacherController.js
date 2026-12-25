@@ -11,6 +11,7 @@ exports.upload = upload;
 
 exports.list = async (req, res, next) => {
   try {
+    const pklOnly = req.query.pkl === '1';
     const teachers = await db.query(`
       SELECT t.user_id, t.full_name, t.employee_number, t.phone,
              COALESCE(t.is_pkl_supervisor, 0) is_pkl_supervisor,
@@ -19,6 +20,7 @@ exports.list = async (req, res, next) => {
       FROM teachers t
       JOIN users u ON u.id = t.user_id
       LEFT JOIN student_placements sp ON sp.teacher_user_id = t.user_id
+      ${pklOnly ? 'WHERE t.is_pkl_supervisor=1' : ''}
       GROUP BY t.user_id
       ORDER BY t.full_name
     `);

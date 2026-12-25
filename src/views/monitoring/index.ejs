@@ -15,7 +15,51 @@
 <div class="app-body">
   <div class="page-hdr"><h1>Monitoring Pembimbing</h1><p>Laporan kunjungan dan pemantauan siswa PKL di lapangan.</p></div>
 
+  <% if(query && query.ok==='assigned'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Guru pembimbing berhasil di-assign.</div><% } %>
   <% if(query && query.ok){ %><div class="alert-ok">✓ Laporan kunjungan berhasil disimpan.</div><% } %>
+
+  <% if(['super_admin','admin_pkl'].includes(user.role) && placements && placements.length){ %>
+  <!-- Assign Guru Pembimbing -->
+  <div class="cp" style="margin-bottom:16px">
+    <div class="cp-head"><span class="cp-title">Assign Guru Pembimbing PKL</span></div>
+    <div style="padding:14px 18px;font-size:.8rem;color:#64748b;margin-bottom:4px">
+      Hanya guru yang sudah ditandai sebagai <strong>Pembimbing PKL</strong> yang tampil di sini.
+      <a href="/teachers?pkl=1" style="color:#0ea5e9">Kelola di halaman Guru →</a>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="at">
+        <thead><tr><th>Siswa</th><th>Perusahaan</th><th>Pembimbing Saat Ini</th><th>Ganti Pembimbing</th></tr></thead>
+        <tbody>
+          <% placements.forEach(p=>{ %>
+          <tr>
+            <td style="font-weight:600"><%= p.student_name %></td>
+            <td style="color:#64748b"><%= p.company_name %></td>
+            <td>
+              <% if(p.teacher_name){ %>
+                <span style="background:#dcfce7;color:#15803d;font-size:.72rem;padding:2px 8px;border-radius:6px;font-weight:600"><%= p.teacher_name %></span>
+              <% } else { %>
+                <span style="color:#ef4444;font-size:.75rem">Belum ada</span>
+              <% } %>
+            </td>
+            <td>
+              <form method="post" action="/monitoring/assign-teacher" style="display:flex;gap:6px;align-items:center">
+                <input type="hidden" name="placement_id" value="<%= p.id %>">
+                <select name="teacher_user_id" class="fi" style="width:180px;padding:5px 8px;font-size:.78rem">
+                  <option value="">— Lepas pembimbing —</option>
+                  <% (supervisors||[]).forEach(t=>{ %>
+                  <option value="<%= t.user_id %>" <%= p.teacher_user_id==t.user_id?'selected':'' %>><%= t.full_name %></option>
+                  <% }) %>
+                </select>
+                <button type="submit" class="btn-sky btn-sky-sm" style="font-size:.75rem">Simpan</button>
+              </form>
+            </td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
 
   <% if(placements && placements.length){ %>
   <!-- Daftar Penempatan -->

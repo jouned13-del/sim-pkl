@@ -26,6 +26,19 @@
     <p>Kelola data guru pembimbing, import Excel, atau sinkronisasi dari SDMS/Dapodik.</p>
   </div>
 
+  <!-- Filter PKL Supervisor -->
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+    <a href="/teachers" class="btn-sky btn-sky-sm" style="<%= !query.pkl ? '' : 'background:#fff;color:#64748b;border:1px solid #e2e8f0' %>">
+      Semua Guru (<%= teachers.length + (query.pkl==='1' ? '' : '') %>)
+    </a>
+    <a href="/teachers?pkl=1" class="btn-sky btn-sky-sm" style="<%= query.pkl==='1' ? 'background:#16a34a;border-color:#16a34a' : 'background:#fff;color:#64748b;border:1px solid #e2e8f0' %>">
+      ✓ Pembimbing PKL saja
+    </a>
+    <span style="font-size:.78rem;color:#94a3b8;margin-left:4px">
+      Klik nama guru di tabel untuk toggle status pembimbing PKL
+    </span>
+  </div>
+
   <% if(query.ok){ %>
   <div class="alert-ok" style="margin-bottom:14px">
     <% if(query.ok==='bulk_deleted'){ %>✓ <strong><%= query.count %></strong> guru berhasil dihapus.
