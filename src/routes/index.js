@@ -22,12 +22,13 @@ const DEFAULT_STEPS = [
 r.get('/', async (req, res, next) => {
   try {
     const db = require('../config/database');
-    const [students]  = await db.query('SELECT COUNT(*) total FROM students WHERE is_pkl_eligible=1');
-    const [companies] = await db.query('SELECT COUNT(*) total FROM companies WHERE is_active=1');
-    const [apps]      = await db.query('SELECT COUNT(*) total FROM pkl_applications');
-    const [approved]  = await db.query("SELECT COUNT(*) total FROM pkl_applications WHERE status='disetujui'");
-    const [certs]     = await db.query('SELECT COUNT(*) total FROM certificates');
-    const [depts]     = await db.query('SELECT COUNT(*) total FROM departments WHERE is_active=1');
+    const [students]       = await db.query('SELECT COUNT(*) total FROM students WHERE is_pkl_eligible=1');
+    const [activePkl]      = await db.query("SELECT COUNT(*) total FROM student_placements WHERE status='aktif'");
+    const [companies]      = await db.query('SELECT COUNT(*) total FROM companies WHERE is_active=1');
+    const [apps]           = await db.query('SELECT COUNT(*) total FROM pkl_applications');
+    const [approved]       = await db.query("SELECT COUNT(*) total FROM pkl_applications WHERE status='disetujui'");
+    const [certs]          = await db.query('SELECT COUNT(*) total FROM certificates');
+    const [depts]          = await db.query('SELECT COUNT(*) total FROM departments WHERE is_active=1');
     const statusData  = await db.query("SELECT status, COUNT(*) cnt FROM pkl_applications GROUP BY status");
     const deptData    = await db.query(`
       SELECT d.name dept, COUNT(s.user_id) cnt
@@ -60,6 +61,7 @@ r.get('/', async (req, res, next) => {
       title: 'Beranda',
       pubStats: {
         students: Number(students.total),
+        activePkl: Number(activePkl.total),
         companies: Number(companies.total),
         apps: Number(apps.total),
         approved: Number(approved.total),

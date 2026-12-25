@@ -143,7 +143,7 @@
   background:#fff;border-top:1px solid var(--border);
   border-bottom:1px solid var(--border);
 }
-.sbar-row { display:grid;grid-template-columns:repeat(4,1fr); }
+.sbar-row { display:grid;grid-template-columns:repeat(5,1fr); }
 .sbar-item {
   padding:28px 20px;text-align:center;
   border-right:1px solid var(--border);transition:background .2s;
@@ -382,7 +382,8 @@
   <div class="container">
     <div class="sbar-row">
       <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.companies : 120 %>">0+</div><div class="sbar-label">Mitra DU/DI</div></div>
-      <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.students : 0 %>">0+</div><div class="sbar-label">Siswa Aktif PKL</div></div>
+      <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.students : 0 %>">0+</div><div class="sbar-label">Siswa Eligible PKL</div></div>
+      <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.activePkl : 0 %>">0+</div><div class="sbar-label">Sedang PKL</div></div>
       <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.certs : 0 %>">0+</div><div class="sbar-label">Sertifikat Diterbitkan</div></div>
       <div class="sbar-item"><div class="sbar-num count-anim" data-t="<%= pubStats ? pubStats.depts : 0 %>"><%= pubStats ? pubStats.depts : 0 %></div><div class="sbar-label">Program Keahlian</div></div>
     </div>
