@@ -5,6 +5,10 @@
   <input type="hidden" name="ids" id="bulkIds">
 </form>
 <form method="post" id="fDelAll" action="/teachers/delete-all" style="display:none"></form>
+<form method="post" id="fBulkPkl" action="/teachers/bulk-pkl" style="display:none">
+  <input type="hidden" name="ids" id="bulkPklIds">
+  <input type="hidden" name="action" id="bulkPklAction">
+</form>
 
 <div class="app-topbar">
   <div class="at-breadcrumb">
@@ -42,7 +46,8 @@
   <% if(query.ok){ %>
   <div class="alert-ok" style="margin-bottom:14px">
     <% if(query.ok==='bulk_deleted'){ %>✓ <strong><%= query.count %></strong> guru berhasil dihapus.
-    <% } else if(query.ok==='all_deleted'){ %>✓ Semua data guru berhasil dihapus. Siap untuk sinkronisasi ulang.
+    <% } else if(query.ok==='all_deleted'){ %>✓ Semua data guru berhasil dihapus.
+    <% } else if(query.ok==='pkl_set'){ %>✓ Status pembimbing PKL diperbarui untuk <strong><%= query.count %></strong> guru (<%= query.val==='1'||query.val==1 ? 'dijadikan pembimbing' : 'dilepas dari pembimbing' %>).
     <% } else if(query.ok==='import'||query.ok==='sync'){ %>✓ Selesai: <strong><%= query.added %></strong> ditambah, <strong><%= query.updated||0 %></strong> diperbarui, <strong><%= query.skipped %></strong> dilewati.
     <% } else { %>✓ Data berhasil <%= query.ok==='added'?'ditambahkan':query.ok==='updated'?'diperbarui':'dihapus' %>.
     <% } %>
@@ -55,11 +60,13 @@
   <% } %>
 
   <!-- BULK BAR -->
-  <div id="bulkBar" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 18px;margin-bottom:14px;align-items:center;gap:12px;flex-wrap:wrap">
-    <span id="selCount" style="font-size:.85rem;font-weight:600;color:#92400e"></span>
-    <div style="display:flex;gap:8px;margin-left:auto">
-      <button onclick="bulkDelete()" class="btn-sky btn-sky-sm" style="background:#ef4444">🗑 Hapus yang Dipilih</button>
-      <button onclick="clearSelection()" class="btn-ghost-sm">Batalkan</button>
+  <div id="bulkBar" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 18px;margin-bottom:14px;align-items:center;gap:12px;flex-wrap:wrap">
+    <span id="selCount" style="font-size:.85rem;font-weight:600;color:#1e40af"></span>
+    <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap">
+      <button onclick="bulkPkl('enable')" class="btn-sky btn-sky-sm" style="background:#16a34a;border-color:#16a34a;font-size:.75rem">✓ Jadikan Pembimbing PKL</button>
+      <button onclick="bulkPkl('disable')" class="btn-sky btn-sky-sm" style="background:#f59e0b;border-color:#f59e0b;font-size:.75rem">✗ Lepas sebagai Pembimbing</button>
+      <button onclick="bulkDelete()" class="btn-sky btn-sky-sm" style="background:#ef4444;border-color:#ef4444;font-size:.75rem">🗑 Hapus</button>
+      <button onclick="clearSelection()" class="btn-ghost-sm" style="font-size:.75rem">Batal</button>
     </div>
   </div>
 
@@ -268,6 +275,16 @@ function bulkDelete(){
   if(!confirm('Hapus '+checked.length+' guru yang dipilih?'))return;
   document.getElementById('bulkIds').value=checked.map(c=>c.value).join(',');
   document.getElementById('fBulkDel').submit();
+}
+
+function bulkPkl(action){
+  const checked=[...document.querySelectorAll('.row-cb:checked')];
+  if(!checked.length)return;
+  const label = action==='enable' ? 'Jadikan Pembimbing PKL' : 'Lepas sebagai Pembimbing PKL';
+  if(!confirm(label+' untuk '+checked.length+' guru yang dipilih?'))return;
+  document.getElementById('bulkPklIds').value=checked.map(c=>c.value).join(',');
+  document.getElementById('bulkPklAction').value=action;
+  document.getElementById('fBulkPkl').submit();
 }
 
 function confirmDeleteAll(){

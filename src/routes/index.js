@@ -298,6 +298,23 @@ r.post('/teachers/import',      auth.requireAuth, auth.requireRole('super_admin'
 r.post('/teachers/sync-sdms',   auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.upload.single('file'), tc.syncSDMS);
 r.post('/teachers/:id/toggle-pkl', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), tc.togglePkl);
 
+// Bulk set PKL supervisor untuk guru terpilih
+r.post('/teachers/bulk-pkl', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), async (req, res, next) => {
+  try {
+    const { ids, action } = req.body;
+    if (!ids) return res.redirect('/teachers?err=nosel');
+    const idList = ids.split(',').map(Number).filter(n => n > 0);
+    if (!idList.length) return res.redirect('/teachers?err=nosel');
+    const val = action === 'disable' ? 0 : 1;
+    const db = require('../config/database');
+    await db.query(
+      `UPDATE teachers SET is_pkl_supervisor=? WHERE user_id IN (${idList.map(()=>'?').join(',')})`,
+      [val, ...idList]
+    );
+    res.redirect(`/teachers?ok=pkl_set&count=${idList.length}&val=${val}`);
+  } catch(e) { next(e); }
+});
+
 // Sync SDMS
 const syc = require('../controllers/syncController');
 r.get('/sync',                   auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), syc.showPage);
