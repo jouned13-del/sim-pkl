@@ -29,6 +29,9 @@ r.get('/', async (req, res, next) => {
     const [approved]       = await db.query("SELECT COUNT(*) total FROM pkl_applications WHERE status='disetujui'");
     const [certs]          = await db.query('SELECT COUNT(*) total FROM certificates');
     const [depts]          = await db.query('SELECT COUNT(*) total FROM departments WHERE is_active=1');
+
+    // Cast BigInt ke Number (MariaDB COUNT() returns BigInt)
+    const toNum = v => Number(BigInt.asIntN(64, typeof v === 'bigint' ? v : BigInt(v||0)));
     const statusData  = await db.query("SELECT status, COUNT(*) cnt FROM pkl_applications GROUP BY status");
     const deptData    = await db.query(`
       SELECT d.name dept, COUNT(s.user_id) cnt
@@ -60,13 +63,13 @@ r.get('/', async (req, res, next) => {
     res.render('landing', {
       title: 'Beranda',
       pubStats: {
-        students: Number(students.total),
-        activePkl: Number(activePkl.total),
-        companies: Number(companies.total),
-        apps: Number(apps.total),
-        approved: Number(approved.total),
-        certs: Number(certs.total),
-        depts: Number(depts.total),
+        students: toNum(students.total),
+        activePkl: toNum(activePkl.total),
+        companies: toNum(companies.total),
+        apps: toNum(apps.total),
+        approved: toNum(approved.total),
+        certs: toNum(certs.total),
+        depts: toNum(depts.total),
       },
       statusData,
       deptData,
