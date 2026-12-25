@@ -11,21 +11,26 @@
 <div class="app-body">
   <div class="page-hdr">
     <h1>Buat Laporan PKL</h1>
-    <p>Isi judul dan deskripsi laporan, lalu upload file (opsional — bisa upload nanti).</p>
+    <p>Isi judul laporan dan tautkan file dari Google Drive, OneDrive, atau layanan cloud lainnya.</p>
   </div>
 
   <div style="max-width:680px">
+
+    <!-- Panduan link -->
     <div class="cp" style="margin-bottom:16px;padding:14px 18px;background:#eff6ff;border-color:#bfdbfe;border-radius:12px">
-      <div style="font-size:.82rem;color:#1e40af;line-height:1.6">
-        <strong>Tips:</strong> Laporan bisa dicicil. Buat dulu, nanti upload file saat sudah ada.
-        Pembimbing PKL akan memberikan koreksi pada setiap versi yang Anda upload.
+      <div style="font-size:.82rem;color:#1e40af;line-height:1.8">
+        <strong>📎 Cara melampirkan file:</strong><br>
+        1. Upload file laporan ke <strong>Google Drive</strong> / <strong>OneDrive</strong> / <strong>Dropbox</strong><br>
+        2. Klik kanan file → <em>Bagikan / Share</em> → pilih <em>"Siapa saja yang punya link"</em><br>
+        3. Salin link dan tempel di kolom di bawah<br>
+        <span style="color:#3b82f6">Laporan bisa dibuat dulu tanpa link, link bisa ditambah nanti.</span>
       </div>
     </div>
 
     <div class="cp">
       <div class="cp-head"><span class="cp-title">Data Laporan</span></div>
       <div style="padding:20px">
-        <form method="post" action="/laporan" enctype="multipart/form-data">
+        <form method="post" action="/laporan">
 
           <div class="f-row">
             <label class="fl">Judul Laporan <span style="color:#ef4444">*</span></label>
@@ -37,9 +42,30 @@
             <textarea class="fi" name="description" rows="3" placeholder="Ringkasan singkat isi laporan..." style="resize:vertical"></textarea>
           </div>
 
-          <div class="f-row">
-            <label class="fl">Upload File <span style="color:#94a3b8;font-weight:400">(PDF/Word/PPT, maks 20MB — opsional)</span></label>
-            <input type="file" name="laporan_file" class="fi" accept=".pdf,.doc,.docx,.ppt,.pptx" style="padding:8px">
+          <!-- Link file -->
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:16px">
+            <div style="font-size:.8rem;font-weight:700;color:#0f172a;margin-bottom:12px">
+              📂 Link File Laporan <span style="color:#94a3b8;font-weight:400">(opsional — bisa ditambah nanti)</span>
+            </div>
+
+            <div class="f-row" style="margin-bottom:10px">
+              <label class="fl">Label / Nama File</label>
+              <input class="fi" name="link_label" placeholder="Contoh: Laporan PKL v1.0" maxlength="255">
+            </div>
+
+            <div class="f-row" style="margin-bottom:0">
+              <label class="fl">Link Google Drive / OneDrive / Dropbox</label>
+              <div style="position:relative">
+                <input class="fi" name="file_link" id="fileLinkInput" placeholder="https://drive.google.com/file/d/..." style="padding-left:36px">
+                <span style="position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.85rem">🔗</span>
+              </div>
+              <div style="font-size:.72rem;color:#94a3b8;margin-top:4px">Pastikan link dapat diakses publik atau "siapa saja yang punya link"</div>
+            </div>
+
+            <!-- Preview platform icon -->
+            <div id="linkPreview" style="display:none;margin-top:10px;padding:8px 12px;background:#f0fdf4;border-radius:8px;font-size:.78rem;color:#15803d">
+              ✓ <span id="linkPlatform">Link terdeteksi</span>
+            </div>
           </div>
 
           <div class="f-row" style="margin-bottom:24px">
@@ -48,10 +74,7 @@
           </div>
 
           <div style="display:flex;gap:10px">
-            <button type="submit" class="btn-sky">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H9.5a1 1 0 0 0-1 1v7.293l2.646-2.647a.5.5 0 0 1 .708.708l-3.5 3.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L7.5 9.293V2a2 2 0 0 1 2-2H14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h2.5a.5.5 0 0 1 0 1z"/></svg>
-              Simpan Laporan
-            </button>
+            <button type="submit" class="btn-sky">💾 Simpan Laporan</button>
             <a href="/laporan" class="btn-ghost-sm">Batal</a>
           </div>
         </form>
@@ -59,5 +82,24 @@
     </div>
   </div>
 </div>
+
+<script>
+document.getElementById('fileLinkInput').addEventListener('input', function() {
+  const val = this.value.trim();
+  const preview = document.getElementById('linkPreview');
+  const platform = document.getElementById('linkPlatform');
+  if (!val) { preview.style.display='none'; return; }
+
+  let name = 'Link file terdeteksi';
+  if (val.includes('drive.google.com'))   name = '📁 Google Drive';
+  else if (val.includes('docs.google.com')) name = '📄 Google Docs';
+  else if (val.includes('1drv.ms') || val.includes('onedrive')) name = '☁️ OneDrive';
+  else if (val.includes('dropbox.com'))   name = '📦 Dropbox';
+  else if (val.includes('figma.com'))     name = '🎨 Figma';
+
+  platform.textContent = name;
+  preview.style.display = 'block';
+});
+</script>
 
 <%- include('../partials/footer-app') %>
