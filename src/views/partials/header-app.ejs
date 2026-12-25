@@ -243,7 +243,10 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" viewBox="0 0 16 16"><path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917zM8 8.46 1.758 5.965 8 3.052l6.242 2.913z"/><path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466z"/></svg>
     </div>
     <% } %>
-    <div class="as-logo-text"><%= appShort || 'SIM-PKL' %> <span><%= schoolName || 'SMKN 1 KRAS' %></span></div>
+    <div class="as-logo-text">
+      <div style="font-weight:800;font-size:.92rem;color:#fff;line-height:1.2"><%= appShort || 'SIM-PKL' %></div>
+      <div style="font-size:.72rem;color:#94a3b8;font-weight:500;line-height:1.2"><%= schoolName || 'SMK Negeri 1 Kras' %></div>
+    </div>
   </a>
 
   <nav class="as-nav">
@@ -331,9 +334,9 @@
   </nav>
 
   <div class="as-footer">
-    <div class="as-avatar"><%= user ? user.username.charAt(0).toUpperCase() : '?' %></div>
+    <div class="as-avatar"><%= user ? (user.fullName||user.username).charAt(0).toUpperCase() : '?' %></div>
     <div style="flex:1;min-width:0">
-      <div class="as-user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= locals.studentFullName || (user ? user.username : '') %></div>
+      <div class="as-user-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= user ? (user.fullName||user.username) : '' %></div>
       <div class="as-user-role"><%= user ? user.role.replace(/_/g,' ') : '' %></div>
     </div>
     <a href="/notifications" title="Notifikasi" style="position:relative;flex-shrink:0;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:7px;color:#94a3b8;text-decoration:none" onmouseover="this.style.color='#0ea5e9'" onmouseout="this.style.color='#94a3b8'">
