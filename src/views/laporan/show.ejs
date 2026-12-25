@@ -1,0 +1,177 @@
+<%- include('../partials/header-app') %>
+
+<div class="app-topbar">
+  <div class="at-breadcrumb">
+    <a href="/dashboard">SIM-PKL</a><span class="sep">/</span>
+    <a href="/laporan">Laporan PKL</a><span class="sep">/</span>
+    <span class="cur"><%= report.title %></span>
+  </div>
+  <% if(['guru_pembimbing','admin_pkl','super_admin'].includes(user.role) && report.status==='diajukan'){ %>
+  <div class="at-actions">
+    <form method="post" action="/laporan/<%= report.id %>/approve" style="display:inline" onsubmit="return confirm('Setujui laporan ini?')">
+      <button type="submit" class="btn-sky btn-sky-sm" style="background:#16a34a;border-color:#16a34a">✓ Setujui Laporan</button>
+    </form>
+  </div>
+  <% } %>
+</div>
+
+<div class="app-body">
+  <% if(query.ok==='uploaded'){ %><div class="alert-ok" style="margin-bottom:14px">✓ File berhasil diupload.</div><% } %>
+  <% if(query.ok==='commented'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Komentar berhasil ditambahkan.</div><% } %>
+  <% if(query.ok==='approved'){ %><div class="alert-ok" style="margin-bottom:14px">✓ Laporan disetujui!</div><% } %>
+
+  <% const statusColor = { draft:'#64748b', diajukan:'#0ea5e9', direvisi:'#f59e0b', disetujui:'#16a34a' }; %>
+  <% const statusLabel = { draft:'Draft', diajukan:'Diajukan', direvisi:'Perlu Revisi', disetujui:'Disetujui ✓' }; %>
+  <% const statusBg    = { draft:'#f1f5f9', diajukan:'#e0f2fe', direvisi:'#fef3c7', disetujui:'#dcfce7' }; %>
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start">
+
+    <!-- KIRI: Info + Revisi + Komentar -->
+    <div style="display:flex;flex-direction:column;gap:16px">
+
+      <!-- Info laporan -->
+      <div class="cp">
+        <div style="padding:20px 24px">
+          <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+            <div style="flex:1">
+              <h2 style="margin:0 0 6px;font-size:1.1rem;color:#0f172a"><%= report.title %></h2>
+              <% if(user.role!=='siswa'){ %>
+              <div style="font-size:.82rem;color:#64748b;margin-bottom:6px">
+                Siswa: <strong><%= report.student_name %></strong>
+                <% if(report.company_name){ %>&nbsp;·&nbsp;<%= report.company_name %><% } %>
+              </div>
+              <% } %>
+              <% if(report.description){ %>
+              <div style="font-size:.82rem;color:#475569;line-height:1.6"><%= report.description %></div>
+              <% } %>
+            </div>
+            <span style="font-size:.78rem;font-weight:700;padding:4px 14px;border-radius:100px;background:<%= statusBg[report.status] %>;color:<%= statusColor[report.status] %>;white-space:nowrap">
+              <%= statusLabel[report.status] || report.status %>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riwayat file/revisi -->
+      <div class="cp">
+        <div class="cp-head" style="display:flex;justify-content:space-between;align-items:center">
+          <span class="cp-title">File Revisi (<%= revisions.length %>)</span>
+        </div>
+        <div style="padding:16px 20px">
+          <% if(!revisions.length){ %>
+          <p style="color:#94a3b8;text-align:center;padding:16px 0;margin:0">Belum ada file yang diupload.</p>
+          <% } %>
+          <% revisions.forEach(rev=>{ %>
+          <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9">
+            <div style="width:36px;height:36px;background:#f0fdf4;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="#16a34a" viewBox="0 0 16 16"><path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4zm-.707 1.5 3.914 3.914L12 5.5h-3z"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:.85rem;font-weight:600;color:#0f172a">v<%= rev.version %> — <%= rev.file_name %></div>
+              <div style="font-size:.73rem;color:#94a3b8">
+                <%= rev.uploader_name %> &nbsp;·&nbsp;
+                <%= new Date(rev.created_at).toLocaleString('id-ID') %>
+                <% if(rev.file_size){ %> &nbsp;·&nbsp; <%= (rev.file_size/1024).toFixed(0) %> KB<% } %>
+              </div>
+              <% if(rev.notes){ %><div style="font-size:.75rem;color:#64748b;margin-top:2px">📝 <%= rev.notes %></div><% } %>
+            </div>
+            <a href="/laporan/download/<%= rev.id %>" class="btn-sky btn-sky-sm" style="font-size:.75rem">⬇ Unduh</a>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Komentar/Koreksi -->
+      <div class="cp">
+        <div class="cp-head"><span class="cp-title">Komentar & Koreksi (<%= comments.length %>)</span></div>
+        <div style="padding:16px 20px">
+          <% if(!comments.length){ %>
+          <p style="color:#94a3b8;text-align:center;padding:8px 0;margin:0;font-size:.82rem">Belum ada komentar.</p>
+          <% } %>
+          <% comments.forEach(c=>{ %>
+          <div style="display:flex;gap:10px;margin-bottom:14px">
+            <div style="width:32px;height:32px;border-radius:50%;background:#e0f2fe;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#0ea5e9;flex-shrink:0">
+              <%= (c.commenter_full_name||c.commenter_name).charAt(0).toUpperCase() %>
+            </div>
+            <div style="flex:1;background:#f8fafc;border-radius:10px;padding:10px 14px">
+              <div style="font-size:.78rem;font-weight:700;color:#0f172a;margin-bottom:3px">
+                <%= c.commenter_full_name || c.commenter_name %>
+                <span style="font-weight:400;color:#94a3b8;font-size:.72rem">&nbsp;·&nbsp;<%= new Date(c.created_at).toLocaleString('id-ID') %></span>
+              </div>
+              <div style="font-size:.82rem;color:#374151;line-height:1.6"><%= c.comment %></div>
+            </div>
+          </div>
+          <% }) %>
+
+          <!-- Form tambah komentar -->
+          <% if(report.status !== 'disetujui'){ %>
+          <form method="post" action="/laporan/<%= report.id %>/comment" style="margin-top:12px">
+            <input type="hidden" name="revision_id" value="<%= revisions[0] ? revisions[0].id : '' %>">
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <textarea name="comment" class="fi" rows="2" style="flex:1;resize:none;margin-bottom:0" placeholder="<%= ['guru_pembimbing','admin_pkl','super_admin'].includes(user.role) ? 'Tulis koreksi atau masukan...' : 'Tulis pertanyaan atau catatan...' %>" required></textarea>
+              <button type="submit" class="btn-sky btn-sky-sm" style="white-space:nowrap">Kirim</button>
+            </div>
+          </form>
+          <% } %>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- KANAN: Upload revisi -->
+    <div style="position:sticky;top:20px">
+      <% if(user.role==='siswa' && report.status !== 'disetujui'){ %>
+      <div class="cp" style="margin-bottom:16px">
+        <div class="cp-head"><span class="cp-title">Upload Revisi</span></div>
+        <div style="padding:18px">
+          <form method="post" action="/laporan/<%= report.id %>/upload" enctype="multipart/form-data">
+            <div class="f-row">
+              <label class="fl">File Laporan <span style="color:#ef4444">*</span></label>
+              <label style="display:block;border:2px dashed #bfdbfe;border-radius:10px;padding:20px;text-align:center;cursor:pointer;background:#f0f9ff;transition:.2s">
+                <input type="file" name="laporan_file" accept=".pdf,.doc,.docx,.ppt,.pptx" style="display:none" required onchange="this.parentElement.querySelector('span').textContent=this.files[0]?.name||'Pilih file'">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="#0ea5e9" viewBox="0 0 16 16" style="display:block;margin:0 auto 8px"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708z"/></svg>
+                <span style="font-size:.78rem;color:#64748b">Pilih file PDF/Word/PPT</span>
+              </label>
+            </div>
+            <div class="f-row" style="margin-bottom:16px">
+              <label class="fl">Catatan Revisi</label>
+              <textarea name="notes" class="fi" rows="2" style="resize:none" placeholder="Apa yang diubah dari versi sebelumnya?"></textarea>
+            </div>
+            <button type="submit" class="btn-sky" style="width:100%">⬆ Upload Revisi</button>
+          </form>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Info status -->
+      <div class="cp">
+        <div class="cp-head"><span class="cp-title">Status Laporan</span></div>
+        <div style="padding:16px">
+          <% const steps = ['draft','diajukan','direvisi','disetujui']; %>
+          <% const stepLabel = {draft:'Dibuat',diajukan:'Diajukan',direvisi:'Perlu Revisi',disetujui:'Disetujui'}; %>
+          <% steps.forEach((s,i)=>{ %>
+          <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+            <div style="width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;
+              background:<%= report.status===s ? statusColor[s] : steps.indexOf(report.status)>i ? '#94a3b8' : '#e2e8f0' %>;
+              color:#fff;margin-top:1px">
+              <%= steps.indexOf(report.status)>i ? '✓' : i+1 %>
+            </div>
+            <div>
+              <div style="font-size:.8rem;font-weight:<%= report.status===s ? '700' : '500' %>;color:<%= report.status===s ? statusColor[s] : '#94a3b8' %>">
+                <%= stepLabel[s] %>
+              </div>
+              <% if(s==='draft'){ %><div style="font-size:.7rem;color:#94a3b8">Laporan dibuat, belum ada file</div><% } %>
+              <% if(s==='diajukan'){ %><div style="font-size:.7rem;color:#94a3b8">File diupload, menunggu review</div><% } %>
+              <% if(s==='direvisi'){ %><div style="font-size:.7rem;color:#94a3b8">Pembimbing memberi koreksi</div><% } %>
+              <% if(s==='disetujui'){ %><div style="font-size:.7rem;color:#94a3b8">Laporan final disetujui</div><% } %>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<%- include('../partials/footer-app') %>

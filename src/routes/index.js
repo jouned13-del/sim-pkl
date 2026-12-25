@@ -142,6 +142,17 @@ r.post('/assessment',         auth.requireAuth,
 r.post('/assessment/final',   auth.requireAuth,
   auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), asc.calcFinal);
 
+// Laporan PKL
+const lc = require('../controllers/laporanController');
+r.get('/laporan',                        auth.requireAuth, lc.list);
+r.get('/laporan/new',                    auth.requireAuth, auth.requireRole('siswa'), lc.createForm);
+r.post('/laporan',                       auth.requireAuth, auth.requireRole('siswa'), lc.upload.single('laporan_file'), lc.create);
+r.get('/laporan/:id',                    auth.requireAuth, lc.show);
+r.post('/laporan/:id/upload',            auth.requireAuth, auth.requireRole('siswa'), lc.upload.single('laporan_file'), lc.uploadRevision);
+r.post('/laporan/:id/comment',           auth.requireAuth, lc.addComment);
+r.post('/laporan/:id/approve',           auth.requireAuth, auth.requireRole('super_admin','admin_pkl','guru_pembimbing'), lc.approve);
+r.get('/laporan/download/:revId',        auth.requireAuth, lc.download);
+
 // SSO Absensi — redirect dengan token langsung ke frontend presensiku
 r.get('/absensi-sso', auth.requireAuth, async (req, res, next) => {
   try {
