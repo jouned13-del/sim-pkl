@@ -22,7 +22,7 @@ const DEFAULT_STEPS = [
 r.get('/', async (req, res, next) => {
   try {
     const db = require('../config/database');
-    const [students]  = await db.query('SELECT COUNT(*) total FROM students');
+    const [students]  = await db.query('SELECT COUNT(*) total FROM students WHERE is_pkl_eligible=1');
     const [companies] = await db.query('SELECT COUNT(*) total FROM companies WHERE is_active=1');
     const [apps]      = await db.query('SELECT COUNT(*) total FROM pkl_applications');
     const [approved]  = await db.query("SELECT COUNT(*) total FROM pkl_applications WHERE status='disetujui'");
@@ -33,7 +33,7 @@ r.get('/', async (req, res, next) => {
       SELECT d.name dept, COUNT(s.user_id) cnt
       FROM departments d
       LEFT JOIN classes c ON c.department_id=d.id
-      LEFT JOIN students s ON s.class_id=c.id
+      LEFT JOIN students s ON s.class_id=c.id AND s.is_pkl_eligible=1
       WHERE d.is_active=1 GROUP BY d.id,d.name ORDER BY cnt DESC LIMIT 6
     `);
 
