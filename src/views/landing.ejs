@@ -66,6 +66,7 @@
   background:#f8fafc;border:1.5px solid var(--border);border-radius:12px;
   padding:5px 5px 5px 18px;max-width:400px;margin-bottom:28px;
   transition:border-color .2s,box-shadow .2s;
+  width:100%;
 }
 .search-bar:focus-within { border-color:#0ea5e9;box-shadow:0 0 0 3px rgba(14,165,233,.12);background:#fff; }
 .search-bar input {
@@ -264,10 +265,15 @@
   .sbar-item:nth-child(2n){border-right:none}
   .stat-cards-grid { grid-template-columns: 1fr 1fr !important; }
   .stat-chart-grid { grid-template-columns: 1fr !important; }
+  .search-bar { max-width:100%; }
+  .hero-btns { flex-direction:row !important; flex-wrap:nowrap !important; gap:8px !important; }
+  .hero-btns .btn-sky, .hero-btns .btn-ghost { flex:1; justify-content:center; text-align:center; white-space:nowrap; font-size:.82rem; padding:10px 12px; }
 }
 @media(max-width:480px){
   .hero-h1{font-size:1.9rem}
   .sbar-row{grid-template-columns:1fr 1fr}
+  .hero-btns { gap:6px !important; }
+  .hero-btns .btn-sky, .hero-btns .btn-ghost { font-size:.78rem; padding:9px 10px; }
   .stat-cards-grid { grid-template-columns: 1fr !important; }
 }
 </style>
