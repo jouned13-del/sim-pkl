@@ -70,10 +70,10 @@ exports.createForm = async (req, res, next) => {
 
 exports.create = async (req, res, next) => {
   try {
-    const { placement_id, journal_date, check_in, check_out, activities, competency, obstacles, solutions } = req.body;
+    const { placement_id, journal_date, check_in, check_out, activities, competency, obstacles, solutions, photo_link, photo_label } = req.body;
     await db.query(
-      'INSERT INTO daily_journals (placement_id,journal_date,check_in,check_out,activities,competency,obstacles,solutions) VALUES (?,?,?,?,?,?,?,?)',
-      [Number(placement_id), journal_date, check_in||null, check_out||null, activities||'', competency||'', obstacles||'', solutions||'']
+      'INSERT INTO daily_journals (placement_id,journal_date,check_in,check_out,activities,competency,obstacles,solutions,photo_link,photo_label) VALUES (?,?,?,?,?,?,?,?,?,?)',
+      [Number(placement_id), journal_date, check_in||null, check_out||null, activities||'', competency||'', obstacles||'', solutions||'', photo_link?.trim()||null, photo_label?.trim()||null]
     );
     res.redirect('/journal?ok=1');
   } catch (e) {

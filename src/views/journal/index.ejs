@@ -61,6 +61,7 @@
             <th>Masuk</th>
             <th>Pulang</th>
             <th>Aktivitas</th>
+            <th>Foto</th>
             <th>Validasi</th>
             <th>Catatan Guru</th>
             <% if(user.role!=='siswa'){ %><th>Aksi</th><% } %>
@@ -80,6 +81,11 @@
               <div style="font-size:.78rem;color:#374151;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px" title="<%= j.activities %>">
                 <%= j.activities||'—' %>
               </div>
+              <% if(j.photo_link){ %>
+              <a href="<%= j.photo_link %>" target="_blank" style="font-size:.7rem;color:#0ea5e9;text-decoration:none;display:inline-flex;align-items:center;gap:3px;margin-top:3px">
+                📸 <span><%= j.photo_label||'Lihat Foto' %></span>
+              </a>
+              <% } %>
             </td>
             <td>
               <% if(j.industry_validated){ %>

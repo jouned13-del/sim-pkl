@@ -54,11 +54,48 @@
               <textarea class="fi" name="solutions" rows="3" placeholder="Cara mengatasi kendala..." style="resize:vertical"></textarea>
             </div>
           </div>
+
+          <!-- Bukti Foto via Link -->
+          <div style="border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:16px">
+            <div style="font-size:.8rem;font-weight:700;color:#0f172a;margin-bottom:4px">📸 Bukti Foto Kegiatan <span style="color:#94a3b8;font-weight:400">(opsional)</span></div>
+            <div style="font-size:.73rem;color:#64748b;margin-bottom:12px">Upload foto ke Google Photos / Drive, lalu tempel linknya di sini. Foto tidak disimpan di server.</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              <div class="f-row" style="margin:0">
+                <label class="fl" style="font-size:.78rem">Keterangan Foto</label>
+                <input class="fi" name="photo_label" placeholder="Contoh: Foto kegiatan magang" maxlength="255">
+              </div>
+              <div class="f-row" style="margin:0">
+                <label class="fl" style="font-size:.78rem">Link Foto</label>
+                <input class="fi" name="photo_link" id="photoLinkInput" placeholder="https://drive.google.com/... atau photos.app.goo.gl/...">
+              </div>
+            </div>
+            <div id="photoPreview" style="display:none;margin-top:8px;font-size:.75rem;color:#15803d;padding:6px 10px;background:#f0fdf4;border-radius:7px">
+              ✓ <span id="photoPlatform">Link foto terdeteksi</span>
+            </div>
+          </div>
+
           <div style="display:flex;gap:10px">
             <button type="submit" class="btn-sky">Simpan Jurnal</button>
             <a href="/journal" class="btn-ghost-sm">Batal</a>
           </div>
         </form>
+
+<script>
+document.getElementById('photoLinkInput').addEventListener('input', function() {
+  const val = this.value.trim();
+  const preview = document.getElementById('photoPreview');
+  const platform = document.getElementById('photoPlatform');
+  if (!val) { preview.style.display='none'; return; }
+  let name = 'Link foto terdeteksi';
+  if (val.includes('drive.google.com'))        name = '📁 Google Drive';
+  else if (val.includes('photos.app.goo.gl') || val.includes('photos.google.com')) name = '📸 Google Photos';
+  else if (val.includes('1drv.ms') || val.includes('onedrive')) name = '☁️ OneDrive';
+  else if (val.includes('dropbox.com'))        name = '📦 Dropbox';
+  else if (val.includes('icloud.com'))         name = '🍎 iCloud';
+  platform.textContent = name;
+  preview.style.display = 'block';
+});
+</script>
       </div>
     </div>
   </div>
