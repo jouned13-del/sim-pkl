@@ -87,28 +87,61 @@
       </ul>
 
       <div class="d-flex align-items-center gap-2">
-        <div class="dropdown">
-          <button class="btn btn-masuk dropdown-toggle" data-bs-toggle="dropdown">
-            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
+        <div style="position:relative">
+          <button class="btn btn-masuk" id="loginBtn" onclick="toggleLoginMenu(event)"
+            style="display:flex;align-items:center;gap:6px">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M6 3.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-2a.5.5 0 0 0-1 0v2A1.5 1.5 0 0 0 6.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2h-8A1.5 1.5 0 0 0 5 3.5v2a.5.5 0 0 0 1 0z"/><path fill-rule="evenodd" d="M11.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 1 0-.708.708L10.293 7.5H1.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z"/></svg>
+            Masuk <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" fill="currentColor" viewBox="0 0 16 16"><path d="M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z"/></svg>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end" style="border:none;box-shadow:0 8px 32px rgba(0,0,0,.1);border-radius:12px;padding:6px;min-width:180px;right:0 !important;left:auto !important">
-            <li><a class="dropdown-item" href="/login">
+          <!-- Custom dropdown — posisi fixed dari kanan -->
+          <div id="loginMenu" style="display:none;position:fixed;right:12px;top:auto;background:#fff;border-radius:14px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:6px;min-width:170px;z-index:9999;border:1px solid #f1f5f9">
+            <a href="/login" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;color:#374151;text-decoration:none;font-size:.85rem;font-weight:500" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background=''">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#0ea5e9" viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4"/></svg>
               Login Siswa
-            </a></li>
-            <li><a class="dropdown-item" href="/login">
+            </a>
+            <a href="/login" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;color:#374151;text-decoration:none;font-size:.85rem;font-weight:500" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background=''">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#0d9488" viewBox="0 0 16 16"><path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>
               Login Guru
-            </a></li>
-            <li><hr style="margin:4px 8px;border-color:#f1f5f9"></li>
-            <li><a class="dropdown-item" href="/login">
+            </a>
+            <hr style="margin:4px 8px;border-color:#f1f5f9">
+            <a href="/login" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;color:#374151;text-decoration:none;font-size:.85rem;font-weight:500" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background=''">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="#9333ea" viewBox="0 0 16 16"><path d="M8 1a2 2 0 0 1 2 2v4H6V3a2 2 0 0 1 2-2m3 6V3a3 3 0 0 0-6 0v4a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2"/></svg>
               Login Admin
-            </a></li>
-          </ul>
+            </a>
+          </div>
+        </div>
         </div>
       </div>
     </div>
   </div>
 </nav>
+
+<script>
+function toggleLoginMenu(e) {
+  e.stopPropagation();
+  const menu = document.getElementById('loginMenu');
+  const btn  = document.getElementById('loginBtn');
+  if (menu.style.display === 'none') {
+    // Hitung posisi tombol
+    const rect = btn.getBoundingClientRect();
+    menu.style.top  = (rect.bottom + 6) + 'px';
+    // Pastikan tidak melebihi kanan layar
+    const menuW = 170;
+    const right = window.innerWidth - rect.right;
+    menu.style.right = Math.max(8, right) + 'px';
+    menu.style.display = 'block';
+  } else {
+    menu.style.display = 'none';
+  }
+}
+// Tutup jika klik di luar
+document.addEventListener('click', function(e) {
+  const menu = document.getElementById('loginMenu');
+  const btn  = document.getElementById('loginBtn');
+  if (menu && btn && !btn.contains(e.target)) {
+    menu.style.display = 'none';
+  }
+});
+</script>
+
 <main>
