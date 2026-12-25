@@ -114,11 +114,17 @@
   </div>
 
   <!-- BULK ACTION BAR (muncul saat ada yang dicentang) -->
-  <div id="bulkBar" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:12px;padding:12px 18px;margin-bottom:14px;display:none;align-items:center;gap:12px;flex-wrap:wrap">
-    <span id="selCount" style="font-size:.85rem;font-weight:600;color:#92400e"></span>
+  <form method="post" id="fBulkPkl" action="/students/bulk-pkl-selected" style="display:none">
+    <input type="hidden" name="ids" id="bulkPklIds">
+    <input type="hidden" name="action" id="bulkPklAction">
+  </form>
+  <div id="bulkBar" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 18px;margin-bottom:14px;align-items:center;gap:12px;flex-wrap:wrap">
+    <span id="selCount" style="font-size:.85rem;font-weight:600;color:#1e40af"></span>
     <div style="display:flex;gap:8px;margin-left:auto;flex-wrap:wrap">
-      <button onclick="bulkDelete()" class="btn-sky btn-sky-sm" style="background:#ef4444">🗑 Hapus yang Dipilih</button>
-      <button onclick="clearSelection()" class="btn-ghost-sm">Batalkan Pilihan</button>
+      <button onclick="bulkPkl('enable')" class="btn-sky btn-sky-sm" style="background:#16a34a;border-color:#16a34a;font-size:.75rem">✓ Aktifkan PKL</button>
+      <button onclick="bulkPkl('disable')" class="btn-sky btn-sky-sm" style="background:#f59e0b;border-color:#f59e0b;font-size:.75rem">✗ Nonaktifkan PKL</button>
+      <button onclick="bulkDelete()" class="btn-sky btn-sky-sm" style="background:#ef4444;border-color:#ef4444;font-size:.75rem">🗑 Hapus</button>
+      <button onclick="clearSelection()" class="btn-ghost-sm" style="font-size:.75rem">Batal</button>
     </div>
   </div>
 
@@ -339,6 +345,16 @@ function bulkDelete(){
   if(!confirm('Hapus ' + checked.length + ' siswa yang dipilih? Tindakan ini tidak dapat dibatalkan.')) return;
   document.getElementById('bulkIds').value = checked.map(c=>c.value).join(',');
   document.getElementById('fBulkDel').submit();
+}
+
+function bulkPkl(action){
+  const checked = [...document.querySelectorAll('.row-cb:checked')];
+  if(!checked.length) return;
+  const label = action==='enable' ? 'Aktifkan PKL' : 'Nonaktifkan PKL';
+  if(!confirm(label + ' untuk ' + checked.length + ' siswa yang dipilih?')) return;
+  document.getElementById('bulkPklIds').value = checked.map(c=>c.value).join(',');
+  document.getElementById('bulkPklAction').value = action;
+  document.getElementById('fBulkPkl').submit();
 }
 
 function confirmDeleteAll(){

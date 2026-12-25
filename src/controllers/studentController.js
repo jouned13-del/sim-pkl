@@ -303,7 +303,21 @@ exports.importExcel = async (req, res, next) => {
   } catch(e) { next(e); }
 };
 
-// ── TOGGLE PKL ELIGIBLE (satu siswa) ──
+// ── BULK SET PKL untuk ID yang dipilih ──
+exports.bulkPklSelected = async (req, res, next) => {
+  try {
+    const { ids, action } = req.body;
+    if (!ids) return res.redirect('/students?err=nosel');
+    const idList = ids.split(',').map(Number).filter(n => n > 0);
+    if (!idList.length) return res.redirect('/students?err=nosel');
+    const val = action === 'disable' ? 0 : 1;
+    await db.query(
+      `UPDATE students SET is_pkl_eligible=? WHERE user_id IN (${idList.map(()=>'?').join(',')})`,
+      [val, ...idList]
+    );
+    res.redirect(`/students?ok=pkl_set&count=${idList.length}&val=${val}`);
+  } catch(e) { next(e); }
+};
 exports.togglePkl = async (req, res, next) => {
   try {
     const id = Number(req.params.id);

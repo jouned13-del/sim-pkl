@@ -269,6 +269,7 @@ r.post('/students/import',      auth.requireAuth, auth.requireRole('super_admin'
 r.post('/students/sync-presensiku', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.upload.single('file'), stc.syncPresensiku);
 r.post('/students/:id/toggle-pkl', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.togglePkl);
 r.post('/students/bulk-set-pkl',   auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.bulkSetPkl);
+r.post('/students/bulk-pkl-selected', auth.requireAuth, auth.requireRole('super_admin','admin_pkl'), stc.bulkPklSelected);
 
 // Teachers
 const tc = require('../controllers/teacherController');
