@@ -83,13 +83,13 @@
           <label style="font-size:.72rem;color:#94a3b8;display:block;margin-bottom:3px">Aktifkan PKL untuk Tingkat</label>
           <div style="display:flex;gap:6px">
             <label style="display:flex;align-items:center;gap:4px;font-size:.8rem;cursor:pointer">
-              <input type="checkbox" name="grades" value="10"> X
+              <input type="checkbox" name="grades" value="10" <%= (pklGrades||[]).includes(10) ? 'checked' : '' %>> X
             </label>
             <label style="display:flex;align-items:center;gap:4px;font-size:.8rem;cursor:pointer">
-              <input type="checkbox" name="grades" value="11"> XI
+              <input type="checkbox" name="grades" value="11" <%= (pklGrades||[]).includes(11) ? 'checked' : '' %>> XI
             </label>
             <label style="display:flex;align-items:center;gap:4px;font-size:.8rem;cursor:pointer">
-              <input type="checkbox" name="grades" value="12"> XII
+              <input type="checkbox" name="grades" value="12" <%= (pklGrades||[]).includes(12) ? 'checked' : '' %>> XII
             </label>
           </div>
         </div>

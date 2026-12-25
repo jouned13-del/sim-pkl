@@ -78,6 +78,72 @@ r.get('/', async (req, res, next) => {
     res.render('landing', { title: 'Beranda', pubStats: null, statusData: [], deptData: [], landingSteps: DEFAULT_STEPS, landingAlur: {}, landingCta: {} });
   }
 });
+
+// SSO Callback dari SDMS — user klik "Login ke SIM-PKL" dari portal SDMS
+r.get('/sso/callback', async (req, res, next) => {
+  try {
+    const { token } = req.query;
+    if (!token) return res.redirect('/login?err=sso_no_token');
+
+    // Decode JWT payload (tanpa verifikasi — SDMS sudah verifikasi di sisinya)
+    // Format token SDMS: header.payload.signature (base64url)
+    let payload;
+    try {
+      const parts = token.split('.');
+      if (parts.length < 2) throw new Error('invalid');
+      const decoded = Buffer.from(parts[1].replace(/-/g,'+').replace(/_/g,'/'), 'base64').toString('utf8');
+      payload = JSON.parse(decoded);
+    } catch {
+      return res.redirect('/login?err=sso_invalid');
+    }
+
+    // Cek expired
+    if (payload.exp && Date.now() / 1000 > payload.exp) {
+      return res.redirect('/login?err=sso_expired');
+    }
+
+    // Ambil identifier — SDMS kirim username/nisn/nis
+    const identity = payload.username || payload.nisn || payload.nis || payload.sub;
+    if (!identity) return res.redirect('/login?err=sso_no_identity');
+
+    const dbConn = require('../config/database');
+
+    // Cari user di DB SIM-PKL
+    const rows = await dbConn.query(
+      `SELECT u.id, u.username, u.is_active, r.name role
+       FROM users u
+       LEFT JOIN user_roles ur ON ur.user_id=u.id
+       LEFT JOIN roles r ON r.id=ur.role_id
+       WHERE u.username=? OR u.nisn=? OR u.email=?
+       LIMIT 1`,
+      [identity, identity, identity]
+    );
+
+    const u = rows[0];
+    if (!u || !u.is_active) {
+      return res.redirect('/login?err=sso_not_found');
+    }
+
+    // Set session langsung tanpa password
+    req.session.regenerate(async err => {
+      if (err) return next(err);
+      req.session.user = {
+        id:       Number(u.id),
+        username: u.username,
+        role:     u.role || 'siswa',
+        fullName: u.full_name || u.username,
+      };
+      // Ambil fullName jika siswa
+      try {
+        const [st] = await dbConn.query('SELECT full_name FROM students WHERE user_id=?', [Number(u.id)]);
+        if (st) req.session.user.fullName = st.full_name;
+      } catch (_) {}
+
+      res.redirect('/dashboard');
+    });
+  } catch (e) { next(e); }
+});
+
 r.get('/login', ac.form);
 r.post('/login', ac.login);
 r.post('/logout', auth.requireAuth, ac.logout);

@@ -44,10 +44,23 @@ exports.list = async (req, res, next) => {
     const depts    = await db.query(`SELECT id, name FROM departments WHERE is_active=1 ORDER BY name`);
     const grades   = [10,11,12];
 
+    // Cek grade mana yang sudah PKL aktif (ada minimal 1 siswa eligible per grade)
+    const pklGrades = await db.query(`
+      SELECT c.grade, 
+        SUM(COALESCE(s.is_pkl_eligible,0)) as pkl_count,
+        COUNT(s.user_id) as total
+      FROM students s
+      JOIN classes c ON c.id=s.class_id
+      GROUP BY c.grade
+    `);
+    const pklGradeSet = new Set(
+      pklGrades.filter(g => Number(g.pkl_count) > 0).map(g => Number(g.grade))
+    );
+
     res.render('students/index', {
       title: 'Data Siswa',
       students: students.map(s=>({...s, id:Number(s.user_id||s.id)})),
-      classes, depts, grades, query: req.query
+      classes, depts, grades, query: req.query, pklGrades: [...pklGradeSet]
     });
   } catch(e) { next(e); }
 };
